@@ -838,10 +838,10 @@
     border: none;
     background: #E8F0F2;
     color: var(--text);
-    width: 24px;
-    height: 24px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 900;
     cursor: pointer;
     display: inline-flex;
@@ -1492,13 +1492,13 @@
       overflow: hidden;
       text-overflow: ellipsis;
       cursor: pointer;
-      padding-right: 18px;
+      padding-right: 24px;
       position: relative;
     }
     .spot-tip.route-compact::after {
       content: "▾";
       position: absolute;
-      right: 6px;
+      right: 7px;
       top: 50%;
       transform: translateY(-50%);
       font-size: 10px;
@@ -1507,12 +1507,12 @@
     .spot-tip.route-compact.expanded {
       white-space: normal;
       overflow: visible;
-      padding-right: 7px;
+      padding-right: 24px;
     }
-    .spot-tip.route-compact.expanded::after { content: "▴"; top: 8px; transform: none; }
+    .spot-tip.route-compact.expanded::after { content: "▴"; top: 7px; transform: none; }
     .start-row { gap: 3px; font-size: 10.5px; }
     .start-pill { padding: 3px 7px; font-size: 10.5px; min-height: 26px; }
-    .tour-stops-box { max-height: 76px; }
+    .tour-stops-box { max-height: 82px; scrollbar-width: thin; scrollbar-color: #D97706 #FEF3C7; box-shadow: inset 0 -10px 8px -10px rgba(180, 83, 9, 0.35); }
   }
   .app-toast {
     position: fixed;
@@ -1531,7 +1531,9 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.18s ease, transform 0.18s ease;
-    max-width: calc(100vw - 24px);
+    width: max-content;
+    max-width: min(328px, calc(100vw - 32px));
+    line-height: 1.4;
     text-align: center;
   }
   .app-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -1546,13 +1548,21 @@
     background: #FFFBF2;
     color: var(--ink);
   }
+  .sheet-filter-input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--ink);
+  }
+  @media (min-width: 768px) {
+    .sheet-card.has-filter { min-height: 440px; }
+  }
   .first-hint-pill {
     position: absolute;
     left: 50%;
-    top: 90px;
+    top: 96px;
     transform: translateX(-50%);
     z-index: 12;
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.96);
     border: 1.5px solid #94A3B8;
     color: #334155;
     border-radius: 999px;
@@ -1564,7 +1574,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     pointer-events: none;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
   }
   @media (min-width: 1024px) { .first-hint-pill { display: none; } }
   .tour-toggle-btn {
@@ -1633,19 +1643,19 @@
 <div class="page-shell" role="main">
   <!-- 4タブ統合ボトムナビ（スマホ最下部固定・PC上部1行・SVGピクトグラム統一） -->
   <nav class="portal-tabs" role="tablist" aria-label="メインメニュー">
-    <button id="ptabMap" class="portal-tab active" data-ptab="map" type="button">
+    <button id="ptabMap" class="portal-tab active" data-ptab="map" type="button" role="tab" aria-selected="true">
       <svg class="svg-ic-lg" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
       <span class="ptab-lbl">マップ</span>
     </button>
-    <button id="ptabNews" class="portal-tab" data-ptab="news" type="button">
+    <button id="ptabNews" class="portal-tab" data-ptab="news" type="button" role="tab" aria-selected="false">
       <svg class="svg-ic-lg" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
       <span class="ptab-lbl">入荷・X</span>
     </button>
-    <button id="ptabBuy" class="portal-tab" data-ptab="buy" type="button">
+    <button id="ptabBuy" class="portal-tab" data-ptab="buy" type="button" role="tab" aria-selected="false">
       <svg class="svg-ic-lg" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
       <span class="ptab-lbl">買取</span>
     </button>
-    <button id="ptabStore" class="portal-tab" data-ptab="store" type="button">
+    <button id="ptabStore" class="portal-tab" data-ptab="store" type="button" role="tab" aria-selected="false">
       <svg class="svg-ic-lg" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
       <span class="ptab-lbl">店舗・決済</span>
     </button>
@@ -1672,16 +1682,16 @@
       <div class="left-overlay-wrap" id="leftOverlayWrap">
         <div class="float-search-bar">
           <svg class="svg-ic" viewBox="0 0 24 24" style="color:#64748B;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="searchInput" class="search-input" type="text" placeholder="作品名・○番買取・レジをさがす..." autocomplete="off" />
-          <button id="searchClear" class="search-clear" type="button">×</button>
+          <input id="searchInput" class="search-input" type="text" placeholder="作品名・買取・レジをさがす..." autocomplete="off" />
+          <button id="searchClear" class="search-clear" type="button" aria-label="検索をクリア">×</button>
           <button id="searchBtn" class="search-go" type="button">検索</button>
         </div>
         <div class="left-tab-bar" role="tablist" aria-label="クイックメニュー">
-          <button id="tabBtnWorks" class="left-tab-btn" type="button"><svg class="svg-ic" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span class="ltab-lbl">作品</span></button>
-          <button id="tabBtnFacility" class="left-tab-btn" type="button"><svg class="svg-ic" style="width:13px;height:13px;" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg><span class="ltab-lbl">設備</span></button>
-          <button id="tabBtnSearch" class="left-tab-btn" type="button"><svg class="svg-ic" style="width:13px;height:13px;" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span class="ltab-lbl">一覧</span></button>
-          <button id="tabBtnWish" class="left-tab-btn" type="button" title="行きたいリスト"><svg class="svg-ic" style="width:13px;height:13px;" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="ltab-lbl" id="wishTabLbl">リスト</span><span id="wishBadge" class="wish-badge" style="display:none;">0</span></button>
-          <button id="legendToggleBtn" class="left-tab-btn" type="button" title="凡例を表示" aria-expanded="false" aria-controls="mapLegend">凡例</button>
+          <button id="tabBtnWorks" class="left-tab-btn" type="button" role="tab" aria-selected="false"><svg class="svg-ic" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span class="ltab-lbl">作品</span></button>
+          <button id="tabBtnFacility" class="left-tab-btn" type="button" role="tab" aria-selected="false"><svg class="svg-ic" style="width:13px;height:13px;" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg><span class="ltab-lbl">設備</span></button>
+          <button id="tabBtnSearch" class="left-tab-btn" type="button" role="tab" aria-selected="false"><svg class="svg-ic" style="width:13px;height:13px;" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span class="ltab-lbl">一覧</span></button>
+          <button id="tabBtnWish" class="left-tab-btn" type="button" role="tab" aria-selected="false" title="行きたいリスト"><svg class="svg-ic" style="width:13px;height:13px;" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="ltab-lbl" id="wishTabLbl">リスト</span><span id="wishBadge" class="wish-badge" style="display:none;">0</span></button>
+          <button id="legendToggleBtn" class="left-tab-btn" type="button" role="tab" aria-selected="false" title="凡例を表示" aria-expanded="false" aria-controls="mapLegend">凡例</button>
         </div>
 
         <section id="controlsDrawer" class="controls-col" aria-label="検索と一覧">
@@ -1842,7 +1852,7 @@
       holdBadge: "移動モード：そのままスワイプで移動",
       tabSearch: "一覧", tabFacility: "設備", tabWorks: "作品", legendBtn: "凡例",
       drawerTitle: "売場・作品をさがす", drawerClose: "閉じる",
-      searchPh: "作品名・○番買取・レジをさがす...", searchGo: "検索",
+      searchPh: "作品名・買取・レジをさがす...", searchGo: "検索",
       modeWorks: "作品コーナー", modeFacility: "店内設備", modeKana: "50音から",
       backToCat: "一覧へ戻る", sheetClose: "閉じる",
       showing: (lbl, n) => `<strong>${lbl}</strong> を表示中（${n}箇所）`,
@@ -1878,7 +1888,7 @@
       tourStatus: (n, m, s) => `行きたいリスト ${n}箇所の最短巡回ルート（合計 約${m}m・徒歩${s}秒）`,
       infoTitle: "マップの使い方・店舗案内",
       infoHtml: `<div class="info-sec" style="background:#FFFBF2;border-color:#F59E0B;"><strong>かんたん3ステップ使い方</strong><br>① 上の<strong>検索窓</strong>または<strong>一覧／50音</strong>から作品・レジ・買取を選ぶ<br>② 下に出るカードの<strong>「ルート案内」</strong>でエスカレーターや現在地からの道順を表示<br>③ 気になる作品を<strong>「☆行きたいに追加」</strong>すると<strong>最短巡回ルート</strong>を自動作成！</div>
-        <div class="info-sec"><strong>右下マップボタンの意味</strong><br>・<strong>◎ 現在地</strong>：今いる近くの棚・柱をタップして出発地に設定<br>・<strong>🧭 方位</strong>：スマホの向きに合わせて方向を表示<br>・<strong>＋ / −</strong>：マップを拡大・縮小 ／ <strong>↻ 戻す</strong>：全体表示へリセット<br>・<strong>3D表示</strong>：ドラッグで回転、長押しスワイプで移動</div>
+        <div class="info-sec"><strong>右下マップボタンの意味</strong><br>・<strong>◎ 現在地</strong>：今いる近くの棚・柱をタップして出発地に設定<br>・<strong>🧭 方位</strong>：スマホの向きに合わせて方向を表示<br>・<strong>＋ / −</strong>：マップを拡大・縮小 ／ <strong>↻ 戻す</strong>：全体表示へリセット<br>・<strong>3D表示</strong>：ドラッグで回転、長押しスワイプで移動（PCは矢印キー回転・+/-拡大縮小・Shift+ドラッグ移動・北コンパスクリックで北向きリセット）</div>
         <div class="info-sec"><strong>K-BOOKS 秋葉原本館・秋葉原MEN'S館</strong><br>〒101-0021 東京都千代田区外神田1-15-16 <strong>秋葉原ラジオ会館 3F</strong>（JR秋葉原駅 電気街口より徒歩約1分）<br><strong>営業時間</strong>：平日 12:00〜20:00 ／ 土日祝 11:30〜20:00（ビル入館締切 19:50）</div>
         <div class="info-sec"><strong>お支払い・買い取りのご案内</strong><br>・<strong>決済</strong>：現金／クレジットカード（VISA・Master・JCB・AMEX・Diners・Discover・銀聯）／交通系IC（Suica・PASMO等9種）／電子マネー（QUICPay・iD・Edy・WAON・nanaco・Apple/Google Pay）／QR決済（PayPay・d払い・au PAY・メルペイ・楽天ペイ・Alipay・WeChat Pay等）<br>・<strong>買取</strong>：1点から査定無料（要本人確認書類）。呼出番号をお持ちの方も<strong>当日19:00迄</strong>に店内へお戻りください。</div>
         <div class="info-sec" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"><a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" style="color:#111827;font-weight:800;">秋葉原本館 公式</a><a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener" style="color:#E11D48;font-weight:800;">MEN'S館 公式</a></div>`,
@@ -2050,7 +2060,7 @@
   const DEFAULT_ARRIVALS = [
     { id: "da1", type: "入荷", deptId: "vs", title: "ホロライブ・にじさんじ アクスタ・ぬいぐるみ売場展開中！", titleEn: "hololive & NIJISANJI acrylic stands & plushies now on display!", titleZh: "hololive・彩虹社 立牌与毛绒玩偶专区热卖中！", work: "ホロライブ", url: "https://x.com/kb_akb_vs", date: "今週の注目", dateEn: "Featured", dateZh: "本周推荐" },
     { id: "da2", type: "買取強化", deptId: "char1", title: "ブルーアーカイブ・原神・スターレイル 公式グッズ高価買取中", titleEn: "High buyback rates for Blue Archive, Genshin Impact & Star Rail goods", titleZh: "蔚蓝档案・原神・星穹铁道 官方周边高价回收中", work: "ブルーアーカイブ", url: "https://x.com/KBOOKS643496", date: "強化中", dateEn: "Boost", dateZh: "强化中" },
-    { id: "da3", type: "入荷", deptId: "mens", title: "東方Project・ゆずソフト・人気イラストレーターグッズ続々入荷！", titleEn: "New arrivals: Touhou Project, Yuzusoft & popular illustrator goods!", titleZh: "东方Project・柚子社・人气画师周边陆续到货！", work: "東方Project", url: "https://x.com/kbooks_akmens", date: "今週の注目", dateEn: "Featured", dateZh: "本周推荐" },
+    { id: "da3", type: "入荷", deptId: "mens", title: "東方Project・ゆずソフト・人気絵師作品 続々入荷！", titleEn: "New arrivals: Touhou Project, Yuzusoft & popular illustrator goods!", titleZh: "东方Project・柚子社・人气画师周边陆续到货！", work: "東方Project", url: "https://x.com/kbooks_akmens", date: "今週の注目", dateEn: "Featured", dateZh: "本周推荐" },
     { id: "da4", type: "フェア", deptId: "char2", title: "葬送のフリーレン・推しの子・ウマ娘 関連グッズ特設展開", titleEn: "Special corner: Frieren, Oshi no Ko & Uma Musume merchandise", titleZh: "葬送的芙莉莲・我推的孩子・赛马娘 周边特设专区", work: "葬送のフリーレン", url: "https://x.com/kb_akb_ag", date: "展開中", dateEn: "Now Open", dateZh: "展出中" },
     { id: "da5", type: "入荷", deptId: "jump", title: "ONE PIECE・鬼滅の刃・呪術廻戦・ハイキュー!! 缶バッジ・アクスタ充実！", titleEn: "ONE PIECE, Demon Slayer, Jujutsu Kaisen & Haikyu!! badges & stands in stock!", titleZh: "海贼王・鬼灭之刃・咒术回战・排球少年 徽章与立牌热卖中！", work: "鬼滅の刃", url: "https://x.com/kbakb_mgirl", date: "今週の注目", dateEn: "Featured", dateZh: "本周推荐" },
     { id: "da6", type: "入荷", deptId: "live1", title: "ラブライブ！シリーズ・=LOVE ライブグッズ・アクスタ大量展開中", titleEn: "Love Live! Series & =LOVE concert goods and acrylic stands available!", titleZh: "Love Live!系列・=LOVE 演唱会周边与立牌丰富现货！", work: "ラブライブシリーズ", url: "https://x.com/kb_akb_live", date: "展開中", dateEn: "Now Open", dateZh: "展出中" },
@@ -2441,6 +2451,10 @@
       const vert = dy < -1500 ? "上（奥）" : (dy > 1500 ? "下（手前）" : "");
       const comb = (horiz && vert) ? `${horiz}・${vert}` : (horiz || vert || "すぐ近く");
       dirText = `「${fromName}」からマップの${comb}方向へ進みます`;
+    }
+    const isCashierDest = state.activeSpot && (state.activeSpot.facilityKind === "レジ・カウンター" || (state.activeSpot.items && state.activeSpot.items.length && state.activeSpot.items.every(it => it.kind === "レジ・カウンター")));
+    if (isCashierDest) {
+      dirText += state.lang === "en" ? " (Join at the red 'Queue here' mark)" : (state.lang === "zh" ? "（请至红箭头「在此排队」处排队）" : "（赤矢印の「並び口」へお並びください）");
     }
     return { meters, secs, dirText };
   }
@@ -3024,7 +3038,8 @@
     const cardH = (window.innerWidth < 1024 && spotCard && spotCard.classList.contains("show"))
       ? Math.min(320, Math.max(180, spotCard.getBoundingClientRect().height + 24))
       : 0;
-    fitBounds(minX, minY, maxX, maxY, 2400, cardH);
+    const pad = (state.tourStops && state.tourStops.length >= 2) ? 1400 : 2200;
+    fitBounds(minX, minY, maxX, maxY, pad, cardH);
   }
 
   function fitView() {
@@ -3088,8 +3103,10 @@
     const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
     const cx0 = CANVAS_W / 2, cy0 = CANVAS_H / 2;
     const scale = (isPortrait3d ? 0.96 : 0.92) * state.zoom3d;
+    const spotCardOpenMob3d = window.innerWidth < 1024 && spotCard && spotCard.classList.contains("show");
+    const safeOffsetY3d = spotCardOpenMob3d ? -Math.min(110, Math.max(58, spotCard.getBoundingClientRect().height * 0.36)) : 0;
     const baseSX = ox + (vw / 2 + state.panX3d) * fit;
-    const baseSY = oy + (vh * (isPortrait3d ? 0.50 : 0.54) + state.panY3d) * fit;
+    const baseSY = oy + (vh * (isPortrait3d ? 0.50 : 0.54) + state.panY3d) * fit + safeOffsetY3d;
     const scFit = scale * fit;
 
     const project = (x, y, h = 0) => {
@@ -3905,9 +3922,10 @@
       ctx.fillText(qTxt, qp[0], qp[1] + 0.5);
       q3dLabelBoxes.push({ x: qp[0], y: qp[1], w: qw + 10, h: qh + 10 });
     }
-    // 3D北方位ミニコンパス（3D回転と連動）
+    // 3D北方位ミニコンパス（3D回転と連動・クリックで北向きリセット）
     {
-      const cxN = cw - 30, cyN = 86, rN = 15;
+      const cxN = cw - 30, cyN = cw < 1024 ? 132 : 86, rN = 15;
+      window._lastCompass3d = { x: cxN, y: cyN, r: rN + 8 };
       const radYaw = (-state.yaw3d * Math.PI) / 180;
       ctx.save();
       ctx.translate(cxN, cyN);
@@ -4367,6 +4385,7 @@
       const headPts = `${last[0] - ah},${last[1] - ah * 0.75} ${last[0]},${last[1]} ${last[0] - ah},${last[1] + ah * 0.75}`;
       queueLayer += `<polyline points="${pStr}" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="${haloW}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
       queueLayer += `<polyline points="${pStr}" fill="none" stroke="#E61E4D" stroke-width="${lineW}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
+      queueLayer += `<polyline data-queue-hit="1" points="${pStr}" fill="none" stroke="transparent" stroke-width="${haloW * 2.2}" stroke-linecap="round" stroke-linejoin="round" style="cursor:pointer;"/>`;
       queueLayer += `<polyline points="${headPts}" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="${haloW * 0.9}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
       queueLayer += `<polyline points="${headPts}" fill="none" stroke="#E61E4D" stroke-width="${lineW * 0.95}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
       const lblTxt = q.primary ? qLblMain : qLblShort;
@@ -4375,7 +4394,7 @@
       const ph = qFs * 1.5;
       const [lx, ly] = q.labelPos;
       const pillY = q.primary ? (ly - ph * 0.92) : ly;
-      queueLayer += `<rect x="${lx - pw / 2}" y="${pillY - ph / 2}" width="${pw}" height="${ph}" rx="${ph / 2}" fill="#E61E4D" stroke="#FFFFFF" stroke-width="64" pointer-events="none"/>`;
+      queueLayer += `<rect data-queue-hit="1" x="${lx - pw / 2}" y="${pillY - ph / 2}" width="${pw}" height="${ph}" rx="${ph / 2}" fill="#E61E4D" stroke="#FFFFFF" stroke-width="64" style="cursor:pointer;"/>`;
       queueLayer += `<text x="${lx}" y="${pillY + qFs * 0.35}" font-size="${qFs}" font-weight="900" text-anchor="middle" fill="#FFFFFF" pointer-events="none">${escHtml(lblTxt)}</text>`;
     }
 
@@ -4723,6 +4742,19 @@
       });
     }
     renderSpotCard();
+    if (!state.isoMode && !state.showRoute && window.innerWidth < 1024 && items.length) {
+      const r = getSvgRectSafe();
+      const cardH = (spotCard && spotCard.classList.contains("show")) ? (spotCard.getBoundingClientRect().height + 28) : 0;
+      if (cardH > 0 && r.height > 0) {
+        const avgY = items.reduce((a, b) => a + b.cy, 0) / items.length;
+        const pinBottomPx = ((avgY - state.vb.y) / state.vb.h) * r.height + 24;
+        const safeBottomPx = r.height - cardH;
+        if (pinBottomPx > safeBottomPx) {
+          const shiftPx = pinBottomPx - safeBottomPx + 24;
+          state.vb.y += (shiftPx / r.height) * state.vb.h;
+        }
+      }
+    }
     renderMap();
     if (typeof setDrawerOpen === "function") setDrawerOpen(false);
     setTimeout(() => { if (typeof setDrawerOpen === "function") setDrawerOpen(false); }, 0);
@@ -4749,8 +4781,10 @@
     const t = tr();
     document.title = t.title;
     const isNarrowMob = window.innerWidth <= 375 && state.lang === "ja";
-    document.getElementById("headerTitle").textContent = isNarrowMob ? "K-BOOKS 秋葉原 3F" : t.title;
+    document.getElementById("headerTitle").textContent = isNarrowMob ? "K-BOOKS 秋葉原" : t.title;
     document.querySelector(".header-sub").textContent = t.sub;
+    const scBtn = document.getElementById("searchClear");
+    if (scBtn) scBtn.setAttribute("aria-label", state.lang === "en" ? "Clear search" : (state.lang === "zh" ? "清除搜索" : "検索をクリア"));
     const setLbl = (el, text) => {
       if (!el) return;
       const sp = el.querySelector(".ptab-lbl, .ltab-lbl");
@@ -5270,12 +5304,15 @@
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
   }
-  const dismissFirstHint = () => {
+  const dismissFirstHint = (e) => {
+    if (e && e.target && e.target.closest && e.target.closest(".lang-seg, #langSwitch")) return;
     const fh = document.getElementById("firstHintPill");
     if (fh) fh.style.display = "none";
+    document.removeEventListener("pointerdown", dismissFirstHint);
+    document.removeEventListener("keydown", dismissFirstHint);
   };
-  document.addEventListener("pointerdown", dismissFirstHint, { once: true });
-  document.addEventListener("keydown", dismissFirstHint, { once: true });
+  document.addEventListener("pointerdown", dismissFirstHint);
+  document.addEventListener("keydown", dismissFirstHint);
 
   function openSheet(title, entries) {
     lastFocusBeforeSheet = document.activeElement;
@@ -5294,9 +5331,22 @@
         el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } };
       });
     };
-    const indexed = entries.map((e, i) => ({ ...e, _origIdx: i }));
+    const indexed = entries.map((e, i) => {
+      const dict = lookupOfficialTitle(e.label);
+      const kanaFirst = KANJI_KANA_FIRST[e.label] || "";
+      const searchBlob = normalizeSearchText([
+        e.label,
+        kanaFirst,
+        dict ? dict.en : "",
+        dict ? dict.zh : "",
+        dict && dict.aliases ? dict.aliases.join(" ") : ""
+      ].join(" "));
+      return { ...e, _origIdx: i, _searchBlob: searchBlob };
+    });
     const oldInp = document.getElementById("sheetFilterInput");
     if (oldInp) oldInp.remove();
+    const sheetCardEl = sheetOverlay.querySelector(".sheet-card");
+    if (sheetCardEl) sheetCardEl.classList.toggle("has-filter", entries.length >= 12);
     if (entries.length >= 12) {
       const inp = document.createElement("input");
       inp.id = "sheetFilterInput";
@@ -5307,7 +5357,7 @@
       inp.setAttribute("aria-label", ph);
       inp.oninput = () => {
         const q = normalizeSearchText(inp.value);
-        renderRows(q ? indexed.filter(e => normalizeSearchText(e.label).includes(q)) : indexed);
+        renderRows(q ? indexed.filter(e => e._searchBlob.includes(q)) : indexed);
       };
       sheetList.parentElement.insertBefore(inp, sheetList);
     }
@@ -5486,12 +5536,12 @@
           ? "Akihabara MEN'S (3F): Adult section is <strong>18+ only</strong>. QR Pay may not be available (cash/cards/IC recommended)."
           : (isZh
               ? "秋叶原MEN'S馆（同3F）：成人区<strong>未满18岁禁入</strong>，可能不支持扫码支付（建议现金/刷卡）。"
-              : "秋葉原MEN'S館（同3F併設）：成年向けコーナーは<strong>18歳未満（高校生含む）入場不可</strong>／QR決済不可の場合あり")}</div>`
+              : "秋葉原MEN'S館（同3F併設）：成年向けコーナーは<strong>18歳未満（高校生含む）入場不可</strong>／QR決済不可の場合あり")} <button type="button" id="mensPayLink" style="border:none;background:none;color:#BE123C;font-weight:900;font-size:11px;text-decoration:underline;cursor:pointer;padding:0;margin-left:4px;">${isEn ? "Payment methods →" : (isZh ? "查看支付方式 →" : "決済方法を見る →")}</button></div>`
       : "";
     const linkLbl = isEn
       ? (isMens ? "MEN'S Official" : "Official Page")
       : (isZh ? (isMens ? "MEN'S馆官网" : "秋叶原本馆官网") : (isMens ? "MEN'S館 公式" : "秋葉原本館 公式"));
-    const demoTryLbl = isEn ? "Sample Layout" : (isZh ? "货架布局参考" : "配置イメージを見る");
+    const demoTryLbl = isEn ? "Sample Layout (Ref.)" : (isZh ? "货架布局参考" : "売場イメージを見る（参考）");
     spotCard.innerHTML = `
       <div class="spot-card-head">
         <div>
@@ -5511,6 +5561,8 @@
     spotCard.classList.add("show");
     if (window.innerWidth < 1024) setDrawerOpen(false);
     document.getElementById("spotCloseBtn").onclick = () => spotCard.classList.remove("show");
+    const mPay = document.getElementById("mensPayLink");
+    if (mPay) mPay.onclick = () => switchPortalTab("store");
     const askBox = document.getElementById("askStaffBox");
     if (askBox) {
       askBox.onclick = () => openStaffPhraseModal(jaName);
@@ -5694,12 +5746,23 @@
   sheetOverlay.addEventListener("click", e => { if (e.target === sheetOverlay) closeSheet(true); });
 
   function syncAriaStates() {
-    document.querySelectorAll(".portal-tab").forEach(b => b.setAttribute("aria-selected", b.classList.contains("active") ? "true" : "false"));
-    document.querySelectorAll(".left-tab-btn, .seg-btn, .mode-pill, .preset-btn").forEach(b => b.setAttribute("aria-pressed", b.classList.contains("active") ? "true" : "false"));
+    document.querySelectorAll('.portal-tab, .left-tab-btn').forEach(b => b.setAttribute("aria-selected", b.classList.contains("active") ? "true" : "false"));
+    document.querySelectorAll(".seg-btn, .mode-pill, .preset-btn").forEach(b => b.setAttribute("aria-pressed", b.classList.contains("active") ? "true" : "false"));
     if (legendToggleBtn && mapLegendEl) {
       legendToggleBtn.setAttribute("aria-expanded", mapLegendEl.classList.contains("open") ? "true" : "false");
     }
   }
+  document.querySelectorAll('[role="tablist"]').forEach(tl => {
+    tl.addEventListener("keydown", e => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const tabs = Array.from(tl.querySelectorAll('[role="tab"]')).filter(el => el.offsetParent !== null);
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx < 0) return;
+      e.preventDefault();
+      const next = tabs[(idx + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+      if (next) { next.focus(); }
+    });
+  });
   document.addEventListener("click", () => setTimeout(syncAriaStates, 0), true);
   setTimeout(syncAriaStates, 50);
 
@@ -5893,7 +5956,16 @@
       }
       return;
     }
-    panAction = { pointerId: e.pointerId, mode: "pan2d", startX: e.clientX, startY: e.clientY, origVb: { ...state.vb }, moved: false, hitId: e.target.getAttribute("data-id") };
+    panAction = { pointerId: e.pointerId, mode: "pan2d", startX: e.clientX, startY: e.clientY, origVb: { ...state.vb }, moved: false, hitId: e.target.getAttribute("data-id"), queueHit: e.target.getAttribute("data-queue-hit") === "1" };
+  });
+
+  isoCanvas.addEventListener("pointermove", e => {
+    if (!state.isoMode || panAction) return;
+    const c = window._lastCompass3d;
+    if (!c) return;
+    const r = getSvgRectSafe();
+    const d = Math.hypot((e.clientX - r.left) - c.x, (e.clientY - r.top) - c.y);
+    isoCanvas.style.cursor = d <= c.r ? "pointer" : "";
   });
 
   window.addEventListener("pointermove", e => {
@@ -6003,6 +6075,26 @@
           if (bestId && bestD < 90) it = state.items.find(i => i.id === bestId);
         }
         if (it) { setUserLocationByItem(it); return; }
+      }
+      if (state.isoMode && window._lastCompass3d) {
+        const r = getSvgRectSafe();
+        const c = window._lastCompass3d;
+        if (Math.hypot((e.clientX - r.left) - c.x, (e.clientY - r.top) - c.y) <= c.r) {
+          state.yaw3d = 0;
+          preset3dBar.querySelectorAll(".preset-btn.active").forEach(b => b.classList.remove("active"));
+          renderMap();
+          showToast(state.lang === "en" ? "North facing up" : (state.lang === "zh" ? "已重置为正北朝上" : "北向き（上）にリセットしました"));
+          return;
+        }
+      }
+      if (done.queueHit) {
+        const cashiers = state.items.filter(i => i.kind === "レジ・カウンター");
+        if (cashiers.length) {
+          state.showRoute = true;
+          highlightAndAnnounce(cashiers, trKind("レジ・カウンター"), "レジ・カウンター");
+          if (!state.isoMode) fitRouteInSafeArea();
+          return;
+        }
       }
       if (done.hitId) {
         const it = state.items.find(i => i.id === done.hitId);
@@ -6392,7 +6484,10 @@
             <button type="button" id="jumpToNewsTopBtn" class="shop-filter-pill">${isEn ? "↑ Top" : (isZh ? "↑ 返回顶部" : "↑ トップへ")}</button>
           </div>
           <div class="pv-grid">
-            ${filteredDepts.map(d => `<div class="pv-subcard">
+            ${filteredDepts.map(d => {
+              const isXSaved = wishlist.some(w => w.key === `official:${d.sampleWork}` || w.key === d.sampleWork || w.label === d.sampleWork);
+              const xSaveTxt = isXSaved ? (isEn ? "★ Saved" : (isZh ? "★ 已收藏" : "★ 保存済")) : (isEn ? "☆ Save" : (isZh ? "☆ 收藏" : "☆ 保存"));
+              return `<div class="pv-subcard">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                 <span style="font-size:12.5px;font-weight:800;color:#111318;">${escHtml(isEn ? d.deptEn : (isZh ? d.deptZh : d.dept))}</span>
                 <span class="pv-tag ${d.shop.includes("MEN") ? "buy" : ""}" style="white-space:nowrap;">${escHtml(isEn ? (d.shopEn || d.shop) : (isZh ? (d.shopZh || d.shop) : d.shop))}</span>
@@ -6401,8 +6496,10 @@
               <div style="display:flex;gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap;">
                 <button type="button" class="spot-btn primary" data-jwork="${escHtml(d.sampleWork)}" style="font-size:11px;padding:4px 9px;white-space:nowrap;">${escHtml(t.locateOnMap)}</button>
                 <a href="${d.url}" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;font-size:11px;padding:4px 9px;white-space:nowrap;">𝕏 ${escHtml(d.handle)}</a>
+                <button type="button" class="spot-btn ${isXSaved ? "wish-on" : ""}" data-nwish="${escHtml(d.sampleWork)}" style="font-size:11px;padding:4px 10px;white-space:nowrap;">${escHtml(xSaveTxt)}</button>
               </div>
-            </div>`).join("")}
+            </div>`;
+            }).join("")}
           </div>
           <div style="margin-top:10px;text-align:center;">
             <button type="button" id="jumpToNewsTopBtnBottom" class="shop-filter-pill">${isEn ? "↑ Back to Top" : (isZh ? "↑ 返回顶部" : "↑ トップへ戻る")}</button>
@@ -6479,8 +6576,8 @@
             </div>
           </div>
           <div class="pv-grid buy-steps">
-            <div class="pv-subcard"><span class="step-badge">STEP 1</span><strong>${isEn ? "Bring Items to Counter" : (isZh ? "携带商品至柜台" : "買取カウンターへ持ち込み")}</strong><span style="font-size:12px;color:#525866;">${isEn ? "1 item to bulk lots welcome. Free appraisal." : (isZh ? "1件至大量商品均可，免费估价。" : "1点から大量持ち込みまで専門スタッフが無料査定。")}</span></div>
-            <div class="pv-subcard"><span class="step-badge">STEP 2</span><strong>${isEn ? "Receive Call Ticket" : (isZh ? "领取叫号单" : "受付・番号札のお受け取り")}</strong><span style="font-size:12px;color:#525866;">${isEn ? "Wait in store or check call status." : (isZh ? "等待估价完成并留意叫号。" : "査定完了まで店内でお買い物等でお待ちいただけます。")}</span></div>
+            <div class="pv-subcard"><span class="step-badge">STEP 1</span><strong>${isEn ? "Bring Items to Counter" : (isZh ? "携带商品至柜台" : "買取カウンターへ持ち込み")}</strong><span style="font-size:12px;color:#525866;">${isEn ? "1 item to bulk lots welcome. Free appraisal. Grouping by title speeds up assessment." : (isZh ? "1件至大量商品均可，免费估价。按作品分类整理可加快査定。" : "1点から大量持ち込みまで無料査定。カバー・袋を外し作品ごとにまとめると査定がスムーズです。")}</span></div>
+            <div class="pv-subcard"><span class="step-badge">STEP 2</span><strong>${isEn ? "Receive Call Ticket" : (isZh ? "领取叫号单" : "受付・番号札のお受け取り")}</strong><span style="font-size:12px;color:#525866;">${isEn ? "Wait in store or browse your Wishlist until called." : (isZh ? "等待估价期间可在店内浏览收藏清单，并留意叫号。" : "査定待ち中はマップの「行きたいリスト」で店内巡回も便利です（19:00迄にお戻りください）。")}</span></div>
             <div class="pv-subcard"><span class="step-badge">STEP 3</span><strong>${isEn ? "ID Check & Cash" : (isZh ? "核验身份证件并领款" : "本人確認書類の提示・現金お渡し")}</strong><span style="font-size:12px;color:#525866;">${isEn ? "Confirm price & receive cash on the spot." : (isZh ? "确认金额后当场现金支付。" : "査定金額をご確認いただき、その場で現金にてお支払い。")}</span></div>
           </div>
         </div>
@@ -6517,7 +6614,7 @@
             ? `<strong>K-BOOKS 秋叶原本馆・秋叶原MEN'S馆</strong><br>〒101-0021 东京都千代田区外神田1-15-16 <strong>秋叶原无线电会馆 3F</strong><br>JR秋叶原站 电器街口步行约1分钟`
             : `<strong>K-BOOKS 秋葉原本館・秋葉原MEN'S館</strong><br>〒101-0021 東京都千代田区外神田1-15-16 <strong>秋葉原ラジオ会館 3F</strong><br>JR秋葉原駅 電気街口より徒歩約1分`);
       const taxHighlight = (isEn || isZh)
-        ? `<div class="rule-item warn" style="margin-bottom:8px;"><div><strong>${isEn ? "Tax-Free Shopping:" : "免税购物提示："}</strong> ${isEn ? "Availability varies by item/period. Please show your original passport and confirm with cashier staff before payment." : "免税服务因商品与时期而异，请在结账前出示护照原件并向收银员确认。"}<div style="margin-top:6px;"><button type="button" id="taxAskStaffBtn" class="spot-btn" style="font-size:11px;padding:4px 10px;">${isEn ? "Show to Staff: Tax-Free?" : "向店员出示：可以免税吗？"}</button></div></div></div>`
+        ? `<div class="rule-item warn" style="margin-bottom:8px;"><div><strong>${isEn ? "Tax-Free Shopping:" : "免税购物提示："}</strong> ${isEn ? "Availability varies by item/period. Please show your original passport and confirm with cashier staff before payment." : "免税服务因商品与时期而异，请在结账前出示护照原件并向收银员确认。"}<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;"><button type="button" id="taxAskStaffBtn" class="spot-btn" style="font-size:11px;padding:4px 10px;">${isEn ? "Show to Staff: Tax-Free?" : "向店员出示：可以免税吗？"}</button><button type="button" id="qrAskStaffBtn" class="spot-btn" style="font-size:11px;padding:4px 10px;">${isEn ? "Show to Staff: Alipay / WeChat?" : "向店员出示：可用支付宝/微信吗？"}</button></div></div></div>`
         : "";
       vStore.innerHTML = `<div class="pv-inner">
         <div class="pv-card">
@@ -6587,7 +6684,13 @@
       if (taxBtn) taxBtn.onclick = () => openStaffPhraseModal(
         "",
         "すみません、<br>免税（Tax-Free）は<br>利用できますか？",
-        isEn ? '“Excuse me, is Tax-Free shopping available?”' : '“请问可以使用免税服务吗？”'
+        isEn ? '"Excuse me, is Tax-Free shopping available?"' : '“请问可以使用免税服务吗？”'
+      );
+      const qrBtn = document.getElementById("qrAskStaffBtn");
+      if (qrBtn) qrBtn.onclick = () => openStaffPhraseModal(
+        "",
+        "すみません、<br>Alipay・WeChat Payは<br>使えますか？",
+        isEn ? '"Excuse me, can I pay with Alipay or WeChat Pay?"' : '“请问可以使用支付宝或微信支付吗？”'
       );
     }
   }
