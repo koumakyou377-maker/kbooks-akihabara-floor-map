@@ -3562,8 +3562,14 @@
         const tw = ctx.measureText(c.text).width + 10;
         const th = fs3d + 6;
         let lx = p3[0], ly = p3[1];
-        // 画面外はスキップ
-        if (lx < leftInset3d + tw / 2 || lx > cw - tw / 2 || ly < 48 || ly > ch - 20) continue;
+        // 画面外・右端ギリギリはスキップまたは内側へクランプ
+        if (lx < leftInset3d + tw / 2 + 6 || lx > cw - tw / 2 - 10 || ly < 48 || ly > ch - 20) {
+          if (c.priority <= 2 && lx > cw - tw / 2 - 10 && lx <= cw + 20 && ly >= 48 && ly <= ch - 20) {
+            lx = cw - tw / 2 - 10;
+          } else {
+            continue;
+          }
+        }
         // 優先度1（選択中）はピンと重なる場合、上に少しずらして必ず表示
         if (c.priority === 1 && collidesBox(lx, ly, tw, th, 2)) {
           ly -= (th + 16);
@@ -3997,8 +4003,9 @@
         const isPortrait3d = Math.max(240, rRect.width - leftInset3d) < rRect.height * 0.85;
         state.zoom3d = Math.min(2.4, Math.max(state.zoom3d, 1.85));
         const sc = (isPortrait3d ? 0.96 : 0.92) * state.zoom3d;
+        const mobileUpShift = window.innerWidth < 1024 ? -2800 : 0;
         state.panX3d = -rx * sc;
-        state.panY3d = -(ry * Math.sin(pitch) - 650 * Math.cos(pitch)) * sc;
+        state.panY3d = -(ry * Math.sin(pitch) - 650 * Math.cos(pitch)) * sc + mobileUpShift;
         isoLayerCache.key = "";
         renderMap();
       } else {
@@ -4233,6 +4240,8 @@
       renderMap();
     };
     document.getElementById("wishShowAllBtn").onclick = () => {
+      searchInput.value = "";
+      searchClear.style.display = "none";
       const targetW = wishlist.filter(w => !w.done);
       const useW = targetW.length ? targetW : wishlist;
       const allIds = new Set();
@@ -4241,7 +4250,11 @@
       if (matched.length) highlightAndAnnounce(matched, t.wishTitle, "", { isWishAll: true, wishCount: useW.length });
     };
     const tourBtn = document.getElementById("wishTourBtn");
-    if (tourBtn) tourBtn.onclick = startWishlistTour;
+    if (tourBtn) tourBtn.onclick = () => {
+      searchInput.value = "";
+      searchClear.style.display = "none";
+      startWishlistTour();
+    };
     panel.querySelectorAll("[data-wdone]").forEach(cb => {
       cb.onchange = () => {
         const idx = Number(cb.getAttribute("data-wdone"));
