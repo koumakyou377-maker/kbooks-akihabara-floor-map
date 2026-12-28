@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="color-scheme" content="light" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23E61E4D'/%3E%3Ctext x='16' y='21.5' font-family='system-ui,sans-serif' font-size='14' font-weight='900' text-anchor='middle' fill='%23FFFFFF'%3EKB%3C/text%3E%3C/svg%3E" />
 <title>店内マップ | 秋葉原ラジオ会館 K-BOOKS</title>
 <style>
   :root {
@@ -564,7 +565,7 @@
   /* ポップ・コレクターズ 2列カードタイル */
   .tile-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 7px;
   }
   .cat-tile {
@@ -572,6 +573,8 @@
     border: 2px solid var(--ink);
     border-radius: 11px;
     padding: 8px 9px;
+    min-width: 0;
+    overflow: hidden;
     cursor: pointer;
     display: flex;
     flex-direction: column;
@@ -3477,6 +3480,16 @@
     };
     const addBox = (x, y, w, h) => placedBoxes.push({ x0: x - w / 2, x1: x + w / 2, y0: y - h / 2, y1: y + h / 2 });
 
+    // 巡回ルート番号ピン・ラベル領域を衝突回避リストへ登録（後続の設備ラベル重なりを防止）
+    if (rPts3d && rPts3d.length >= 2) {
+      for (const rp of rPts3d) {
+        if (!rp.stopNo) continue;
+        const p3 = project(rp.x, rp.y, 2100);
+        const rad = Math.max(12, 460 * fit);
+        addBox(p3[0], p3[1] - rad * 0.6, Math.max(88, rad * 4), rad * 3.4);
+      }
+    }
+
     if (hasHi && !(state.tourStops && state.tourStops.length >= 2)) {
       const hiList3d = sorted.filter(s => state.highlightIds.has(s.it.id)).map(s => s.it);
       const pinTargets3d = hiList3d.length > 5
@@ -3510,15 +3523,18 @@
     // 5c. 3D浮遊ラベル（選択中→主要設備→作品コーナーの優先順でスクリーン空間衝突回避つき描画）
     if (!fastMode) {
       const candidates = [];
+      const isTourActive3d = Boolean(state.tourStops && state.tourStops.length >= 2);
       const wg3d = new Map();
-      for (const it of state.items) {
-        if (it.kind === "棚" && it.work) {
-          if (hasHi && !state.highlightIds.has(it.id)) continue;
-          const disp = getLocalizedWork(it);
-          if (!wg3d.has(disp)) wg3d.set(disp, { sx: 0, sy: 0, cnt: 0, hi: false, col: it.palette ? it.palette.stroke : "#111318" });
-          const g = wg3d.get(disp);
-          g.sx += it.cx; g.sy += it.cy; g.cnt++;
-          if (state.highlightIds.has(it.id)) g.hi = true;
+      if (!isTourActive3d) {
+        for (const it of state.items) {
+          if (it.kind === "棚" && it.work) {
+            if (hasHi && !state.highlightIds.has(it.id)) continue;
+            const disp = getLocalizedWork(it);
+            if (!wg3d.has(disp)) wg3d.set(disp, { sx: 0, sy: 0, cnt: 0, hi: false, col: it.palette ? it.palette.stroke : "#111318" });
+            const g = wg3d.get(disp);
+            g.sx += it.cx; g.sy += it.cy; g.cnt++;
+            if (state.highlightIds.has(it.id)) g.hi = true;
+          }
         }
       }
       for (const [disp, g] of wg3d.entries()) {
@@ -3813,13 +3829,15 @@
     for (const it of state.items) {
       if (it.kind !== "棚" || !it.work) continue;
       const disp = getLocalizedWork(it);
-      if (!workGroups2d.has(disp)) workGroups2d.set(disp, { sumX: 0, sumY: 0, cnt: 0, col: it.palette ? it.palette.stroke : "#0F4C5C" });
+      if (!workGroups2d.has(disp)) workGroups2d.set(disp, { sumX: 0, sumY: 0, cnt: 0, hi: false, col: it.palette ? it.palette.stroke : "#0F4C5C" });
       const g = workGroups2d.get(disp);
       g.sumX += it.cx; g.sumY += it.cy; g.cnt++;
+      if (state.highlightIds.has(it.id)) g.hi = true;
     }
     const labelFs = Math.max(220, Math.min(460, state.vb.w * 0.015));
     for (const [disp, g] of workGroups2d.entries()) {
-      const lx = g.sumX / g.cnt, ly = g.sumY / g.cnt;
+      const lx = g.sumX / g.cnt;
+      const ly = (g.sumY / g.cnt) + (g.hi ? labelFs * 0.85 : 0);
       const short = disp.length > 14 ? disp.slice(0, 13) + "…" : disp;
       labelLayer += `<text x="${lx}" y="${ly}" font-size="${labelFs}" font-weight="900" text-anchor="middle" fill="${g.col}" stroke="#FFFFFF" stroke-width="${labelFs * 0.28}" paint-order="stroke" pointer-events="none">${escHtml(short)}</text>`;
     }
@@ -4115,6 +4133,19 @@
     setAttr("zoomInBtn", isEn ? "Zoom in" : (isZh ? "放大" : "拡大"), isEn ? "Zoom in" : (isZh ? "放大" : "拡大"));
     setAttr("zoomOutBtn", isEn ? "Zoom out" : (isZh ? "缩小" : "縮小"), isEn ? "Zoom out" : (isZh ? "缩小" : "縮小"));
     setAttr("reset3dBtn", t.resetView, t.resetView);
+    const setSelAria = (sel, val) => { const el = document.querySelector(sel); if (el) el.setAttribute("aria-label", val); };
+    setSelAria(".portal-tabs", isEn ? "Main navigation" : (isZh ? "主菜单" : "メインメニュー"));
+    setSelAria(".left-tab-bar", isEn ? "Quick menu" : (isZh ? "快捷菜单" : "クイックメニュー"));
+    setSelAria(".map-float-ctrl", isEn ? "Map controls" : (isZh ? "地图操作" : "マップ操作"));
+    setSelAria("#controlsDrawer", t.drawerTitle);
+    setSelAria("#spotCard", isEn ? "Selected area details" : (isZh ? "当前选中区域信息" : "選択中の売場情報"));
+    setSelAria("#svg", isEn ? "2D floor map" : (isZh ? "2D楼层地图" : "店内フロアマップ"));
+    setSelAria("#isoCanvas", isEn ? "3D floor map" : (isZh ? "3D楼层地图" : "3D店内フロアマップ"));
+    setSelAria("#preset3dBar", isEn ? "3D camera presets" : (isZh ? "3D视角切换" : "3D視点プリセット"));
+    setSelAria("#portalNewsView", t.ptabNews);
+    setSelAria("#portalBuyView", t.ptabBuy);
+    setSelAria("#portalStoreView", t.ptabStore);
+    setSelAria("#noticeCloseBtn", t.drawerClose);
     document.querySelector(".drawer-title").textContent = t.drawerTitle;
     document.getElementById("closeDrawerBtn").textContent = t.drawerClose;
     searchInput.placeholder = t.searchPh;
@@ -4196,7 +4227,7 @@
       </div>
       <div style="display:flex;gap:6px;margin-bottom:8px;">
         <button id="wishShowAllBtn" class="spot-btn" type="button" style="flex:1;justify-content:center;">${escHtml(t.wishShowAll)}</button>
-        ${rem >= 2 || wishlist.length >= 2 ? `<button id="wishTourBtn" class="spot-btn primary" type="button" style="flex:1;justify-content:center;">${escHtml(t.wishTourBtn)}</button>` : ""}
+        ${rem >= 2 ? `<button id="wishTourBtn" class="spot-btn primary" type="button" style="flex:1;justify-content:center;">${escHtml(t.wishTourBtn)}</button>` : ""}
       </div>
       ${wishlist.map((w, idx) => `
         <div class="wish-item-wrap ${w.done ? "done" : ""}">
