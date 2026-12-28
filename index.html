@@ -1196,7 +1196,7 @@
     .controls-col { width: min(330px, calc(100vw - 62px)) !important; }
   }
   @media (min-width: 641px) and (max-width: 1023px) {
-    .spot-card { width: min(440px, calc(100% - 76px)); }
+    .spot-card { width: min(500px, calc(100% - 80px)); }
     .pv-grid.buy-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .rules-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   }
@@ -1402,7 +1402,7 @@
     border: 2px solid var(--ink);
     font-size: 11px;
     font-weight: 800;
-    padding: 4px 10px;
+    padding: 5px 12px;
     border-radius: 10px;
     box-shadow: 2.5px 2.5px 0 var(--ink);
     z-index: 22;
@@ -1411,29 +1411,91 @@
     justify-content: center;
     text-align: center;
     gap: 6px;
+    width: max-content;
+    max-width: calc(100% - 20px);
     white-space: normal;
   }
   .here-banner.show { display: inline-flex; }
   .float-lbl { font-size: 9.5px; }
-  .spot-card .buy-quick-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px; }
+  .spot-card .buy-quick-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 4px; padding-bottom: 1px; }
   .spot-card .buy-quick-chips::-webkit-scrollbar { display: none; }
-  .spot-card .buy-num-chip { flex-shrink: 0; }
+  .spot-card .buy-num-chip { flex-shrink: 0; min-height: 32px; padding: 4px 6.5px; font-size: 11px; }
+  .cat-tile.full-span { grid-column: 1 / -1; background: #FFF1F2; border-color: #E11D48; }
+  .tile-count.mens-tag { background: #FFE4E6; color: #9F1239; border-color: #FDA4AF; }
+  .skip-link {
+    position: fixed;
+    left: 8px;
+    top: -60px;
+    z-index: 999;
+    background: #111318;
+    color: #FFFFFF;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 900;
+    text-decoration: none;
+  }
+  .skip-link:focus-visible { top: 8px; }
+  .staff-phrase-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 19, 24, 0.72);
+    z-index: 120;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .staff-phrase-modal.open { display: flex; }
+  .staff-phrase-card {
+    background: #FFFFFF;
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 6px 6px 0 var(--ink);
+    max-width: 520px;
+    width: 100%;
+    padding: 22px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .staff-phrase-ja {
+    font-size: clamp(22px, 6vw, 32px);
+    font-weight: 900;
+    line-height: 1.45;
+    color: #111318;
+    background: #FFF8D6;
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    padding: 18px 14px;
+  }
+  .ask-staff-box { cursor: pointer; position: relative; }
+  .ask-staff-box:hover { background: #FEF08A; }
+  .ask-staff-hint {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 10px;
+    font-weight: 900;
+    color: #1D4ED8;
+    text-decoration: underline;
+  }
   @media (min-width: 641px) {
     .buy-num-chip { min-height: 34px; min-width: 44px; padding: 4px 11px; font-size: 12px; }
   }
   @media (max-width: 640px) {
     .float-btn { width: 42px; }
     .spot-card { width: min(326px, calc(100% - 62px)); }
+    .buy-num-chip { min-height: 32px; padding: 4px 8px; }
     .spot-tip.route-compact {
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
       cursor: pointer;
     }
     .spot-tip.route-compact.expanded {
-      display: block;
-      -webkit-line-clamp: unset;
+      white-space: normal;
+      overflow: visible;
     }
     .start-row { gap: 3px; font-size: 10.5px; }
     .start-pill { padding: 3px 7px; font-size: 10.5px; min-height: 26px; }
@@ -1473,6 +1535,7 @@
 </style>
 </head>
 <body>
+<a href="#searchInput" class="skip-link" id="skipToMainLink">メインへスキップ</a>
 
 <header class="app-header">
   <div class="brand-wrap">
@@ -1570,7 +1633,7 @@
           <!-- 検索結果カード -->
           <div id="searchResultsCard" class="panel-card" style="display:none;">
             <div class="panel-heading">
-              <span id="searchResultsTitle">検索結果</span>
+              <span id="searchResultsTitle" aria-live="polite">検索結果</span>
               <button id="backToCatBtn" class="btn-reset-pill" type="button">一覧へ戻る</button>
             </div>
             <div id="searchCards" class="search-cards"></div>
@@ -1665,6 +1728,15 @@
   </div>
 </div>
 
+<!-- 店員提示用 特大フレーズモーダル -->
+<div id="staffPhraseModal" class="staff-phrase-modal" role="dialog" aria-modal="true" aria-labelledby="staffPhraseSub">
+  <div class="staff-phrase-card">
+    <div id="staffPhraseSub" style="font-size:13px;font-weight:900;color:#475569;">店員に見せてください / Show to Staff</div>
+    <div id="staffPhraseJa" class="staff-phrase-ja"></div>
+    <button id="closeStaffPhraseBtn" class="spot-btn primary" type="button" style="justify-content:center;min-height:42px;font-size:14px;">閉じる</button>
+  </div>
+</div>
+
 <footer>StoreMapper AI — Interactive Store Floor Guide</footer>
 
 <script>
@@ -1729,7 +1801,7 @@
       wishTitle: "行きたいリスト", wishEmpty: "気になる売場や設備を選んで「行きたいに追加」を押すと、ここに巡回メモとして保存されます。",
       wishShowAll: "すべてマップに表示", wishTourBtn: "最短ルートで巡回", wishClear: "全消去", histLbl: "履歴:",
       shopAll: "すべて", shopHonkan: "秋葉原本館", shopMens: "MEN'S館",
-      demoBtnOff: "売場デモ表示（16作品）", demoBtnOn: "デモ表示中（実データへ戻す）",
+      demoBtnOff: "配置イメージ表示（16作品）", demoBtnOn: "配置イメージ中（実データへ戻す）",
       demoNotice: "【導入デモ表示中】人気16作品の売場配置イメージを表示しています（右上の「？」から実データへ戻せます）",
       payTip: "現金・クレカ(銀聯含む)・交通系IC・電子マネー・QR対応／免税は会計前確認 ※お会計は赤矢印「レジ待ち列」へ（MEN'S館はQR不可の場合あり）",
       queueLbl: "レジ待ち列", queueShort: "レジ列(混雑時)",
@@ -1747,7 +1819,7 @@
       legend: [["#97CFCA;border:1px solid #466674;", "棚"], ["#274C60;", "柱"], ["#EFBC6B;border:1px solid #8C6218;", "レジ"], ["#E61E4D;", "レジ待ち列"], ["#EA7C46;", "買い取り"], ["#D9C7A3;border:1px solid #8C7A5B;", "カウンター"], ["#EA580C;", "上階へ"], ["#0284C7;", "下階へ"], ["#0D9488;", "EV"], ["#475569;", "階段"]]
     },
     en: {
-      title: "K-BOOKS Akihabara 3F",
+      title: "K-BOOKS Akiba 3F",
       sub: "Akihabara Radio Kaikan Official Floor Guide",
       hotTags: ["hololive", "Blue Archive", "Touhou Project", "Genshin Impact", "Yuzusoft"],
       btn3d: "3D",
@@ -1785,7 +1857,7 @@
       wishTitle: "Saved Checklist", wishEmpty: "Tap 'Save' on any spot or title to build your store checklist.",
       wishShowAll: "Show All on Map", wishTourBtn: "Best Tour Route", wishClear: "Clear", histLbl: "Recent:",
       shopAll: "All", shopHonkan: "Honkan", shopMens: "MEN'S",
-      demoBtnOff: "Demo Layout (16 Titles)", demoBtnOn: "Demo ON (Restore Live)",
+      demoBtnOff: "Sample Layout (16 Titles)", demoBtnOn: "Sample ON (Restore Live)",
       demoNotice: "[Demo Mode] Showing sample layout of 16 popular titles. Open '?' at top-right to switch back.",
       payTip: "Cash, Cards (incl. UnionPay), Suica/IC & QR Pay accepted. Tax-Free: show original passport before payment. Line up along the red Cashier Line arrows (QR may not work at MEN'S).",
       queueLbl: "Cashier Line", queueShort: "Overflow Line",
@@ -1841,7 +1913,7 @@
       wishTitle: "心愿清单", wishEmpty: "点击任意区域卡片上的「收藏」，即可保存为店内巡游清单。",
       wishShowAll: "在地图上全部显示", wishTourBtn: "最短巡游路线", wishClear: "清空", histLbl: "历史:",
       shopAll: "全部", shopHonkan: "秋叶原本馆", shopMens: "MEN'S馆",
-      demoBtnOff: "演示模式（16部作品）", demoBtnOn: "演示中（恢复实际数据）",
+      demoBtnOff: "货架布局参考（16部作品）", demoBtnOn: "参考布局中（恢复实际数据）",
       demoNotice: "【演示模式】正在展示16部热门作品的货架分布示例（点击右上角「？」可恢复原数据）",
       payTip: "支持现金、信用卡(含银联)、Suica、支付宝/微信/PayPay／免税请结账前出示护照原件确认 ※请沿红色「收银排队」箭头排队（MEN'S馆可能不支持扫码）",
       queueLbl: "收银排队", queueShort: "高峰排队",
@@ -3708,24 +3780,6 @@
       const ah = q.primary ? 540 : 420;
       drawPolyline3d([[last[0] - ah, last[1] - ah * 0.72, 75], [last[0], last[1], 75], [last[0] - ah, last[1] + ah * 0.72, 75]], "#FFFFFF", q.primary ? 440 : 320);
       drawPolyline3d([[last[0] - ah, last[1] - ah * 0.72, 75], [last[0], last[1], 75], [last[0] - ah, last[1] + ah * 0.72, 75]], "#E61E4D", q.primary ? 250 : 185);
-      if (q.primary) {
-        const qp = project(q.labelPos[0], q.labelPos[1], 240);
-        const qTxt = tr().queueLbl || "レジ待ち列";
-        const qFs3 = Math.max(9.5, Math.min(12, Math.round(250 * fit)));
-        ctx.font = `900 ${qFs3}px "Noto Sans JP", system-ui, sans-serif`;
-        const qw = ctx.measureText(qTxt).width + 12;
-        const qh = qFs3 + 6;
-        ctx.fillStyle = "#E61E4D";
-        ctx.strokeStyle = "#FFFFFF";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(qp[0] - qw / 2, qp[1] - qh / 2, qw, qh, qh / 2) : ctx.rect(qp[0] - qw / 2, qp[1] - qh / 2, qw, qh);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#FFFFFF";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(qTxt, qp[0], qp[1] + 0.5);
-        q3dLabelBoxes.push({ x: qp[0], y: qp[1], w: qw + 10, h: qh + 10 });
-      }
     }
     const rPts3d = getRoutePoints();
     if (rPts3d && rPts3d.length >= 2) {
@@ -3761,6 +3815,46 @@
           ctx.fillStyle = "#9A3412"; ctx.fillText(shortLbl, p3[0], p3[1] - rad - 8);
         }
       }
+    }
+    // 3Dレジ待ち列ピルをルート線より手前に描画して視認性を確保
+    for (const q of CASHIER_QUEUES) {
+      if (!q.primary) continue;
+      const qp = project(q.labelPos[0], q.labelPos[1], 340);
+      const qTxt = tr().queueLbl || "レジ待ち列";
+      const qFs3 = Math.max(9.5, Math.min(12, Math.round(250 * fit)));
+      ctx.font = `900 ${qFs3}px "Noto Sans JP", system-ui, sans-serif`;
+      const qw = ctx.measureText(qTxt).width + 12;
+      const qh = qFs3 + 6;
+      ctx.fillStyle = "#E61E4D";
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(qp[0] - qw / 2, qp[1] - qh / 2, qw, qh, qh / 2) : ctx.rect(qp[0] - qw / 2, qp[1] - qh / 2, qw, qh);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(qTxt, qp[0], qp[1] + 0.5);
+      q3dLabelBoxes.push({ x: qp[0], y: qp[1], w: qw + 10, h: qh + 10 });
+    }
+    // 3D北方位ミニコンパス（3D回転と連動）
+    {
+      const cxN = cw - 30, cyN = 86, rN = 15;
+      const radYaw = (-state.yaw3d * Math.PI) / 180;
+      ctx.save();
+      ctx.translate(cxN, cyN);
+      ctx.beginPath(); ctx.arc(0, 0, rN, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.fill();
+      ctx.strokeStyle = "#111318"; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.rotate(radYaw);
+      ctx.beginPath(); ctx.moveTo(0, -rN + 3); ctx.lineTo(4, 2); ctx.lineTo(-4, 2); ctx.closePath();
+      ctx.fillStyle = "#E61E4D"; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, rN - 3); ctx.lineTo(4, 2); ctx.lineTo(-4, 2); ctx.closePath();
+      ctx.fillStyle = "#94A3B8"; ctx.fill();
+      ctx.restore();
+      ctx.font = "900 8.5px system-ui, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "#111318";
+      ctx.fillText("N", cxN, cyN + rN + 7);
     }
     // 現在地マーカー（3D：出発地が「現在地」またはルート非表示時のみ表示し、EV/階段切替時の紛らわしさを解消）
     if (state.userPos && (!state.showRoute || state.startFrom === "here")) {
@@ -4169,15 +4263,22 @@
       const short = disp.length > 14 ? disp.slice(0, 13) + "…" : disp;
       labelLayer += `<text x="${lx}" y="${ly}" font-size="${labelFs}" font-weight="900" text-anchor="middle" fill="${g.col}" stroke="#FFFFFF" stroke-width="${labelFs * 0.28}" paint-order="stroke" pointer-events="none">${escHtml(short)}</text>`;
     }
-    // 2D買取カウンター番号バッジ（1〜7番を西壁カウンター脇にくっきり表示）
+    // 2D買取カウンター＆お会計レジ番号バッジ（全体表示でも一目で番号が読めるように）
     const buyBadgeR = Math.max(260, Math.min(440, state.vb.w * 0.017));
+    const payBadgeR = Math.max(210, Math.min(340, state.vb.w * 0.0135));
     for (const it of state.items) {
-      if (it.kind !== "買い取りカウンター" || !it.autoNo) continue;
-      const isHiBuy = state.highlightIds.has(it.id);
-      const bx = it.x + it.w + buyBadgeR * 1.15;
-      const by = it.cy;
-      labelLayer += `<circle cx="${bx}" cy="${by}" r="${buyBadgeR}" fill="${isHiBuy ? "#EA580C" : "#FFFFFF"}" stroke="#EA580C" stroke-width="${Math.round(buyBadgeR * 0.22)}" pointer-events="none"/>`;
-      labelLayer += `<text x="${bx}" y="${by + buyBadgeR * 0.36}" font-size="${Math.round(buyBadgeR * 1.15)}" font-weight="900" text-anchor="middle" fill="${isHiBuy ? "#FFFFFF" : "#C2410C"}" pointer-events="none">${escHtml(String(it.autoNo))}</text>`;
+      if (it.kind === "買い取りカウンター" && it.autoNo) {
+        const isHiBuy = state.highlightIds.has(it.id);
+        const bx = it.x + it.w + buyBadgeR * 1.15;
+        const by = it.cy;
+        labelLayer += `<circle cx="${bx}" cy="${by}" r="${buyBadgeR}" fill="${isHiBuy ? "#EA580C" : "#FFFFFF"}" stroke="#EA580C" stroke-width="${Math.round(buyBadgeR * 0.22)}" pointer-events="none"/>`;
+        labelLayer += `<text x="${bx}" y="${by + buyBadgeR * 0.36}" font-size="${Math.round(buyBadgeR * 1.15)}" font-weight="900" text-anchor="middle" fill="${isHiBuy ? "#FFFFFF" : "#C2410C"}" pointer-events="none">${escHtml(String(it.autoNo))}</text>`;
+      } else if (it.kind === "レジ・カウンター" && it.autoNo) {
+        const isHiPay = state.highlightIds.has(it.id);
+        const px = it.cx, py = it.cy;
+        labelLayer += `<circle cx="${px}" cy="${py}" r="${payBadgeR}" fill="${isHiPay ? "#B45309" : "#FFFBEB"}" stroke="#B45309" stroke-width="${Math.round(payBadgeR * 0.22)}" pointer-events="none"/>`;
+        labelLayer += `<text x="${px}" y="${py + payBadgeR * 0.36}" font-size="${Math.round(payBadgeR * 1.15)}" font-weight="900" text-anchor="middle" fill="${isHiPay ? "#FFFFFF" : "#92400E"}" pointer-events="none">${escHtml(String(it.autoNo))}</text>`;
+      }
     }
 
     // 2Dお会計レジ待機列ガイド（メインL字列＋南側1番レジ方面列）
@@ -4218,8 +4319,8 @@
       if (isCashierHi2d && rPts2d.length >= 2) {
         const endPt = rPts2d[rPts2d.length - 1];
         const goalLbl = state.lang === "en" ? "Queue here" : (state.lang === "zh" ? "在此排队" : "並び口");
-        routeLayer += `<circle cx="${endPt.x}" cy="${endPt.y}" r="${pinR * 0.72}" fill="#E61E4D" stroke="#FFFFFF" stroke-width="${sw * 1.8}" pointer-events="none"/>`;
-        routeLayer += `<text x="${endPt.x}" y="${endPt.y + pinR * 1.6}" font-size="${Math.round(pinR * 0.82)}" font-weight="900" text-anchor="middle" fill="#BE123C" stroke="#FFFFFF" stroke-width="${Math.round(pinR * 0.26)}" paint-order="stroke" pointer-events="none">${escHtml(goalLbl)}</text>`;
+        routeLayer += `<circle cx="${endPt.x}" cy="${endPt.y}" r="${pinR * 0.78}" fill="#E61E4D" stroke="#FFFFFF" stroke-width="${sw * 1.8}" pointer-events="none"/>`;
+        routeLayer += `<text x="${endPt.x}" y="${endPt.y + pinR * 1.9}" font-size="${Math.round(pinR * 1.15)}" font-weight="900" text-anchor="middle" fill="#BE123C" stroke="#FFFFFF" stroke-width="${Math.round(pinR * 0.34)}" paint-order="stroke" pointer-events="none">${escHtml(goalLbl)}</text>`;
       }
       for (const rp of rPts2d) {
         if (!rp.stopNo) continue;
@@ -4287,23 +4388,26 @@
     const buyNums = isBuybackCard ? [...new Set(state.items.filter(it => it.kind === "買い取りカウンター" && it.autoNo).map(it => it.autoNo))].sort((a, b) => a - b) : [];
     const curBuyNo = (isBuybackCard && !sp.facilityKind && first.autoNo) ? first.autoNo : null;
     const spotKey = sp.facilityKind || (first.kind === "棚" ? (first.work || first.id) : first.id);
-    const isWished = wishlist.some(w => w.key === spotKey);
+    const savedWish = wishlist.find(w => w.key === spotKey || (first.work && (w.key === `official:${first.work}` || w.label === first.work)));
+    const isWished = Boolean(savedWish);
     const metrics = state.showRoute ? getRouteMetrics() : null;
     const sepDot = state.lang === "en" ? " · " : " ・ ";
     const sepSlash = state.lang === "en" ? " / " : " ／ ";
     const tourCollapsed = Boolean(state.tourListCollapsed);
+    const chkTxt = state.lang === "en" ? "✓ Done" : (state.lang === "zh" ? "✓ 逛完" : "✓ 完了");
     const tourToggleLbl = state.lang === "en"
       ? `Stops (${state.tourStops ? state.tourStops.length : 0}) ${tourCollapsed ? "▼" : "▲"}`
       : (state.lang === "zh" ? `巡游清单 (${state.tourStops ? state.tourStops.length : 0}) ${tourCollapsed ? "▼" : "▲"}` : `巡回リスト (${state.tourStops ? state.tourStops.length : 0}) ${tourCollapsed ? "▼" : "▲"}`);
     const tourRowsHtml = (sp.isTour && state.tourStops && state.tourStops.length)
-      ? `<button type="button" id="tourToggleListBtn" class="tour-toggle-btn">${escHtml(tourToggleLbl)}</button>${tourCollapsed ? "" : `<div class="tour-stops-box">${state.tourStops.map(s => {
+      ? `<button type="button" id="tourToggleListBtn" class="tour-toggle-btn">${escHtml(tourToggleLbl)}</button>${tourCollapsed ? "" : `<div class="tour-stops-box">${state.tourStops.map((s, si) => {
           const wLbl = s.wish ? getWishDisplayLabel(s.wish) : s.label;
           const wMemo = s.wish && s.wish.memo ? s.wish.memo.trim() : "";
           const wKey = s.wish ? s.wish.key : "";
-          const chkTxt = state.lang === "en" ? "✓ Done" : (state.lang === "zh" ? "✓ 逛完" : "✓ 完了");
-          return `<div class="tour-stop-row"><span class="tour-stop-num">${s.stopNo}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(wLbl)}</span>${wMemo ? `<span class="tour-stop-memo" title="${escHtml(wMemo)}">${escHtml(wMemo)}</span>` : ""}${wKey ? `<button type="button" class="tour-stop-check" data-tour-done="${escHtml(wKey)}">${chkTxt}</button>` : ""}</div>`;
+          return `<div class="tour-stop-row" data-tour-focus="${si}" style="cursor:pointer;"><span class="tour-stop-num">${s.stopNo}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(wLbl)}</span>${wMemo ? `<span class="tour-stop-memo" title="${escHtml(wMemo)}">${escHtml(wMemo)}</span>` : ""}${wKey ? `<button type="button" class="tour-stop-check" data-tour-done="${escHtml(wKey)}">${chkTxt}</button>` : ""}</div>`;
         }).join("")}${(sp.unplacedWishes && sp.unplacedWishes.length) ? `<div style="font-size:10.5px;font-weight:700;color:#9A3412;padding:2px 4px;">※${state.lang === "en" ? "No shelf pin yet: " : (state.lang === "zh" ? "暂未定位货架: " : "棚位置未登録: ")}${escHtml(sp.unplacedWishes.map(getWishDisplayLabel).join(" / "))}</div>` : ""}</div>`}`
-      : "";
+      : ((!sp.isTour && !sp.isWishAll && savedWish && !savedWish.done && (savedWish.memo || state.showRoute))
+          ? `<div class="tour-stop-row"><span style="font-size:11px;">⭐</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${savedWish.memo ? escHtml(savedWish.memo) : escHtml(t.wishTitle)}</span><button type="button" class="tour-stop-check" data-tour-done="${escHtml(savedWish.key)}">${chkTxt}</button></div>`
+          : "");
     const buyChipsHtml = buyNums.length
       ? `<div class="buy-quick-chips">${buyNums.map(n => {
           const bLbl = state.lang === "en" ? `#${n}` : (state.lang === "zh" ? `${n}号` : `${n}番`);
@@ -4311,6 +4415,7 @@
         }).join("")}</div>`
       : "";
     const payDetailLbl = state.lang === "en" ? "Pay & Tax-Free" : (state.lang === "zh" ? "支付与免税详情" : "決済・免税詳細");
+    const buyRuleLbl = state.lang === "en" ? "ID & Rules" : (state.lang === "zh" ? "证件与规则" : "買取ルール・書類");
     spotCard.innerHTML = `
       <div class="spot-card-head">
         <div>
@@ -4338,8 +4443,9 @@
         <button id="spotRouteBtn" class="spot-btn ${state.showRoute ? "active" : "primary"}" type="button">${state.showRoute ? t.routeOff : t.routeOn}</button>
         <button id="spotZoomBtn" class="spot-btn" type="button">${t.zoomHere}</button>
         ${isCashierCard ? `<button id="spotPayDetailBtn" class="spot-btn" type="button">${escHtml(payDetailLbl)}</button>` : ""}
+        ${isBuybackCard ? `<button id="spotBuyRuleBtn" class="spot-btn" type="button">${escHtml(buyRuleLbl)}</button>` : ""}
         ${(sp.isTour || sp.isWishAll) ? "" : `<button id="spotWishBtn" class="spot-btn ${isWished ? "wish-on" : ""}" type="button">${isWished ? t.wishAdded : t.wishAdd}</button>`}
-        ${(sp.isTour || sp.isWishAll || isCashierCard) ? "" : `<button id="spotShareBtn" class="spot-btn" type="button">${t.shareBtn}</button>`}
+        ${(sp.isTour || sp.isWishAll || isCashierCard || isBuybackCard) ? "" : `<button id="spotShareBtn" class="spot-btn" type="button">${t.shareBtn}</button>`}
       </div>
     `;
     spotCard.classList.add("show");
@@ -4362,6 +4468,21 @@
     }
     const payDetBtn = document.getElementById("spotPayDetailBtn");
     if (payDetBtn) payDetBtn.onclick = () => switchPortalTab("store");
+    const buyRuleBtn = document.getElementById("spotBuyRuleBtn");
+    if (buyRuleBtn) buyRuleBtn.onclick = () => switchPortalTab("buy");
+    spotCard.querySelectorAll("[data-tour-focus]").forEach(row => {
+      row.onclick = (e) => {
+        if (e.target.closest("[data-tour-done]")) return;
+        const stop = state.tourStops && state.tourStops[Number(row.getAttribute("data-tour-focus"))];
+        if (!stop || !stop.items || !stop.items.length) return;
+        if (!state.isoMode) {
+          const cardH = spotCard.getBoundingClientRect().height + 24;
+          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+          stop.items.forEach(it => { minX = Math.min(minX, it.x); minY = Math.min(minY, it.y); maxX = Math.max(maxX, it.x + it.w); maxY = Math.max(maxY, it.y + it.h); });
+          fitBounds(minX, minY, maxX, maxY, 1600, cardH);
+        }
+      };
+    });
     spotCard.querySelectorAll("[data-buyno]").forEach(btn => {
       btn.onclick = () => {
         const no = Number(btn.getAttribute("data-buyno"));
@@ -4402,6 +4523,7 @@
           state.showRoute = false;
           state.activeSpot = null;
           spotCard.classList.remove("show");
+          statusMsg.innerHTML = `<span>🎉</span><span>${state.lang === "en" ? "All saved spots completed!" : (state.lang === "zh" ? "心愿清单已全部逛完！" : "行きたいリストの巡回が完了しました！")}</span>`;
           renderMap();
         }
       };
@@ -4770,7 +4892,11 @@
       const allIds = new Set();
       useW.forEach(w => resolveWishItems(w).forEach(it => allIds.add(it.id)));
       const matched = state.items.filter(it => allIds.has(it.id));
-      if (matched.length) highlightAndAnnounce(matched, t.wishTitle, "", { isWishAll: true, wishCount: useW.length });
+      if (matched.length) {
+        highlightAndAnnounce(matched, t.wishTitle, "", { isWishAll: true, wishCount: useW.length });
+      } else {
+        statusMsg.innerHTML = `<span>ℹ️</span><span>${state.lang === "en" ? "Saved titles have no shelf pin yet — ask staff or open Sample Layout." : (state.lang === "zh" ? "收藏的作品暂未定位具体货架，请询问店员或查看货架布局参考。" : "棚位置未登録の作品のみのため、マップ表示できません（スタッフへお尋ねください）")}</span>`;
+      }
     };
     const tourBtn = document.getElementById("wishTourBtn");
     if (tourBtn) tourBtn.onclick = () => {
@@ -4835,7 +4961,7 @@
       if (byGenre.size === 0) {
         if (sfRow) {
           sfRow.style.display = "flex";
-          const demoCtaLbl = state.lang === "en" ? "16-Title Demo" : (state.lang === "zh" ? "16作品演示" : "売場デモ");
+          const demoCtaLbl = state.lang === "en" ? "Sample Layout" : (state.lang === "zh" ? "布局参考" : "配置イメージ");
           const mensInfoHtml = state.shopFilter === "mens"
             ? `<div class="mens-warn-box" style="width:100%;margin-top:4px;">${state.lang === "en"
                 ? "<strong>Akihabara MEN'S (adjacent on 3F)</strong>: Visual novels, illustrators, tapestries &amp; dakimakura. Adult area is <strong>18+ only</strong>. QR Pay may not be accepted."
@@ -4886,7 +5012,7 @@
           const allMens = KBOOKS_AKIHABARA_TITLES.filter(kb => kb.s && kb.s.includes("MEN"));
           const allMensTitle = state.lang === "en" ? "All MEN'S Titles" : (state.lang === "zh" ? "MEN'S馆全部作品" : "MEN'S館 全タイトル一覧");
           tiles.push({
-            icon: "全", bg: "#FFE4E6", fg: "#9F1239",
+            icon: "全", bg: "#FFE4E6", fg: "#9F1239", fullSpan: true,
             name: allMensTitle, count: fmtUnit(allMens.length, "work"),
             onClick: () => openSheet(allMensTitle, allMens.map(kb => {
               const d = lookupOfficialTitle(kb.t);
@@ -5019,7 +5145,7 @@
     }
 
     tileGrid.innerHTML = tiles.map((t, i) => `
-      <div class="cat-tile" data-tidx="${i}" tabindex="0" role="button">
+      <div class="cat-tile ${t.fullSpan ? "full-span" : ""}" data-tidx="${i}" tabindex="0" role="button">
         <div class="tile-top">
           <span class="tile-icon" style="background:${t.bg};color:${t.fg};">${escHtml(t.icon)}</span>
           <span class="tile-count">${escHtml(t.count)}</span>
@@ -5055,9 +5181,10 @@
   function openSheet(title, entries) {
     lastFocusBeforeSheet = document.activeElement;
     sheetTitle.textContent = title;
-    sheetList.innerHTML = entries.map((e, i) =>
-      `<div class="sheet-row" data-sidx="${i}" tabindex="0" role="button"><span>${escHtml(e.label)}</span><span class="tile-count">${escHtml(e.count)}</span></div>`
-    ).join("");
+    sheetList.innerHTML = entries.map((e, i) => {
+      const isMensTag = String(e.count || "").includes("MEN");
+      return `<div class="sheet-row" data-sidx="${i}" tabindex="0" role="button"><span>${escHtml(e.label)}</span><span class="tile-count ${isMensTag ? "mens-tag" : ""}">${escHtml(e.count)}</span></div>`;
+    }).join("");
     sheetList.querySelectorAll(".sheet-row").forEach(el => {
       const act = () => {
         closeSheet(false);
@@ -5158,12 +5285,13 @@
     state.selectedCardKey = list[0].key;
     if (autoClose) {
       saveSearchHist(rawQ);
-      const isMultiNumberedFac = list.length > 1 && !/\d/.test(rawQ) && list.every(e => e.items.length > 0 && (e.items[0].kind === "買い取りカウンター" || e.items[0].kind === "レジ・カウンター"));
-      if (isMultiNumberedFac) {
-        const allFacItems = list.flatMap(e => e.items);
-        const facKind = list[0].items[0].kind;
+      const firstKind = list[0]?.items?.[0]?.kind;
+      const isNumFacKind = firstKind === "買い取りカウンター" || firstKind === "レジ・カウンター";
+      const sameKindFacEntries = isNumFacKind ? list.filter(e => e.items.length > 0 && e.items[0].kind === firstKind) : [];
+      if (isNumFacKind && !/\d/.test(rawQ) && sameKindFacEntries.length > 1) {
+        const allFacItems = sameKindFacEntries.flatMap(e => e.items);
         state.selectedCardKey = null;
-        highlightAndAnnounce(allFacItems, trKind(facKind), facKind);
+        highlightAndAnnounce(allFacItems, trKind(firstKind), firstKind);
       } else if (list[0].items.length > 0) {
         highlightAndAnnounce(list[0].items, list[0].key);
       } else if (list[0].officialShop) {
@@ -5172,6 +5300,32 @@
     }
     renderSearchCards(list);
   }
+
+  function openStaffPhraseModal(jaName) {
+    const modal = document.getElementById("staffPhraseModal");
+    const jaEl = document.getElementById("staffPhraseJa");
+    const subEl = document.getElementById("staffPhraseSub");
+    const clsBtn = document.getElementById("closeStaffPhraseBtn");
+    if (!modal || !jaEl) return;
+    lastFocusBeforeModal = document.activeElement;
+    jaEl.textContent = `すみません、『${jaName}』の売場はどこですか？`;
+    if (subEl) subEl.textContent = state.lang === "en" ? "Show this screen to store staff" : (state.lang === "zh" ? "请将此画面出示给店员" : "このまま店員にお見せください");
+    if (clsBtn) clsBtn.textContent = tr().sheetClose;
+    modal.classList.add("open");
+    if (clsBtn) setTimeout(() => clsBtn.focus(), 20);
+  }
+  function closeStaffPhraseModal(restoreFocus = true) {
+    const modal = document.getElementById("staffPhraseModal");
+    if (modal) modal.classList.remove("open");
+    if (restoreFocus && lastFocusBeforeModal && typeof lastFocusBeforeModal.focus === "function") {
+      lastFocusBeforeModal.focus();
+    }
+    lastFocusBeforeModal = null;
+  }
+  document.getElementById("closeStaffPhraseBtn")?.addEventListener("click", () => closeStaffPhraseModal(true));
+  document.getElementById("staffPhraseModal")?.addEventListener("click", e => {
+    if (e.target.id === "staffPhraseModal") closeStaffPhraseModal(true);
+  });
 
   function showOfficialTitleCard(entry) {
     const t = tr();
@@ -5189,11 +5343,12 @@
     const isMens = entry.officialShop && entry.officialShop.includes("MEN");
     const spotKey = `official:${jaName}`;
     const isWished = wishlist.some(w => w.key === spotKey);
+    const enlargeHint = isEn ? "Tap to enlarge" : (isZh ? "点击放大出示" : "タップで拡大表示");
     const staffPhrase = isEn
-      ? `Show to staff: <strong>「すみません、『${escHtml(jaName)}』の売場はどこですか？」</strong>`
+      ? `Show to staff: <strong>「すみません、『${escHtml(jaName)}』の売場はどこですか？」</strong><span class="ask-staff-hint">${enlargeHint}</span>`
       : (isZh
-          ? `向店员出示：<strong>「すみません、『${escHtml(jaName)}』の売場はどこですか？」</strong>`
-          : `棚位置は変動する場合があります。詳しくは店内スタッフへ<strong>「${escHtml(jaName)}の売場」</strong>とお尋ねください。`);
+          ? `向店员出示：<strong>「すみません、『${escHtml(jaName)}』の売場はどこですか？」</strong><span class="ask-staff-hint">${enlargeHint}</span>`
+          : `棚位置は変動する場合があります。詳しくは店内スタッフへ<strong>「${escHtml(jaName)}の売場」</strong>とお尋ねください。<span class="ask-staff-hint">${enlargeHint}</span>`);
     const mensWarn = isMens
       ? `<div class="mens-warn-box">${isEn
           ? "Akihabara MEN'S (3F): Adult section is <strong>18+ only</strong>. QR Pay may not be available (cash/cards/IC recommended)."
@@ -5213,7 +5368,7 @@
         </div>
         <button id="spotCloseBtn" class="spot-close" type="button" aria-label="${escHtml(t.drawerClose)}">×</button>
       </div>
-      <div class="ask-staff-box">${staffPhrase}</div>
+      <div class="ask-staff-box" id="askStaffBox" role="button" tabindex="0">${staffPhrase}</div>
       ${mensWarn}
       <div class="spot-actions">
         <button id="offWishBtn" class="spot-btn ${isWished ? "wish-on" : "primary"}" type="button">${escHtml(isWished ? t.wishAdded : t.wishAdd)}</button>
@@ -5224,6 +5379,11 @@
     spotCard.classList.add("show");
     if (window.innerWidth < 1024) setDrawerOpen(false);
     document.getElementById("spotCloseBtn").onclick = () => spotCard.classList.remove("show");
+    const askBox = document.getElementById("askStaffBox");
+    if (askBox) {
+      askBox.onclick = () => openStaffPhraseModal(jaName);
+      askBox.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openStaffPhraseModal(jaName); } };
+    }
     const owb = document.getElementById("offWishBtn");
     if (owb) owb.onclick = () => {
       const idx = wishlist.findIndex(w => w.key === spotKey);
@@ -5390,8 +5550,8 @@
       const dz = defaultZoom3d();
       preset3dBar.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b === btn));
       if (p === "iso") { state.yaw3d = -42; state.pitch3d = 38; state.zoom3d = dz; state.panX3d = 0; state.panY3d = 0; }
-      else if (p === "top") { state.yaw3d = 0; state.pitch3d = 80; state.zoom3d = dz * 1.02; state.panX3d = 0; state.panY3d = 0; }
-      else if (p === "front") { state.yaw3d = 0; state.pitch3d = 24; state.zoom3d = dz * 1.06; state.panX3d = 0; state.panY3d = 0; }
+      else if (p === "top") { state.yaw3d = 0; state.pitch3d = 80; state.zoom3d = 1.0; state.panX3d = 0; state.panY3d = 0; }
+      else if (p === "front") { state.yaw3d = 0; state.pitch3d = 24; state.zoom3d = dz * 1.04; state.panX3d = 0; state.panY3d = 0; }
       renderMap();
     };
   });
@@ -5430,12 +5590,18 @@
 
   document.addEventListener("keydown", e => {
     const infoBg = document.getElementById("infoModalBg");
+    const staffBg = document.getElementById("staffPhraseModal");
     if (e.key === "Tab") {
+      if (staffBg && staffBg.classList.contains("open")) { trapDialogFocus(staffBg, e); return; }
       if (infoBg && infoBg.classList.contains("open")) { trapDialogFocus(infoBg, e); return; }
       if (sheetOverlay && sheetOverlay.classList.contains("open")) { trapDialogFocus(sheetOverlay, e); return; }
       return;
     }
     if (e.key !== "Escape") return;
+    if (staffBg && staffBg.classList.contains("open")) {
+      closeStaffPhraseModal(true);
+      return;
+    }
     if (infoBg && infoBg.classList.contains("open")) {
       closeInfoModal(true);
       return;
@@ -6061,6 +6227,8 @@
               const tagCls = a.type === "買取強化" ? "buy" : (a.type === "フェア" ? "fair" : "hot");
               const aTitle = (isEn && a.titleEn) ? a.titleEn : ((isZh && a.titleZh) ? a.titleZh : a.title);
               const aDate = (isEn && a.dateEn) ? a.dateEn : ((isZh && a.dateZh) ? a.dateZh : (a.date || ""));
+              const wKey = a.work ? `official:${a.work}` : "";
+              const isNewsSaved = a.work ? wishlist.some(w => w.key === wKey || w.key === a.work || w.label === a.work) : false;
               return `<div class="pv-subcard">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                   <span class="pv-tag ${tagCls}">${escHtml(trArrType(a.type))}</span>
@@ -6070,13 +6238,17 @@
                 <div style="display:flex;gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap;">
                   ${a.work ? `<button type="button" class="spot-btn primary" data-jwork="${escHtml(a.work)}" style="font-size:11px;padding:4px 9px;white-space:nowrap;">${escHtml(t.locateOnMap)}</button>` : ""}
                   ${a.url ? `<a href="${escHtml(a.url)}" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;font-size:11px;padding:4px 9px;white-space:nowrap;">${escHtml(t.openX)}</a>` : ""}
+                  ${a.work ? `<button type="button" class="spot-btn ${isNewsSaved ? "wish-on" : ""}" data-nwish="${escHtml(a.work)}" style="font-size:11px;padding:4px 8px;white-space:nowrap;" aria-label="${escHtml(isNewsSaved ? t.wishAdded : t.wishAdd)}">${isNewsSaved ? "★" : "☆"}</button>` : ""}
                 </div>
               </div>`;
             }).join("") || `<div style="font-size:12.5px;color:#525866;padding:8px;">${escHtml(emptyNewsMsg)}</div>`}
           </div>
         </div>
         <div class="pv-card" id="officialXListCard">
-          <h3><span style="font-weight:900;font-size:15px;">𝕏</span>${isEn ? "Official X (Twitter) Department Accounts" : (isZh ? "官方 X（Twitter）各部门账号" : "秋葉原本館・MEN'S館 公式X 部門別アカウント")}</h3>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <h3 style="margin:0;"><span style="font-weight:900;font-size:15px;">𝕏</span>${isEn ? "Official X (Twitter) Department Accounts" : (isZh ? "官方 X（Twitter）各部门账号" : "秋葉原本館・MEN'S館 公式X 部門別アカウント")}</h3>
+            <button type="button" id="jumpToNewsTopBtn" class="shop-filter-pill">${isEn ? "↑ Top" : (isZh ? "↑ 返回顶部" : "↑ トップへ")}</button>
+          </div>
           <div class="pv-grid">
             ${filteredDepts.map(d => `<div class="pv-subcard">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
@@ -6094,8 +6266,26 @@
       </div>`;
       vNews.querySelectorAll("[data-ndf]").forEach(b => { b.onclick = () => { state.newsDeptFilter = b.getAttribute("data-ndf"); renderPortalViews(); }; });
       vNews.querySelectorAll("[data-jwork]").forEach(b => { b.onclick = () => jumpToWorkOnMap(b.getAttribute("data-jwork")); });
+      vNews.querySelectorAll("[data-nwish]").forEach(b => {
+        b.onclick = () => {
+          const wk = b.getAttribute("data-nwish");
+          const key = `official:${wk}`;
+          const idx = wishlist.findIndex(w => w.key === key || w.key === wk || w.label === wk);
+          if (idx >= 0) wishlist.splice(idx, 1);
+          else {
+            const entry = { key, label: wk, facilityKind: "", itemIds: [], done: false, memo: "" };
+            const matched = resolveWishItems(entry);
+            if (matched.length) entry.itemIds = matched.map(it => it.id);
+            wishlist.unshift(entry);
+          }
+          saveWishlist();
+          renderPortalViews();
+        };
+      });
       const jxBtn = document.getElementById("jumpToXListBtn");
       if (jxBtn) jxBtn.onclick = () => document.getElementById("officialXListCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      const jTop = document.getElementById("jumpToNewsTopBtn");
+      if (jTop) jTop.onclick = () => vNews.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     // タブ3: 買取ガイド（3言語完全対応・海外観光客向けパスポート案内追加）
