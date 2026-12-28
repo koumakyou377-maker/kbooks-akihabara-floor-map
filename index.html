@@ -116,10 +116,14 @@
     .header-sub { display: block; font-size: 10.5px; color: var(--muted); font-weight: 700; margin-top: -1px; }
   }
   @media (max-width: 420px) {
-    .app-header { padding: 0 8px; gap: 5px; height: 48px; }
-    .header-title { font-size: 12px; }
-    .brand-mark { padding: 0 5px; font-size: 10px; height: 22px; }
-    .floor-sticker { display: none; }
+    .app-header { padding: 0 7px; gap: 4px; height: 48px; }
+    .brand-wrap { gap: 4px; }
+    .header-title { font-size: 11.5px; }
+    .brand-mark { display: none; }
+    .floor-sticker { height: 20px; padding: 0 5px; font-size: 10px; box-shadow: 1px 1px 0 var(--ink); }
+    .header-actions { gap: 4px; }
+    .seg-btn { padding: 2px 5px; font-size: 10px; }
+    .icon-btn { width: 28px; height: 28px; }
   }
   .header-actions {
     display: flex;
@@ -329,7 +333,7 @@
   .left-tab-bar {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
@@ -341,15 +345,16 @@
     border: 2px solid var(--ink);
     background: #FFFFFF;
     color: var(--ink);
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 800;
-    padding: 4px 10px;
+    padding: 4px 7.5px;
     border-radius: 999px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     white-space: nowrap;
+    flex-shrink: 0;
     box-shadow: 2px 2px 0 var(--ink);
     transition: transform 0.1s, box-shadow 0.1s, background 0.12s;
   }
@@ -382,8 +387,8 @@
       left: 0;
       top: 0;
       bottom: 0;
-      width: 364px;
-      padding: 12px 13px;
+      width: 372px;
+      padding: 12px 12px;
       gap: 9px;
       background: var(--bg);
       border-right: 2.5px solid var(--ink);
@@ -398,8 +403,8 @@
       box-shadow: 3px 3px 0 var(--ink);
     }
     #closeDrawerBtn { display: none; }
-    .map-legend { left: 378px; }
-    .spot-card { left: auto !important; right: 64px; bottom: 16px; }
+    .map-legend { left: 386px; }
+    .spot-card { left: 386px !important; right: auto; bottom: 16px; width: min(370px, calc(100% - 460px)); }
   }
   .drawer-head {
     display: flex;
@@ -1176,9 +1181,61 @@
   .float-btn.here-active { background: #2563EB; color: #FFFFFF; border-color: #1D4ED8; }
   .float-btn.here-set { border: 2px solid #2563EB; color: #2563EB; }
   @media (max-width: 640px) {
-    .spot-card { padding: 8px 10px; gap: 4px; }
+    .spot-card { padding: 8px 10px; gap: 5px; width: min(332px, calc(100% - 58px)); bottom: 10px; left: 8px; }
     .spot-tip { padding: 4px 7px; font-size: 10px; line-height: 1.35; }
-    .spot-btn { padding: 4px 8px; font-size: 11px; }
+    .spot-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .spot-btn { padding: 5px 6px; font-size: 11px; justify-content: center; text-align: center; }
+    .map-float-ctrl { right: 8px; bottom: 10px; gap: 6px; }
+    .float-btn { width: 36px; height: 36px; border-radius: 10px; }
+  }
+  .route-dir-hint {
+    font-size: 11px;
+    font-weight: 800;
+    color: #0F766E;
+    background: #F0FDFA;
+    border: 1.5px solid #5EEAD4;
+    border-radius: 8px;
+    padding: 4px 8px;
+    line-height: 1.4;
+  }
+  .wish-item-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: 1.5px solid #CBD5E1;
+    background: #FFFBF2;
+    margin-bottom: 6px;
+  }
+  .wish-item-wrap.done { opacity: 0.65; background: #F1F5F9; }
+  .wish-item-wrap .wish-item { border: none; padding: 0; margin: 0; background: transparent; }
+  .wish-memo-input {
+    width: 100%;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 7px;
+    padding: 3px 7px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink);
+    background: #FFFFFF;
+    outline: none;
+  }
+  .wish-memo-input:focus { border-color: var(--accent); }
+  .demo-cta-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    margin-bottom: 8px;
+    background: var(--yellow-soft);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: 2px 2px 0 var(--ink);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink);
   }
   .here-banner {
     position: absolute;
@@ -1772,24 +1829,45 @@
     return { x: CANVAS_W * 0.45, y: CANVAS_H * 0.45 };
   }
 
-  // 障害物（棚・柱・エスカレーター・階段等）を避けて実際の通路を歩く軽量A*経路探索
-  let walkGridCache = { itemsRef: null, cols: 0, rows: 0, cell: 550, grid: null };
+  // 障害物（棚・柱・エスカレーター・階段・買取/レジカウンター等）を厳密に避け、通路のみを歩くA*経路探索
+  let walkGridCache = { itemsRef: null, cols: 0, rows: 0, cell: 300, grid: null };
   function getWalkGrid() {
     if (walkGridCache.itemsRef === state.items && walkGridCache.grid) return walkGridCache;
-    const cell = 550;
+    const cell = 300;
     const cols = Math.max(10, Math.ceil(CANVAS_W / cell));
     const rows = Math.max(10, Math.ceil(CANVAS_H / cell));
     const grid = new Uint8Array(cols * rows);
     for (const it of state.items) {
-      const c0 = Math.max(0, Math.floor((it.x + 40) / cell));
-      const c1 = Math.min(cols - 1, Math.floor((it.x + it.w - 40) / cell));
-      const r0 = Math.max(0, Math.floor((it.y + 40) / cell));
-      const r1 = Math.min(rows - 1, Math.floor((it.y + it.h - 40) / cell));
-      const cost = (it.kind === "エスカレーター" || it.kind === "階段" || it.kind === "エレベーター" || it.kind === "柱") ? 80 : 32;
+      const isSolid = it.kind === "エスカレーター" || it.kind === "階段" || it.kind === "エレベーター" || it.kind === "柱" || it.kind === "買い取りカウンター" || it.kind === "レジ・カウンター" || it.kind === "作業カウンター";
+      const pad = isSolid ? 80 : 20;
+      const c0 = Math.max(0, Math.floor((it.x - pad) / cell));
+      const c1 = Math.min(cols - 1, Math.floor((it.x + it.w + pad) / cell));
+      const r0 = Math.max(0, Math.floor((it.y - pad) / cell));
+      const r1 = Math.min(rows - 1, Math.floor((it.y + it.h + pad) / cell));
+      const cost = isSolid ? 245 : 210;
       for (let r = r0; r <= r1; r++) {
         const base = r * cols;
         for (let c = c0; c <= c1; c++) {
           if (cost > grid[base + c]) grid[base + c] = cost;
+        }
+      }
+      // 買取カウンターや壁際カウンターの裏側（壁との隙間＝スタッフ動線）を通行不可にする
+      if (it.kind === "買い取りカウンター" && it.x < 3500) {
+        const bc1 = Math.min(cols - 1, Math.floor((it.x + 80) / cell));
+        const br0 = Math.max(0, Math.floor((it.y - 240) / cell));
+        const br1 = Math.min(rows - 1, Math.floor((it.y + it.h + 240) / cell));
+        for (let r = br0; r <= br1; r++) {
+          const base = r * cols;
+          for (let c = 0; c <= bc1; c++) grid[base + c] = 250;
+        }
+      }
+      if ((it.kind === "レジ・カウンター" || it.kind === "エレベーター") && (it.x + it.w) > CANVAS_W - 3500) {
+        const rc0 = Math.max(0, Math.floor((it.x + it.w - 80) / cell));
+        const rr0 = Math.max(0, Math.floor((it.y - 200) / cell));
+        const rr1 = Math.min(rows - 1, Math.floor((it.y + it.h + 200) / cell));
+        for (let r = rr0; r <= rr1; r++) {
+          const base = r * cols;
+          for (let c = rc0; c < cols; c++) grid[base + c] = 250;
         }
       }
     }
@@ -1797,15 +1875,59 @@
     return walkGridCache;
   }
 
-  function findWalkablePath(start, end) {
+  function snapToWalkable(pt, targetItems = null) {
     const wg = getWalkGrid();
     const { cols, rows, cell, grid } = wg;
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-    const sc = clamp(Math.floor(start.x / cell), 0, cols - 1);
-    const sr = clamp(Math.floor(start.y / cell), 0, rows - 1);
-    const ec = clamp(Math.floor(end.x / cell), 0, cols - 1);
-    const er = clamp(Math.floor(end.y / cell), 0, rows - 1);
-    if (sc === ec && sr === er) return [start, end];
+    let px = pt.x, py = pt.y;
+    // 買取カウンター・レジなど片側接客の什器は、必ず客側の正面通路へスナップ
+    if (targetItems && targetItems.length === 1) {
+      const it = targetItems[0];
+      if (it.kind === "買い取りカウンター" && it.x < 3500) {
+        px = it.x + it.w + 420;
+        py = it.cy;
+      } else if (it.kind === "レジ・カウンター" && (it.x + it.w) > CANVAS_W - 3500) {
+        px = it.x - 420;
+        py = it.cy;
+      } else if (it.kind === "エレベーター") {
+        px = it.x - 420;
+        py = it.cy;
+      }
+    }
+    const c0 = clamp(Math.floor(px / cell), 0, cols - 1);
+    const r0 = clamp(Math.floor(py / cell), 0, rows - 1);
+    if (grid[r0 * cols + c0] === 0) return { x: px, y: py };
+    // 最寄りの空き通路セルを螺旋探索
+    for (let rad = 1; rad <= 14; rad++) {
+      let best = null, bestD = Infinity;
+      for (let dr = -rad; dr <= rad; dr++) {
+        for (let dc = -rad; dc <= rad; dc++) {
+          if (Math.abs(dr) !== rad && Math.abs(dc) !== rad) continue;
+          const nr = r0 + dr, nc = c0 + dc;
+          if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+          if (grid[nr * cols + nc] === 0) {
+            const cx = (nc + 0.5) * cell, cy = (nr + 0.5) * cell;
+            const d = Math.hypot(cx - px, cy - py);
+            if (d < bestD) { bestD = d; best = { x: cx, y: cy }; }
+          }
+        }
+      }
+      if (best) return best;
+    }
+    return { x: px, y: py };
+  }
+
+  function findWalkablePath(start, end, targetItems = null) {
+    const wg = getWalkGrid();
+    const { cols, rows, cell, grid } = wg;
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const sPt = snapToWalkable(start, null);
+    const ePt = snapToWalkable(end, targetItems);
+    const sc = clamp(Math.floor(sPt.x / cell), 0, cols - 1);
+    const sr = clamp(Math.floor(sPt.y / cell), 0, rows - 1);
+    const ec = clamp(Math.floor(ePt.x / cell), 0, cols - 1);
+    const er = clamp(Math.floor(ePt.y / cell), 0, rows - 1);
+    if (sc === ec && sr === er) return [sPt, ePt];
 
     const N = cols * rows;
     const gScore = new Float32Array(N).fill(1e9);
@@ -1816,7 +1938,7 @@
     const eIdx = er * cols + ec;
     gScore[sIdx] = 0;
 
-    // 軽量二分ヒープで高速A*（3,400セル規模なので1ms未満）
+    // 軽量二分ヒープで高速A*
     const heapIdx = [sIdx];
     const heapF = [Math.abs(ec - sc) + Math.abs(er - sr)];
     const pushHeap = (idx, f) => {
@@ -1874,7 +1996,7 @@
         }
       }
     }
-    if (!found) return [start, end];
+    if (!found) return [sPt, ePt];
 
     const raw = [];
     let cur = eIdx;
@@ -1884,8 +2006,8 @@
       cur = parent[cur];
     }
     raw.reverse();
-    raw[0] = { x: start.x, y: start.y };
-    raw[raw.length - 1] = { x: end.x, y: end.y };
+    raw[0] = { x: sPt.x, y: sPt.y };
+    raw[raw.length - 1] = { x: ePt.x, y: ePt.y };
 
     // 同一直線上の不要な中間点を間引いてスッキリした折れ線にする
     const simp = [raw[0]];
@@ -1902,12 +2024,13 @@
   function getRoutePoints() {
     if (state.tourStops && state.tourStops.length >= 2) {
       let cur = getEntrancePoint();
-      const pts = [cur];
+      const pts = [snapToWalkable(cur, null)];
       for (const st of state.tourStops) {
-        const seg = findWalkablePath(cur, st);
+        const seg = findWalkablePath(cur, st, st.items || null);
         for (let i = 1; i < seg.length - 1; i++) pts.push(seg[i]);
-        pts.push({ x: st.x, y: st.y, stopNo: st.stopNo, label: st.label });
-        cur = st;
+        const endSnap = seg[seg.length - 1] || st;
+        pts.push({ x: endSnap.x, y: endSnap.y, stopNo: st.stopNo, label: st.label });
+        cur = endSnap;
       }
       return pts;
     }
@@ -1916,7 +2039,7 @@
     const list = state.activeSpot.items;
     const tx = list.reduce((a, b) => a + b.cx, 0) / list.length;
     const ty = list.reduce((a, b) => a + b.cy, 0) / list.length;
-    return findWalkablePath(start, { x: tx, y: ty });
+    return findWalkablePath(start, { x: tx, y: ty }, list);
   }
 
   function getRouteMetrics() {
@@ -1928,7 +2051,30 @@
     }
     const meters = Math.max(2, Math.round(mm / 1000));
     const secs = Math.max(5, Math.round(meters / 0.8));
-    return { meters, secs };
+    // 出発地から目的地への大まかな方角ヒントを生成
+    const first = pts[0], last = pts[pts.length - 1];
+    const dx = last.x - first.x, dy = last.y - first.y;
+    const absX = Math.abs(dx), absY = Math.abs(dy);
+    const t = tr();
+    const fromName = state.startFrom === "here" && state.userPos ? state.userPos.label : (state.startFrom === "ev" ? t.startEv : (state.startFrom === "stairs" ? t.startStairs : t.startEsc));
+    let dirText = "";
+    if (state.lang === "en") {
+      const horiz = dx < -1500 ? "left" : (dx > 1500 ? "right" : "");
+      const vert = dy < -1500 ? "toward the top" : (dy > 1500 ? "toward the bottom" : "");
+      const comb = [horiz, vert].filter(Boolean).join(" & ") || "nearby";
+      dirText = `From ${fromName}: head ${comb} on the map`;
+    } else if (state.lang === "zh") {
+      const horiz = dx < -1500 ? "左侧" : (dx > 1500 ? "右侧" : "");
+      const vert = dy < -1500 ? "上方" : (dy > 1500 ? "下方" : "");
+      const comb = (horiz && vert) ? `${horiz}${vert}` : (horiz || vert || "附近");
+      dirText = `从「${fromName}」出发，向地图${comb}方向步行`;
+    } else {
+      const horiz = dx < -1500 ? "左" : (dx > 1500 ? "右" : "");
+      const vert = dy < -1500 ? "上（奥）" : (dy > 1500 ? "下（手前）" : "");
+      const comb = (horiz && vert) ? `${horiz}・${vert}` : (horiz || vert || "すぐ近く");
+      dirText = `「${fromName}」からマップの${comb}方向へ進みます`;
+    }
+    return { meters, secs, dirText };
   }
 
   function getWishDisplayLabel(w) {
@@ -2443,7 +2589,7 @@
 
   function fitBounds(minX, minY, maxX, maxY, pad = 900) {
     const r = getSvgRectSafe();
-    const leftInset = window.innerWidth >= 1024 ? 364 : 0;
+    const leftInset = window.innerWidth >= 1024 ? 372 : 0;
     const availW = Math.max(240, r.width - leftInset);
     const aspect = availW / r.height;
     let w = Math.max(1000, (maxX - minX) + pad * 2);
@@ -2501,9 +2647,11 @@
     let ctx = isoCtx;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const vw = 56000, vh = 40000;
-    const leftInset3d = window.innerWidth >= 1024 ? 364 : 0;
+    const leftInset3d = window.innerWidth >= 1024 ? 372 : 0;
     const availW3d = Math.max(240, cw - leftInset3d);
+    const isPortrait3d = availW3d < ch * 0.85;
+    const vw = isPortrait3d ? 36000 : 56000;
+    const vh = isPortrait3d ? 46000 : 40000;
     const fit = Math.min(availW3d / vw, ch / vh);
     const ox = leftInset3d + (availW3d - vw * fit) / 2;
     const oy = (ch - vh * fit) / 2;
@@ -2513,9 +2661,9 @@
     const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
     const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
     const cx0 = CANVAS_W / 2, cy0 = CANVAS_H / 2;
-    const scale = 0.92 * state.zoom3d;
+    const scale = (isPortrait3d ? 0.96 : 0.92) * state.zoom3d;
     const baseSX = ox + (vw / 2 + state.panX3d) * fit;
-    const baseSY = oy + (vh * 0.54 + state.panY3d) * fit;
+    const baseSY = oy + (vh * (isPortrait3d ? 0.50 : 0.54) + state.panY3d) * fit;
     const scFit = scale * fit;
 
     const project = (x, y, h = 0) => {
@@ -3266,18 +3414,18 @@
     // 5. 経路ガイドライン（ONのとき）＆ 検索ヒット時の立体ティアドロップピン
     ctx.globalAlpha = 1;
     const rPts3d = getRoutePoints();
-    if (rPts3d) {
-      const pts3 = rPts3d.map(p => [p.x, p.y, 180]);
-      drawPolyline3d(pts3, "#FFFFFF", 360);
-      drawPolyline3d(pts3, "#0D9488", 210, [340, 220], -esc3dPhase * 560);
-      const sp = project(rPts3d[0].x, rPts3d[0].y, 200);
-      ctx.beginPath(); ctx.arc(sp[0], sp[1], Math.max(5, 280 * fit), 0, Math.PI * 2);
+    if (rPts3d && rPts3d.length >= 2) {
+      const pts3 = rPts3d.map(p => [p.x, p.y, 280]);
+      drawPolyline3d(pts3, "#FFFFFF", 460);
+      drawPolyline3d(pts3, "#0D9488", 270, [360, 220], -esc3dPhase * 560);
+      const sp = project(rPts3d[0].x, rPts3d[0].y, 300);
+      ctx.beginPath(); ctx.arc(sp[0], sp[1], Math.max(6, 320 * fit), 0, Math.PI * 2);
       ctx.fillStyle = "#0D9488"; ctx.fill();
-      ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = Math.max(1.5, 80 * fit); ctx.stroke();
-      ctx.font = `900 ${Math.max(10, Math.round(260 * fit))}px system-ui, sans-serif`;
+      ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = Math.max(2, 90 * fit); ctx.stroke();
+      ctx.font = `900 ${Math.max(10.5, Math.round(280 * fit))}px system-ui, sans-serif`;
       ctx.textAlign = "center";
-      ctx.lineWidth = 3; ctx.strokeStyle = "#FFFFFF"; ctx.strokeText("START", sp[0], sp[1] - Math.max(9, 360 * fit));
-      ctx.fillStyle = "#0F766E"; ctx.fillText("START", sp[0], sp[1] - Math.max(9, 360 * fit));
+      ctx.lineWidth = 3.5; ctx.strokeStyle = "#FFFFFF"; ctx.strokeText("START", sp[0], sp[1] - Math.max(10, 380 * fit));
+      ctx.fillStyle = "#0F766E"; ctx.fillText("START", sp[0], sp[1] - Math.max(10, 380 * fit));
       for (const rp of rPts3d) {
         if (!rp.stopNo) continue;
         const p3 = project(rp.x, rp.y, 2100);
@@ -3297,9 +3445,9 @@
         }
       }
     }
-    // 現在地マーカー（3D：青いパルス円＋コンパス向き扇形）
-    if (state.userPos) {
-      const up = project(state.userPos.x, state.userPos.y, 240);
+    // 現在地マーカー（3D：出発地が「現在地」またはルート非表示時のみ表示し、EV/階段切替時の紛らわしさを解消）
+    if (state.userPos && (!state.showRoute || state.startFrom === "here")) {
+      const up = project(state.userPos.x, state.userPos.y, 260);
       const ur = Math.max(7, 320 * fit);
       if (state.compassOn && state.headingDeg !== null) {
         const ang = ((state.headingDeg - state.yaw3d - 90) * Math.PI) / 180;
@@ -3316,36 +3464,17 @@
       ctx.fillStyle = "#2563EB"; ctx.fill();
       ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = Math.max(2, 75 * fit); ctx.stroke();
     }
-    // 5b. 3D作品コーナー浮遊ラベル（回転停止時のみ表示して位置関係を一目で把握）
-    if (!fastMode) {
-      const wg3d = new Map();
-      for (const it of state.items) {
-        if (it.kind !== "棚" || !it.work) continue;
-        if (hasHi && !state.highlightIds.has(it.id)) continue;
-        const disp = getLocalizedWork(it);
-        if (!wg3d.has(disp)) wg3d.set(disp, { sx: 0, sy: 0, cnt: 0, col: it.palette ? it.palette.stroke : "#111318" });
-        const g = wg3d.get(disp);
-        g.sx += it.cx; g.sy += it.cy; g.cnt++;
+
+    // 5b. 検索ヒット時の立体ティアドロップピンを先に描画し、ラベルとの重なりを回避
+    const placedBoxes = [];
+    const collidesBox = (x, y, w, h, pad = 4) => {
+      const x0 = x - w / 2 - pad, x1 = x + w / 2 + pad, y0 = y - h / 2 - pad, y1 = y + h / 2 + pad;
+      for (const b of placedBoxes) {
+        if (x0 < b.x1 && x1 > b.x0 && y0 < b.y1 && y1 > b.y0) return true;
       }
-      const fs3d = Math.max(9.5, Math.min(13, Math.round(290 * fit)));
-      ctx.font = `900 ${fs3d}px "Noto Sans JP", system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      for (const [disp, g] of wg3d.entries()) {
-        const p3 = project(g.sx / g.cnt, g.sy / g.cnt, 1950);
-        const short = disp.length > 11 ? disp.slice(0, 10) + "…" : disp;
-        const tw = ctx.measureText(short).width + 10;
-        const th = fs3d + 6;
-        ctx.fillStyle = "rgba(255,255,255,0.92)";
-        ctx.strokeStyle = "#111318";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(p3[0] - tw / 2, p3[1] - th / 2, tw, th, 6) : ctx.rect(p3[0] - tw / 2, p3[1] - th / 2, tw, th);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = g.col;
-        ctx.fillText(short, p3[0], p3[1] + 0.5);
-      }
-    }
+      return false;
+    };
+    const addBox = (x, y, w, h) => placedBoxes.push({ x0: x - w / 2, x1: x + w / 2, y0: y - h / 2, y1: y + h / 2 });
 
     if (hasHi && !(state.tourStops && state.tourStops.length >= 2)) {
       const hiList3d = sorted.filter(s => state.highlightIds.has(s.it.id)).map(s => s.it);
@@ -3358,7 +3487,7 @@
         : hiList3d.map(it => ({ cx: it.cx, cy: it.cy, h: getItemHeight(it) }));
       for (const pt of pinTargets3d) {
         const pr = project(pt.cx, pt.cy, pt.h + 260);
-        const rPin = Math.max(8, 520 * fit);
+        const rPin = Math.max(8, 500 * fit);
         ctx.beginPath();
         ctx.moveTo(pr[0], pr[1]);
         ctx.bezierCurveTo(pr[0] - rPin * 1.3, pr[1] - rPin * 1.1, pr[0] - rPin * 1.35, pr[1] - rPin * 2.4, pr[0], pr[1] - rPin * 3.1);
@@ -3373,6 +3502,81 @@
         ctx.arc(pr[0], pr[1] - rPin * 2.1, rPin * 0.42, 0, Math.PI * 2);
         ctx.fillStyle = "#FFFFFF";
         ctx.fill();
+        addBox(pr[0], pr[1] - rPin * 1.55, rPin * 2.4, rPin * 3.1);
+      }
+    }
+
+    // 5c. 3D浮遊ラベル（選択中→主要設備→作品コーナーの優先順でスクリーン空間衝突回避つき描画）
+    if (!fastMode) {
+      const candidates = [];
+      const wg3d = new Map();
+      for (const it of state.items) {
+        if (it.kind === "棚" && it.work) {
+          if (hasHi && !state.highlightIds.has(it.id)) continue;
+          const disp = getLocalizedWork(it);
+          if (!wg3d.has(disp)) wg3d.set(disp, { sx: 0, sy: 0, cnt: 0, hi: false, col: it.palette ? it.palette.stroke : "#111318" });
+          const g = wg3d.get(disp);
+          g.sx += it.cx; g.sy += it.cy; g.cnt++;
+          if (state.highlightIds.has(it.id)) g.hi = true;
+        }
+      }
+      for (const [disp, g] of wg3d.entries()) {
+        candidates.push({
+          priority: g.hi ? 1 : 3,
+          x: g.sx / g.cnt, y: g.sy / g.cnt, z: g.hi ? 2450 : 1950,
+          text: disp.length > 11 ? disp.slice(0, 10) + "…" : disp,
+          col: g.col, bg: g.hi ? "#FFF8D6" : "rgba(255,255,255,0.93)", border: g.hi ? "#E61E4D" : "#111318"
+        });
+      }
+      // 通常3Dでも買取カウンター・レジ・エスカレーター・階段の目印を表示
+      const facSeen = new Set();
+      for (const it of state.items) {
+        const isFac = it.kind === "買い取りカウンター" || it.kind === "レジ・カウンター" || it.kind === "エスカレーター" || it.kind === "階段";
+        if (!isFac) continue;
+        if (hasHi && !state.highlightIds.has(it.id) && (it.kind === "買い取りカウンター" || it.kind === "レジ・カウンター")) continue;
+        const lbl = (it.kind === "買い取りカウンター" || it.kind === "レジ・カウンター")
+          ? getFacilityDisplayName(it, true)
+          : (tr().shortKinds[it.kind] || trKind(it.kind));
+        const key = `${it.kind}:${lbl}`;
+        if ((it.kind === "エスカレーター" || it.kind === "階段") && facSeen.has(key)) continue;
+        facSeen.add(key);
+        const isHiFac = state.highlightIds.has(it.id);
+        candidates.push({
+          priority: isHiFac ? 1 : 2,
+          x: it.cx, y: it.cy, z: isHiFac ? 2250 : 1450,
+          text: lbl.length > 9 ? lbl.slice(0, 8) + "…" : lbl,
+          col: it.kind === "買い取りカウンター" ? "#9A3412" : (it.kind === "レジ・カウンター" ? "#92400E" : "#0F172A"),
+          bg: isHiFac ? "#FFF8D6" : "rgba(255,255,255,0.90)",
+          border: isHiFac ? "#E61E4D" : "#334155"
+        });
+      }
+      candidates.sort((a, b) => a.priority - b.priority);
+      const fs3d = Math.max(9.5, Math.min(12.5, Math.round(280 * fit)));
+      ctx.font = `900 ${fs3d}px "Noto Sans JP", system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (const c of candidates) {
+        const p3 = project(c.x, c.y, c.z);
+        const tw = ctx.measureText(c.text).width + 10;
+        const th = fs3d + 6;
+        let lx = p3[0], ly = p3[1];
+        // 画面外はスキップ
+        if (lx < leftInset3d + tw / 2 || lx > cw - tw / 2 || ly < 48 || ly > ch - 20) continue;
+        // 優先度1（選択中）はピンと重なる場合、上に少しずらして必ず表示
+        if (c.priority === 1 && collidesBox(lx, ly, tw, th, 2)) {
+          ly -= (th + 16);
+        } else if (collidesBox(lx, ly, tw, th, 4)) {
+          continue;
+        }
+        addBox(lx, ly, tw, th);
+        ctx.fillStyle = c.bg;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = c.priority === 1 ? 2 : 1.4;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(lx - tw / 2, ly - th / 2, tw, th, 6) : ctx.rect(lx - tw / 2, ly - th / 2, tw, th);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = c.col;
+        ctx.fillText(c.text, lx, ly + 0.5);
       }
     }
   }
@@ -3628,8 +3832,8 @@
       }
     }
 
-    // 2D現在地マーカー（青いパルス＋コンパス視界コーン）
-    if (state.userPos) {
+    // 2D現在地マーカー（出発地が「現在地」またはルート非表示時のみ表示）
+    if (state.userPos && (!state.showRoute || state.startFrom === "here")) {
       const ux = state.userPos.x, uy = state.userPos.y;
       if (state.compassOn && state.headingDeg !== null) {
         const ang = ((state.headingDeg - 90) * Math.PI) / 180;
@@ -3653,7 +3857,7 @@
     }
     const t = tr();
     const first = sp.items[0];
-    const dynLabel = sp.isTour
+    const dynLabel = (sp.isTour || sp.isWishAll)
       ? t.wishTitle
       : (sp.facilityKind
           ? trKind(sp.facilityKind)
@@ -3664,12 +3868,14 @@
                   : getFacilityDisplayName(first, false))));
     const dynSub = sp.isTour
       ? (state.tourStops ? state.tourStops.map(s => `${s.stopNo}.${s.wish ? getWishDisplayLabel(s.wish) : s.label}`).join(" → ") : "")
-      : (sp.facilityKind
-          ? trKind(sp.facilityKind)
-          : (first.kind === "棚" ? (trGenre(first.category) || trKind("棚")) : trKind(first.kind)));
-    const subJa = (!sp.isTour && state.lang !== "ja" && first.work && first.work !== dynLabel) ? ` (${first.work})` : "";
-    const codes = sp.isTour ? [] : sp.items.map(i => i.shelfCode).filter(Boolean);
-    const notes = sp.isTour ? [] : sp.items.map(i => {
+      : (sp.isWishAll
+          ? (state.lang === "en" ? `${sp.wishCount || wishlist.length} saved spots highlighted` : (state.lang === "zh" ? `已高亮显示 ${sp.wishCount || wishlist.length} 个收藏区域` : `保存済み ${sp.wishCount || wishlist.length}件の売場をすべて表示中`))
+          : (sp.facilityKind
+              ? trKind(sp.facilityKind)
+              : (first.kind === "棚" ? (trGenre(first.category) || trKind("棚")) : trKind(first.kind))));
+    const subJa = (!sp.isTour && !sp.isWishAll && state.lang !== "ja" && first.work && first.work !== dynLabel) ? ` (${first.work})` : "";
+    const codes = (sp.isTour || sp.isWishAll) ? [] : sp.items.map(i => i.shelfCode).filter(Boolean);
+    const notes = (sp.isTour || sp.isWishAll) ? [] : sp.items.map(i => {
       if (state.lang === "en" && i.publicNoteEn) return i.publicNoteEn;
       if (state.lang === "zh" && i.publicNoteZh) return i.publicNoteZh;
       return i.publicNote;
@@ -3677,9 +3883,9 @@
     const metaParts = [];
     if (codes.length) metaParts.push(`<strong>${t.shelfCodeLbl}</strong> ${escHtml(codes.slice(0, 6).join(", "))}`);
     if (notes.length) metaParts.push(`<strong>${t.noteLbl}</strong> ${escHtml(notes[0])}`);
-    const spotTip = !sp.isTour && (first.kind === "レジ・カウンター" || sp.facilityKind === "レジ・カウンター")
+    const spotTip = (!sp.isTour && !sp.isWishAll) && (first.kind === "レジ・カウンター" || sp.facilityKind === "レジ・カウンター")
       ? t.payTip
-      : (!sp.isTour && (first.kind === "買い取りカウンター" || sp.facilityKind === "買い取りカウンター") ? t.buyTip : "");
+      : ((!sp.isTour && !sp.isWishAll) && (first.kind === "買い取りカウンター" || sp.facilityKind === "買い取りカウンター") ? t.buyTip : "");
     const spotKey = sp.facilityKind || (first.kind === "棚" ? (first.work || first.id) : first.id);
     const isWished = wishlist.some(w => w.key === spotKey);
     const metrics = state.showRoute ? getRouteMetrics() : null;
@@ -3687,9 +3893,9 @@
       <div class="spot-card-head">
         <div>
           <div class="spot-title">${escHtml(dynLabel)}${escHtml(subJa)}</div>
-          <div class="spot-sub">${escHtml(dynSub)}${sp.isTour ? "" : ` ・ ${fmtUnit(sp.items.length, "spot")}`}</div>
+          <div class="spot-sub">${escHtml(dynSub)}${(sp.isTour || sp.isWishAll) ? "" : ` ・ ${fmtUnit(sp.items.length, "spot")}`}</div>
         </div>
-        <button id="spotCloseBtn" class="spot-close" type="button" aria-label="閉じる">×</button>
+        <button id="spotCloseBtn" class="spot-close" type="button" aria-label="${escHtml(t.drawerClose)}">×</button>
       </div>
       ${metaParts.length ? `<div class="spot-meta">${metaParts.join(" ／ ")}</div>` : ""}
       ${spotTip ? `<div class="spot-tip">${escHtml(spotTip)}</div>` : ""}
@@ -3702,12 +3908,13 @@
           <button class="start-pill ${state.startFrom === "stairs" ? "active" : ""}" data-sfrom="stairs" type="button">${escHtml(t.startStairs)}</button>
           ${metrics ? `<span style="margin-left:auto;">${escHtml(t.distFmt(metrics.meters, metrics.secs))}</span>` : ""}
         </div>
+        ${metrics && metrics.dirText ? `<div class="route-dir-hint">${escHtml(metrics.dirText)}</div>` : ""}
       ` : ""}
       <div class="spot-actions">
         <button id="spotRouteBtn" class="spot-btn ${state.showRoute ? "active" : "primary"}" type="button">${state.showRoute ? t.routeOff : t.routeOn}</button>
         <button id="spotZoomBtn" class="spot-btn" type="button">${t.zoomHere}</button>
-        ${sp.isTour ? "" : `<button id="spotWishBtn" class="spot-btn ${isWished ? "wish-on" : ""}" type="button">${isWished ? t.wishAdded : t.wishAdd}</button>`}
-        ${sp.isTour ? "" : `<button id="spotShareBtn" class="spot-btn" type="button">${t.shareBtn}</button>`}
+        ${(sp.isTour || sp.isWishAll) ? "" : `<button id="spotWishBtn" class="spot-btn ${isWished ? "wish-on" : ""}" type="button">${isWished ? t.wishAdded : t.wishAdd}</button>`}
+        ${(sp.isTour || sp.isWishAll) ? "" : `<button id="spotShareBtn" class="spot-btn" type="button">${t.shareBtn}</button>`}
       </div>
     `;
     spotCard.classList.add("show");
@@ -3735,7 +3942,8 @@
           label: dynLabel,
           facilityKind: sp.facilityKind || "",
           itemIds: sp.items.map(i => i.id),
-          done: false
+          done: false,
+          memo: ""
         });
       }
       saveWishlist();
@@ -3774,7 +3982,22 @@
     };
     document.getElementById("spotZoomBtn").onclick = () => {
       if (state.isoMode) {
-        state.zoom3d = Math.min(2.4, Math.max(state.zoom3d, 1.75));
+        // 3Dでも対象スポットの中心へカメラを正確にズーム＆センタリング
+        const tx = sp.items.reduce((a, b) => a + b.cx, 0) / sp.items.length;
+        const ty = sp.items.reduce((a, b) => a + b.cy, 0) / sp.items.length;
+        const yaw = (state.yaw3d * Math.PI) / 180;
+        const pitch = (state.pitch3d * Math.PI) / 180;
+        const dx = tx - CANVAS_W / 2, dy = ty - CANVAS_H / 2;
+        const rx = dx * Math.cos(yaw) - dy * Math.sin(yaw);
+        const ry = dx * Math.sin(yaw) + dy * Math.cos(yaw);
+        const rRect = getSvgRectSafe();
+        const leftInset3d = window.innerWidth >= 1024 ? 372 : 0;
+        const isPortrait3d = Math.max(240, rRect.width - leftInset3d) < rRect.height * 0.85;
+        state.zoom3d = Math.min(2.4, Math.max(state.zoom3d, 1.85));
+        const sc = (isPortrait3d ? 0.96 : 0.92) * state.zoom3d;
+        state.panX3d = -rx * sc;
+        state.panY3d = -(ry * Math.sin(pitch) - 650 * Math.cos(pitch)) * sc;
+        isoLayerCache.key = "";
         renderMap();
       } else {
         let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
@@ -3787,13 +4010,31 @@
     };
   }
 
-  function highlightAndAnnounce(items, labelText, facilityKind = "") {
+  function highlightAndAnnounce(items, labelText, facilityKind = "", extra = null) {
     state.tourStops = null;
     state.highlightIds = new Set(items.map(i => i.id));
     state.lastAnnouncedKind = facilityKind;
-    state.activeSpot = { items, label: labelText, facilityKind, sub: facilityKind ? trKind(facilityKind) : (items[0]?.category || trKind(items[0]?.kind || "")) };
+    state.selectedCardKey = labelText;
+    state.activeSpot = Object.assign({
+      items,
+      label: labelText,
+      facilityKind,
+      sub: facilityKind ? trKind(facilityKind) : (items[0]?.category || trKind(items[0]?.kind || ""))
+    }, extra || {});
     statusMsg.innerHTML = `<span>📍</span><span>${tr().showing(escHtml(labelText), items.length)}</span>`;
     detailNoteBar.classList.remove("show");
+    // 検索結果リストが開いている場合、選択中ピル表示を現在のマップ選択と同期
+    if (searchResultsCard && searchResultsCard.style.display === "block") {
+      searchCards.querySelectorAll(".result-card").forEach(card => {
+        const nm = card.querySelector(".result-name")?.textContent || "";
+        const isSel = nm === labelText;
+        card.classList.toggle("selected", isSel);
+        const pill = card.querySelector(".loc-pill");
+        if (pill && pill.textContent !== tr().kbOfficialPill) {
+          pill.textContent = isSel ? tr().showingPill : tr().viewLocPill;
+        }
+      });
+    }
     renderSpotCard();
     renderMap();
     if (typeof setDrawerOpen === "function") setDrawerOpen(false);
@@ -3846,7 +4087,25 @@
     setLbl(tabBtnFacility, t.tabFacility);
     setLbl(tabBtnWorks, t.tabWorks);
     const legBtn = document.getElementById("legendToggleBtn");
-    if (legBtn) legBtn.textContent = t.legendBtn || "凡例";
+    if (legBtn) {
+      legBtn.textContent = t.legendBtn || "凡例";
+      legBtn.title = t.legendBtn || "凡例";
+    }
+    document.documentElement.lang = state.lang;
+    const isEn = state.lang === "en", isZh = state.lang === "zh";
+    const setAttr = (id, title, aria) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (title) el.title = title;
+      if (aria) el.setAttribute("aria-label", aria);
+    };
+    setAttr("infoHelpBtn", t.infoTitle, t.infoTitle);
+    setAttr("tabBtnWish", t.wishTitle, t.wishTitle);
+    setAttr("setHereBtn", isEn ? "Set current location on map" : (isZh ? "在地图上设置当前位置" : "現在地をマップ上でセット"), isEn ? "Set location" : (isZh ? "设置当前位置" : "現在地セット"));
+    setAttr("compassBtn", isEn ? "Toggle compass heading" : (isZh ? "开启/关闭指南针朝向" : "スマホの向き（コンパス）ON/OFF"), isEn ? "Compass" : (isZh ? "指南针" : "コンパス"));
+    setAttr("zoomInBtn", isEn ? "Zoom in" : (isZh ? "放大" : "拡大"), isEn ? "Zoom in" : (isZh ? "放大" : "拡大"));
+    setAttr("zoomOutBtn", isEn ? "Zoom out" : (isZh ? "缩小" : "縮小"), isEn ? "Zoom out" : (isZh ? "缩小" : "縮小"));
+    setAttr("reset3dBtn", t.resetView, t.resetView);
     document.querySelector(".drawer-title").textContent = t.drawerTitle;
     document.getElementById("closeDrawerBtn").textContent = t.drawerClose;
     searchInput.placeholder = t.searchPh;
@@ -3915,43 +4174,87 @@
       panel.innerHTML = `<div class="panel-heading"><span>${escHtml(t.wishTitle)}</span></div><div style="padding:10px 4px;font-size:12px;color:#475E68;line-height:1.5;">${escHtml(t.wishEmpty)}</div>`;
       return;
     }
+    const rem = wishlist.filter(w => !w.done).length;
+    const countTxt = rem === wishlist.length
+      ? `(${wishlist.length})`
+      : (state.lang === "en" ? `(${rem} left / ${wishlist.length})` : (state.lang === "zh" ? `(剩${rem} / 共${wishlist.length})` : `(残り${rem} / 全${wishlist.length})`));
+    const memoPh = state.lang === "en" ? "Add note (budget, item...)" : (state.lang === "zh" ? "添加备注（预算、想买的周边等）" : "メモ（予算・欲しいグッズ等）");
+    const delLbl = state.lang === "en" ? "Remove" : (state.lang === "zh" ? "删除" : "削除");
     panel.innerHTML = `
       <div class="panel-heading">
-        <span>${escHtml(t.wishTitle)} (${wishlist.length})</span>
+        <span>${escHtml(t.wishTitle)} ${escHtml(countTxt)}</span>
         <button id="wishClearAllBtn" class="btn-reset-pill" type="button">${escHtml(t.wishClear)}</button>
       </div>
       <div style="display:flex;gap:6px;margin-bottom:8px;">
         <button id="wishShowAllBtn" class="spot-btn" type="button" style="flex:1;justify-content:center;">${escHtml(t.wishShowAll)}</button>
-        ${wishlist.length >= 2 ? `<button id="wishTourBtn" class="spot-btn primary" type="button" style="flex:1;justify-content:center;">${escHtml(t.wishTourBtn)}</button>` : ""}
+        ${rem >= 2 || wishlist.length >= 2 ? `<button id="wishTourBtn" class="spot-btn primary" type="button" style="flex:1;justify-content:center;">${escHtml(t.wishTourBtn)}</button>` : ""}
       </div>
       ${wishlist.map((w, idx) => `
-        <div class="wish-item ${w.done ? "done" : ""}">
-          <label style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;cursor:pointer;">
-            <input type="checkbox" data-wdone="${idx}" ${w.done ? "checked" : ""} />
-            <span class="wish-name" data-wgo="${idx}">${escHtml(getWishDisplayLabel(w))}</span>
-          </label>
-          <button type="button" class="drawer-close" data-wdel="${idx}" aria-label="削除">✕</button>
+        <div class="wish-item-wrap ${w.done ? "done" : ""}">
+          <div class="wish-item">
+            <label style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;cursor:pointer;">
+              <input type="checkbox" data-wdone="${idx}" ${w.done ? "checked" : ""} />
+              <span class="wish-name" data-wgo="${idx}">${escHtml(getWishDisplayLabel(w))}</span>
+            </label>
+            <button type="button" class="drawer-close" data-wdel="${idx}" aria-label="${escHtml(delLbl)}">✕</button>
+          </div>
+          <input type="text" class="wish-memo-input" data-wmemo="${idx}" value="${escHtml(w.memo || "")}" placeholder="${escHtml(memoPh)}" />
         </div>
       `).join("")}
     `;
+    const syncActiveTourIfAny = () => {
+      if (!(state.tourStops && state.tourStops.length >= 2)) return;
+      const activeW = wishlist.filter(w => !w.done);
+      if (activeW.length >= 2) {
+        startWishlistTour();
+      } else if (activeW.length === 1) {
+        state.tourStops = null;
+        const matched = state.items.filter(it => (activeW[0].itemIds || []).includes(it.id));
+        if (matched.length) {
+          state.showRoute = true;
+          highlightAndAnnounce(matched, getWishDisplayLabel(activeW[0]), activeW[0].facilityKind || "");
+        }
+      } else {
+        state.tourStops = null;
+        state.showRoute = false;
+        state.activeSpot = null;
+        spotCard.classList.remove("show");
+        renderMap();
+      }
+    };
     document.getElementById("wishClearAllBtn").onclick = () => {
       wishlist = [];
+      state.tourStops = null;
       saveWishlist();
       renderWishlistPanel();
       renderSpotCard();
+      renderMap();
     };
     document.getElementById("wishShowAllBtn").onclick = () => {
+      const targetW = wishlist.filter(w => !w.done);
+      const useW = targetW.length ? targetW : wishlist;
       const allIds = new Set();
-      wishlist.forEach(w => (w.itemIds || []).forEach(id => allIds.add(id)));
+      useW.forEach(w => (w.itemIds || []).forEach(id => allIds.add(id)));
       const matched = state.items.filter(it => allIds.has(it.id));
-      if (matched.length) highlightAndAnnounce(matched, t.wishTitle);
+      if (matched.length) highlightAndAnnounce(matched, t.wishTitle, "", { isWishAll: true, wishCount: useW.length });
     };
     const tourBtn = document.getElementById("wishTourBtn");
     if (tourBtn) tourBtn.onclick = startWishlistTour;
     panel.querySelectorAll("[data-wdone]").forEach(cb => {
       cb.onchange = () => {
         const idx = Number(cb.getAttribute("data-wdone"));
-        if (wishlist[idx]) { wishlist[idx].done = cb.checked; saveWishlist(); renderWishlistPanel(); }
+        if (wishlist[idx]) {
+          wishlist[idx].done = cb.checked;
+          saveWishlist();
+          renderWishlistPanel();
+          syncActiveTourIfAny();
+        }
+      };
+    });
+    panel.querySelectorAll("[data-wmemo]").forEach(inp => {
+      inp.oninput = () => {
+        const idx = Number(inp.getAttribute("data-wmemo"));
+        if (wishlist[idx]) { wishlist[idx].memo = inp.value; saveWishlist(); }
       };
     });
     panel.querySelectorAll("[data-wgo]").forEach(el => {
@@ -3960,7 +4263,7 @@
         const w = wishlist[Number(el.getAttribute("data-wgo"))];
         if (!w) return;
         const matched = state.items.filter(it => (w.itemIds || []).includes(it.id));
-        if (matched.length) highlightAndAnnounce(matched, w.label, w.facilityKind || "");
+        if (matched.length) highlightAndAnnounce(matched, getWishDisplayLabel(w), w.facilityKind || "");
       };
     });
     panel.querySelectorAll("[data-wdel]").forEach(btn => {
@@ -3969,6 +4272,7 @@
         saveWishlist();
         renderWishlistPanel();
         renderSpotCard();
+        syncActiveTourIfAny();
       };
     });
   }
@@ -3993,12 +4297,16 @@
       if (byGenre.size === 0) {
         if (sfRow) {
           sfRow.style.display = "flex";
+          const demoCtaLbl = state.lang === "en" ? "Try 16-Title Map" : (state.lang === "zh" ? "体验16作品货架演示" : "売場デモを試す");
           sfRow.innerHTML = [
             ["all", t.shopAll], ["honkan", t.shopHonkan], ["mens", t.shopMens]
-          ].map(([k, lbl]) => `<button type="button" class="shop-filter-pill ${state.shopFilter === k ? "active" : ""}" data-sfilt="${k}">${escHtml(lbl)}</button>`).join("");
+          ].map(([k, lbl]) => `<button type="button" class="shop-filter-pill ${state.shopFilter === k ? "active" : ""}" data-sfilt="${k}">${escHtml(lbl)}</button>`).join("")
+            + `<button type="button" class="shop-filter-pill" id="inlineDemoBtn" style="margin-left:auto;background:var(--yellow);color:var(--ink);">${escHtml(demoCtaLbl)}</button>`;
           sfRow.querySelectorAll("[data-sfilt]").forEach(b => {
             b.onclick = () => { state.shopFilter = b.getAttribute("data-sfilt"); renderTiles(); };
           });
+          const idBtn = document.getElementById("inlineDemoBtn");
+          if (idBtn) idBtn.onclick = () => toggleDemoLayout(true);
         }
         const featuredAll = [
           { ja: "ホロライブ", shop: "honkan", icon: "HL", bg: "#E0F2FE", fg: "#0369A1" },
@@ -4054,7 +4362,7 @@
       for (const [kind, label, icon, bg, fg] of defs) {
         const list = state.items.filter(i => i.kind === kind);
         tiles.push({
-          icon, bg, fg, name: label, count: `${list.length}${t.unitSpot}`,
+          icon, bg, fg, name: label, count: fmtUnit(list.length, "spot"),
           onClick: () => {
             if (kind === "エスカレーター" && list.length > 1) {
               openSheet(t.escSheetTitle, [
@@ -4298,14 +4606,19 @@
     tabBtnFacility.classList.toggle("active", drawerOpen && activeLeftTab === "facility");
     tabBtnWorks.classList.toggle("active", drawerOpen && activeLeftTab === "works");
     if (tabBtnWish) tabBtnWish.classList.toggle("active", drawerOpen && activeLeftTab === "wish");
+    // モバイル幅で上部ドロワーを開いた時は下部スポットカードを一時的に閉じてマップ可視領域を確保
+    if (drawerOpen && window.innerWidth < 1024 && spotCard && spotCard.classList.contains("show")) {
+      spotCard.classList.remove("show");
+    }
   }
 
   function toggleLeftTab(kind) {
     const isActuallyOpen = controlsDrawer.classList.contains("open");
-    if (isActuallyOpen && activeLeftTab === kind) {
+    if (isActuallyOpen && activeLeftTab === kind && window.innerWidth < 1024) {
       setDrawerOpen(false);
       return;
     }
+    detailNoteBar.classList.remove("show");
     if (kind === "wish") {
       searchResultsCard.style.display = "none";
       categoryCard.style.display = "none";
@@ -4320,11 +4633,15 @@
         categoryCard.style.display = "block";
         renderTiles();
       } else {
-        categoryCard.style.display = searchResultsCard.style.display === "block" ? "none" : "block";
+        // 「一覧」タブを押した時は検索結果から抜けて50音/A-Z一覧へ確実に切り替え
+        state.activeTab = "kana";
+        document.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === "kana"));
+        searchResultsCard.style.display = "none";
+        categoryCard.style.display = "block";
+        renderTiles();
       }
     }
     setDrawerOpen(true, kind);
-    if (kind === "search") setTimeout(() => searchInput.focus(), 40);
   }
 
   tabBtnSearch.onclick = () => toggleLeftTab("search");
@@ -4962,9 +5279,16 @@
         <div class="pv-card">
           <h3><svg class="svg-ic" viewBox="0 0 24 24" style="color:var(--accent);"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>${isEn ? "Buyback Counter Guide" : (isZh ? "回收柜台指南" : "店頭買取のご案内・受付ルール")}</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-            <button type="button" class="spot-btn primary" id="buyJumpMapBtn">${isEn ? "Locate Buyback Counters (1–7)" : (isZh ? "在地图上查看 1–7号回收柜台" : "1〜7番 買取カウンターをマップで見る")}</button>
+            <button type="button" class="spot-btn primary" id="buyJumpMapBtn">${isEn ? "Locate Buyback Counters (1–7 / 8 desks)" : (isZh ? "在地图上查看 1–7号回收柜台（共8个窗口）" : "1〜7番 買取カウンター（計8窓口）をマップで見る")}</button>
             <a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;">${isEn ? "Official Honkan Page" : (isZh ? "秋叶原本馆官网" : "秋葉原本館 買取詳細")}</a>
             <a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;">${isEn ? "Official MEN'S Page" : (isZh ? "MEN'S馆官网" : "MEN'S館 買取詳細")}</a>
+          </div>
+          <div class="rule-item" style="margin-bottom:10px;background:#F8FAFC;">
+            <div><strong>${isEn ? "Which Buyback Counter Should I Use?" : (isZh ? "如何选择回收柜台？" : "買取カウンター（1〜7番）の選び方")}</strong><br>
+            ${isEn ? "• Counters 1–7 (with two #7 desks on the south end) are lined along the west wall.<br>• Genre assignments per desk may change by crowd/season — please check the overhead sign above each counter or ask the reception staff."
+              : (isZh ? "・1〜7号回收柜台（南侧设有2处7号窗口，共8个窗口）沿西侧墙壁排列。<br>・各窗口受理的作品分类可能随当日客流调整，请查看柜台上方指示牌或向接待店员确认。"
+              : "・マップ西側（左側）に1〜6番＋7番（2箇所）の<strong>計8窓口</strong>が並んでいます。<br>・作品ジャンルごとの担当窓口（秋葉原本館／MEN'S館）は混雑や時期により変わる場合があるため、カウンター上部の案内表示または受付スタッフへご確認ください。")}
+            </div>
           </div>
           <div class="rule-item warn" style="margin-bottom:10px;">
             <div><strong>${isEn ? "Important Notice" : (isZh ? "重要提示" : "買取受付の重要ルール")}</strong><br>
