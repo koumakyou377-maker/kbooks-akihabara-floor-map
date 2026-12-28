@@ -1586,7 +1586,7 @@
       tourStatus: (n, m, s) => `Best tour route for ${n} spots (Total ~${m}m, ${s}s walk)`,
       infoTitle: "Store Guide & Map Tips",
       infoHtml: `<div class="info-sec"><strong>K-BOOKS Akihabara Honkan & MEN'S</strong><br><strong>Akihabara Radio Kaikan 3F</strong> (1 min walk from JR Akihabara Sta. Electric Town Exit)<br><strong>Hours</strong>: Weekdays 12:00–20:00 / Weekends & Holidays 11:30–20:00 (Entry until 19:50)</div>
-        <div class="info-sec"><strong>Payment & Buyback Info</strong><br>• <strong>Payment</strong>: Cash, VISA / Mastercard / JCB / AMEX / Diners / Discover / UnionPay, Suica/PASMO, QUICPay / iD / Edy / WAON / nanaco, Apple/Google Pay, PayPay / d-barai / au PAY / merpay / Rakuten Pay / Alipay / WeChat Pay.<br>• <strong>Tax-Free</strong>: Availability varies; please check with cashier staff before payment.</div>
+        <div class="info-sec"><strong>Payment & Tax-Free Info</strong><br>• <strong>Payment</strong>: Cash, VISA / Mastercard / JCB / AMEX / Diners / Discover / UnionPay, Suica/PASMO, QUICPay / iD / Edy / WAON / nanaco, Apple/Google Pay, PayPay / d-barai / au PAY / merpay / Rakuten Pay / Alipay / WeChat Pay.<br>• <strong>Tax-Free</strong>: Availability varies; please check with cashier staff before payment.</div>
         <div class="info-sec"><strong>Map Controls & Features</strong><br>• <strong>3D View</strong>: Drag to rotate 360°, hold & swipe to pan, or tap Iso / Top / Front presets.<br>• <strong>Saved Checklist</strong>: Save multiple titles to generate the <strong>shortest tour route</strong> automatically.</div>
         <div class="info-sec" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"><a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" style="color:#111827;font-weight:800;">Honkan Official</a><a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener" style="color:#E11D48;font-weight:800;">MEN'S Official</a></div>`,
       kinds: { "棚": "Shelf", "柱": "Pillar", "レジ・カウンター": "Cashier", "買い取りカウンター": "Buyback", "作業カウンター": "Counter", "エスカレーター": "Escalator", "階段": "Stairs", "エレベーター": "Elevator" },
@@ -1640,7 +1640,7 @@
       tourStatus: (n, m, s) => `心愿清单 ${n}处最短巡游路线（合计 约${m}米・步行${s}秒）`,
       infoTitle: "店铺指南与地图用法",
       infoHtml: `<div class="info-sec"><strong>K-BOOKS 秋叶原本馆・秋叶原MEN'S馆</strong><br><strong>秋叶原无线电会馆 3F</strong>（JR秋叶原站 电器街口步行约1分钟）<br><strong>营业时间</strong>：平日 12:00–20:00 ／ 周末及节假日 11:30–20:00（19:50停止入馆）</div>
-        <div class="info-sec"><strong>支付与回收说明</strong><br>・<strong>支付方式</strong>：现金、VISA / Mastercard / JCB / AMEX / Diners / Discover / 银联、Suica等交通卡、电子货币、Apple/Google Pay、支付宝(Alipay)、微信支付(WeChat Pay)、PayPay、d払い、au PAY、merpay、乐天Pay等。<br>・<strong>免税</strong>：因商品与时期而异，请结账前向店员确认。</div>
+        <div class="info-sec"><strong>支付与免税说明</strong><br>・<strong>支付方式</strong>：现金、VISA / Mastercard / JCB / AMEX / Diners / Discover / 银联、Suica等交通卡、电子货币、Apple/Google Pay、支付宝(Alipay)、微信支付(WeChat Pay)、PayPay、d払い、au PAY、merpay、乐天Pay等。<br>・<strong>免税</strong>：因商品与时期而异，请结账前向店员确认。</div>
         <div class="info-sec"><strong>地图操作与特色功能</strong><br>・<strong>3D立体</strong>：拖动360°旋转，长按拖动平移，右上角一键切换视角。<br>・<strong>心愿清单</strong>：收藏多个作品或区域后，可一键生成<strong>最短巡游路线</strong>。</div>
         <div class="info-sec" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"><a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" style="color:#111827;font-weight:800;">秋叶原本馆官网</a><a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener" style="color:#E11D48;font-weight:800;">MEN'S馆官网</a></div>`,
       kinds: { "棚": "货架", "柱": "柱子", "レジ・カウンター": "收银台", "買い取りカウンター": "回收柜台", "作業カウンター": "工作台", "エスカレーター": "扶梯", "階段": "楼梯", "エレベーター": "电梯" },
@@ -3432,8 +3432,11 @@
       ctx.fillStyle = "#0F766E"; ctx.fillText("START", sp[0], sp[1] - Math.max(10, 380 * fit));
       for (const rp of rPts3d) {
         if (!rp.stopNo) continue;
-        const p3 = project(rp.x, rp.y, 2100);
+        const pBase = project(rp.x, rp.y, 1550);
+        const p3 = project(rp.x, rp.y, 2600);
         const rad = Math.max(12, 460 * fit);
+        ctx.beginPath(); ctx.moveTo(pBase[0], pBase[1]); ctx.lineTo(p3[0], p3[1]);
+        ctx.strokeStyle = "#EA580C"; ctx.lineWidth = Math.max(2, 70 * fit); ctx.stroke();
         ctx.beginPath(); ctx.arc(p3[0], p3[1], rad, 0, Math.PI * 2);
         ctx.fillStyle = "#EA580C"; ctx.fill();
         ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = Math.max(2.5, 85 * fit); ctx.stroke();
@@ -4146,6 +4149,8 @@
     setSelAria("#portalBuyView", t.ptabBuy);
     setSelAria("#portalStoreView", t.ptabStore);
     setSelAria("#noticeCloseBtn", t.drawerClose);
+    const viewToggle = document.getElementById("btn2d")?.parentElement;
+    if (viewToggle) viewToggle.setAttribute("aria-label", isEn ? "View mode" : (isZh ? "视图切换" : "表示切替"));
     document.querySelector(".drawer-title").textContent = t.drawerTitle;
     document.getElementById("closeDrawerBtn").textContent = t.drawerClose;
     searchInput.placeholder = t.searchPh;
@@ -4577,7 +4582,13 @@
     state.selectedCardKey = list[0].key;
     if (autoClose) {
       saveSearchHist(rawQ);
-      if (list[0].items.length > 0) {
+      const isMultiNumberedFac = list.length > 1 && !/\d/.test(rawQ) && list.every(e => e.items.length > 0 && (e.items[0].kind === "買い取りカウンター" || e.items[0].kind === "レジ・カウンター"));
+      if (isMultiNumberedFac) {
+        const allFacItems = list.flatMap(e => e.items);
+        const facKind = list[0].items[0].kind;
+        state.selectedCardKey = null;
+        highlightAndAnnounce(allFacItems, trKind(facKind), facKind);
+      } else if (list[0].items.length > 0) {
         highlightAndAnnounce(list[0].items, list[0].key);
       } else if (list[0].officialShop) {
         state.highlightIds.clear();
@@ -4626,8 +4637,11 @@
                 : entry.officialShop);
           const linkLbl = state.lang === "en" ? `View K-BOOKS Official (${shopDisp})` : (state.lang === "zh" ? `查看 K-BOOKS 官网（${shopDisp}）` : `K-BOOKS公式サイト（${shopDisp}）を見る`);
           const askLbl = state.lang === "en" ? "Handled in store — ask staff for exact shelf location." : (state.lang === "zh" ? "店内经销作品 — 具体货架位置请咨询店员。" : "取扱い対象タイトルです（詳しい棚位置はスタッフへお尋ねください）。");
+          const demoTryLbl = state.lang === "en" ? "Preview 16-Title Demo Map" : (state.lang === "zh" ? "查看16作品货架演示" : "売場デモ（16作品）で配置イメージを見る");
           statusMsg.innerHTML = `<span>${t.kbOfficialStatus(escHtml(entry.key), entry.officialShop)}</span>`;
-          detailNoteBar.innerHTML = `<div>${escHtml(askLbl)}</div><a href="${entry.officialUrl}" target="_blank" rel="noopener" style="color:#E61E4D;font-weight:900;">${escHtml(linkLbl)} →</a>`;
+          detailNoteBar.innerHTML = `<div>${escHtml(askLbl)}</div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;"><a href="${entry.officialUrl}" target="_blank" rel="noopener" style="color:#E61E4D;font-weight:900;">${escHtml(linkLbl)} →</a>${!state.demoMode ? `<button type="button" id="noteBarDemoBtn" class="btn-reset-pill" style="background:var(--yellow);">${escHtml(demoTryLbl)}</button>` : ""}</div>`;
+          const nbd = document.getElementById("noteBarDemoBtn");
+          if (nbd) nbd.onclick = () => toggleDemoLayout(true);
           detailNoteBar.classList.add("show");
           renderMap();
         }
