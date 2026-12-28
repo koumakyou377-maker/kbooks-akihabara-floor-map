@@ -1192,12 +1192,38 @@
   .rule-item.warn { background: var(--yellow-soft); color: var(--ink); box-shadow: 2.5px 2.5px 0 var(--ink); }
   .float-btn.here-active { background: #2563EB; color: #FFFFFF; border-color: #1D4ED8; }
   .float-btn.here-set { border: 2px solid #2563EB; color: #2563EB; }
+  @media (max-width: 1023px) {
+    .controls-col { width: min(330px, calc(100vw - 62px)) !important; }
+  }
   @media (min-width: 641px) and (max-width: 1023px) {
     .spot-card { width: min(440px, calc(100% - 76px)); }
     .pv-grid.buy-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .rules-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   }
   @media (min-width: 1024px) {
     .pv-grid.buy-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .rules-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  }
+  .start-pill { min-height: 28px; padding: 3px 9px; font-size: 11px; }
+  .ask-staff-box {
+    background: #FFF8D6;
+    border: 2px solid var(--ink);
+    border-radius: 9px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .mens-warn-box {
+    background: #FFF1F2;
+    border: 1.5px solid #FDA4AF;
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #9F1239;
+    line-height: 1.4;
   }
   .pv-card .spot-btn { min-height: 36px; padding: 6px 12px; font-size: 12px; }
   .shop-filter-pill { min-height: 32px; padding: 4px 11px; }
@@ -1321,7 +1347,7 @@
   </div>
 </header>
 
-<div class="page-shell">
+<div class="page-shell" role="main">
   <!-- 4タブ統合ボトムナビ（スマホ最下部固定・PC上部1行・SVGピクトグラム統一） -->
   <nav class="portal-tabs" role="tablist" aria-label="メインメニュー">
     <button id="ptabMap" class="portal-tab active" data-ptab="map" type="button">
@@ -1720,10 +1746,14 @@
   ];
 
   const DEFAULT_ARRIVALS = [
-    { id: "da1", type: "入荷", deptId: "vs", title: "ホロライブ・にじさんじ アクスタ・ぬいぐるみコーナー展開中！", titleEn: "hololive & NIJISANJI acrylic stands & plushies now on display!", titleZh: "hololive・彩虹社 立牌与毛绒玩偶专区热卖中！", work: "ホロライブ", url: "https://x.com/kb_akb_vs", date: "注目", dateEn: "Featured", dateZh: "推荐" },
+    { id: "da1", type: "入荷", deptId: "vs", title: "ホロライブ・にじさんじ アクスタ・ぬいぐるみコーナー展開中！", titleEn: "hololive & NIJISANJI acrylic stands & plushies now on display!", titleZh: "hololive・彩虹社 立牌与毛绒玩偶专区热卖中！", work: "ホロライブ", url: "https://x.com/kb_akb_vs", date: "今週の注目", dateEn: "Featured", dateZh: "本周推荐" },
     { id: "da2", type: "買取強化", deptId: "char1", title: "ブルーアーカイブ・原神・スターレイル 公式グッズ高価買取中", titleEn: "High buyback rates for Blue Archive, Genshin Impact & Star Rail goods", titleZh: "蔚蓝档案・原神・星穹铁道 官方周边高价回收中", work: "ブルーアーカイブ", url: "https://x.com/KBOOKS643496", date: "強化中", dateEn: "Boost", dateZh: "强化中" },
-    { id: "da3", type: "入荷", deptId: "mens", title: "東方Project・ゆずソフト・人気イラストレーターグッズ続々入荷！", titleEn: "New arrivals: Touhou Project, Yuzusoft & popular illustrator goods!", titleZh: "东方Project・柚子社・人气画师周边陆续到货！", work: "東方Project", url: "https://x.com/kbooks_akmens", date: "注目", dateEn: "Featured", dateZh: "推荐" },
-    { id: "da4", type: "フェア", deptId: "char2", title: "葬送のフリーレン・推しの子・ウマ娘 関連グッズ特設展開", titleEn: "Special corner: Frieren, Oshi no Ko & Uma Musume merchandise", titleZh: "葬送的芙莉莲・我推的孩子・赛马娘 周边特设专区", work: "葬送のフリーレン", url: "https://x.com/kb_akb_ag", date: "展開中", dateEn: "Now Open", dateZh: "展出中" }
+    { id: "da3", type: "入荷", deptId: "mens", title: "東方Project・ゆずソフト・人気イラストレーターグッズ続々入荷！", titleEn: "New arrivals: Touhou Project, Yuzusoft & popular illustrator goods!", titleZh: "东方Project・柚子社・人气画师周边陆续到货！", work: "東方Project", url: "https://x.com/kbooks_akmens", date: "今週の注目", dateEn: "Featured", dateZh: "本周推荐" },
+    { id: "da4", type: "フェア", deptId: "char2", title: "葬送のフリーレン・推しの子・ウマ娘 関連グッズ特設展開", titleEn: "Special corner: Frieren, Oshi no Ko & Uma Musume merchandise", titleZh: "葬送的芙莉莲・我推的孩子・赛马娘 周边特设专区", work: "葬送のフリーレン", url: "https://x.com/kb_akb_ag", date: "展開中", dateEn: "Now Open", dateZh: "展出中" },
+    { id: "da5", type: "入荷", deptId: "jump", title: "ONE PIECE・鬼滅の刃・呪術廻戦・ハイキュー!! 缶バッジ・アクスタ充実！", titleEn: "ONE PIECE, Demon Slayer, Jujutsu Kaisen & Haikyu!! badges & stands in stock!", titleZh: "海贼王・鬼灭之刃・咒术回战・排球少年 徽章与立牌热卖中！", work: "鬼滅の刃", url: "https://x.com/kbakb_mgirl", date: "今週の注目", dateEn: "Featured", dateZh: "本周推荐" },
+    { id: "da6", type: "入荷", deptId: "live1", title: "ラブライブ！シリーズ・=LOVE ライブグッズ・アクスタ大量展開中", titleEn: "Love Live! Series & =LOVE concert goods and acrylic stands available!", titleZh: "Love Live!系列・=LOVE 演唱会周边与立牌丰富现货！", work: "ラブライブシリーズ", url: "https://x.com/kb_akb_live", date: "展開中", dateEn: "Now Open", dateZh: "展出中" },
+    { id: "da7", type: "入荷", deptId: "live_g", title: "プロセカ・初音ミク・あんスタ ぬいぐるみ・缶バッジ続々入荷！", titleEn: "Project SEKAI, Hatsune Miku & Ensemble Stars!! plushies & badges restocked!", titleZh: "世界计划・初音未来・偶像梦幻祭 玩偶与徽章陆续补货！", work: "プロジェクトセカイ", url: "https://x.com/akb_live_girls", date: "今週の注目", dateEn: "Featured", dateZh: "本周推荐" },
+    { id: "da8", type: "入荷", deptId: "live2", title: "学園アイドルマスター・アイマス・バンドリ！最新グッズ強化展開中", titleEn: "Gakuen iDOLM@STER, IDOLM@STER & BanG Dream! latest merch corner!", titleZh: "学园偶像大师・偶像大师・BanG Dream! 最新周边专区！", work: "学園アイドルマスター", url: "https://x.com/kb_akb_live_v", date: "展開中", dateEn: "Now Open", dateZh: "展出中" }
   ];
 
   const GENRE_I18N = {
@@ -2638,8 +2668,9 @@
     const shiftX = (leftInset / r.width) * totalW;
     const shiftY = (topSafePx / r.height) * totalH;
     let vx = (minX + maxX - w) / 2 - shiftX;
-    if (window.innerWidth < 1024 && totalW < CANVAS_W + 2400) {
-      vx = Math.max(-1400, Math.min(CANVAS_W - totalW + 1400, vx));
+    if (window.innerWidth < 1024) {
+      if (totalW >= CANVAS_W) vx = (CANVAS_W - totalW) / 2;
+      else vx = Math.max(-800, Math.min(CANVAS_W - totalW + 800, vx));
     }
     state.vb = { x: vx, y: (minY + maxY - h) / 2 - shiftY, w: totalW, h: totalH };
     renderMap();
@@ -3628,9 +3659,10 @@
         const isFac = it.kind === "買い取りカウンター" || it.kind === "レジ・カウンター" || it.kind === "エスカレーター" || it.kind === "階段";
         if (!isFac) continue;
         if (hasHi && !state.highlightIds.has(it.id) && (it.kind === "買い取りカウンター" || it.kind === "レジ・カウンター")) continue;
-        const lbl = (it.kind === "買い取りカウンター" || it.kind === "レジ・カウンター")
+        let lbl = (it.kind === "買い取りカウンター" || it.kind === "レジ・カウンター")
           ? getFacilityDisplayName(it, true)
           : (tr().shortKinds[it.kind] || trKind(it.kind));
+        if (state.lang === "en" && it.kind === "買い取りカウンター") lbl = lbl.replace(/^Buyback\b/i, "Buy");
         const key = `${it.kind}:${lbl}`;
         if ((it.kind === "エスカレーター" || it.kind === "階段") && facSeen.has(key)) continue;
         facSeen.add(key);
@@ -4308,9 +4340,10 @@
     if (!searchHistory.length) { box.style.display = "none"; return; }
     const t = tr();
     box.style.display = "flex";
+    const clrLbl = state.lang === "en" ? "Clear search history" : (state.lang === "zh" ? "清空搜索历史" : "検索履歴をクリア");
     box.innerHTML = `<span>${escHtml(t.histLbl)}</span>` + searchHistory.map(h =>
       `<button class="hist-chip" type="button" data-hist="${escHtml(h)}">${escHtml(h)}</button>`
-    ).join("") + `<button class="hist-chip" type="button" id="clearHistBtn" style="color:#475569;font-weight:900;">✕</button>`;
+    ).join("") + `<button class="hist-chip" type="button" id="clearHistBtn" aria-label="${escHtml(clrLbl)}" title="${escHtml(clrLbl)}" style="color:#475569;font-weight:900;">✕</button>`;
     box.querySelectorAll("[data-hist]").forEach(b => {
       b.onclick = () => { searchInput.value = b.getAttribute("data-hist"); runSearch(true); };
     });
@@ -4455,11 +4488,19 @@
       if (byGenre.size === 0) {
         if (sfRow) {
           sfRow.style.display = "flex";
-          const demoCtaLbl = state.lang === "en" ? "Try 16-Title Map" : (state.lang === "zh" ? "体验16作品货架演示" : "売場デモを試す");
+          const demoCtaLbl = state.lang === "en" ? "16-Title Demo" : (state.lang === "zh" ? "16作品演示" : "売場デモ");
+          const mensInfoHtml = state.shopFilter === "mens"
+            ? `<div class="mens-warn-box" style="width:100%;margin-top:4px;">${state.lang === "en"
+                ? "<strong>Akihabara MEN'S (adjacent on 3F)</strong>: Visual novels, illustrators, tapestries &amp; dakimakura. Adult area is <strong>18+ only</strong>. QR Pay may not be accepted."
+                : (state.lang === "zh"
+                    ? "<strong>秋叶原MEN'S馆（同3F相邻）</strong>：美少女游戏・画师周边・挂画/抱枕。成人区<strong>未满18岁禁止入内</strong>，可能不支持扫码支付。"
+                    : "<strong>秋葉原MEN'S館（同3F併設）</strong>：美少女ゲーム・イラストレーター・抱き枕/タペストリー等。※成年向けは<strong>18歳未満（高校生含む）入場不可</strong>／QR決済不可の場合あり")}</div>`
+            : "";
           sfRow.innerHTML = [
             ["all", t.shopAll], ["honkan", t.shopHonkan], ["mens", t.shopMens]
           ].map(([k, lbl]) => `<button type="button" class="shop-filter-pill ${state.shopFilter === k ? "active" : ""}" data-sfilt="${k}">${escHtml(lbl)}</button>`).join("")
-            + `<button type="button" class="shop-filter-pill" id="inlineDemoBtn" style="margin-left:auto;background:var(--yellow);color:var(--ink);">${escHtml(demoCtaLbl)}</button>`;
+            + `<button type="button" class="shop-filter-pill" id="inlineDemoBtn" style="margin-left:auto;background:var(--yellow);color:var(--ink);">${escHtml(demoCtaLbl)}</button>`
+            + mensInfoHtml;
           sfRow.querySelectorAll("[data-sfilt]").forEach(b => {
             b.onclick = () => { state.shopFilter = b.getAttribute("data-sfilt"); renderTiles(); };
           });
@@ -4636,7 +4677,11 @@
       const dict = lookupOfficialTitle(it.work);
       const numAlias = it.autoNo ? `${it.autoNo}番 ${it.autoNo}号 #${it.autoNo} ${it.autoNo}` : "";
       const facDisp = (it.kind === "買い取りカウンター" || it.kind === "レジ・カウンター") ? getFacilityDisplayName(it, false) : "";
-      const facAliasJa = it.kind === "買い取りカウンター" ? `${it.autoNo ? it.autoNo + "番買取カウンター " + it.autoNo + "番買い取り " : ""}買取 買い取り 買取カウンター 買い取りカウンター` : (it.kind === "レジ・カウンター" ? `${it.autoNo ? it.autoNo + "番レジ " : ""}レジ お会計 お会計レジ 会計` : "");
+      const facAliasJa = it.kind === "買い取りカウンター"
+        ? `${it.autoNo ? it.autoNo + "番買取カウンター " + it.autoNo + "番買い取り " : ""}買取 買い取り 買取カウンター 買い取りカウンター buyback sell appraisal 回收 估价`
+        : (it.kind === "レジ・カウンター"
+            ? `${it.autoNo ? it.autoNo + "番レジ " : ""}レジ お会計 お会計レジ 会計 レジ待ち列 レジ列 支払い 決済 免税 クレカ PayPay Suica cashier checkout pay payment queue line cashierline tax taxfree dutyfree alipay wechat unionpay 收银 收银台 结账 排队 收银排队 支付宝 微信 银联 免税 支付`
+            : "");
       const targetStr = [
         it.work, it.workEn, it.workZh, dict?.en, dict?.zh, it.category, it.shelfCode, it.name, facDisp, facAliasJa, numAlias, it.kind, it.flow,
         I18N.en.kinds[it.kind], I18N.zh.kinds[it.kind], I18N.en.flows[it.flow], I18N.zh.flows[it.flow]
@@ -4663,10 +4708,11 @@
       existingKeysLow.add(disp.toLowerCase());
       grouped.set(`__kb__${kb.t}`, {
         key: disp,
+        jaTitle: kb.t,
         sub: t.kbOfficialSub(kb.s),
         items: [],
         officialShop: kb.s,
-        officialUrl: kb.s === "秋葉原MEN'S館" ? "https://www.k-books.co.jp/shop/akihabara_mens" : "https://www.k-books.co.jp/shop/akihabara_honkan",
+        officialUrl: kb.s.includes("MEN") ? "https://www.k-books.co.jp/shop/akihabara_mens" : "https://www.k-books.co.jp/shop/akihabara_honkan",
         color: kb.s.includes("MEN") ? "#EA580C" : "#0F4C5C"
       });
     }
@@ -4683,7 +4729,11 @@
       return 0;
     });
     if (list.length === 0) {
-      searchCards.innerHTML = `<div style="padding:12px;color:#475E68;font-size:13px;">${escHtml(t.noMatch(searchInput.value))}</div>`;
+      const isToilet = /トイレ|お手洗い|化粧室|toilet|restroom|wc|bathroom|洗手间|厕所|卫生间/i.test(rawQ);
+      const extraHint = isToilet
+        ? `<div style="margin-top:6px;padding:7px 9px;background:#FFF8D6;border:1.5px solid var(--ink);border-radius:8px;font-size:11.5px;color:#111318;">${state.lang === "en" ? "Restrooms are located in the Radio Kaikan building common area (outside the 3F store). Please check building signs or ask staff." : (state.lang === "zh" ? "洗手间位于无线电会馆大楼公共区域（3F店铺外），请查看大楼指示牌或咨询店员。" : "お手洗いは秋葉原ラジオ会館内の共用エリアにございます。館内案内表示またはスタッフへお尋ねください。")}</div>`
+        : "";
+      searchCards.innerHTML = `<div style="padding:12px;color:#475E68;font-size:13px;">${escHtml(t.noMatch(searchInput.value))}${extraHint}</div>`;
       state.highlightIds.clear();
       state.activeSpot = null;
       spotCard.classList.remove("show");
@@ -4704,18 +4754,79 @@
       } else if (list[0].items.length > 0) {
         highlightAndAnnounce(list[0].items, list[0].key);
       } else if (list[0].officialShop) {
-        state.highlightIds.clear();
-        state.activeSpot = null;
-        spotCard.classList.remove("show");
-        statusMsg.innerHTML = `<span>✅</span><span>${t.kbOfficialStatus(escHtml(list[0].key), list[0].officialShop)}</span>`;
-        renderMap();
+        showOfficialTitleCard(list[0]);
       }
     }
     renderSearchCards(list);
   }
 
+  function showOfficialTitleCard(entry) {
+    const t = tr();
+    state.highlightIds.clear();
+    state.activeSpot = null;
+    state.showRoute = false;
+    state.tourStops = null;
+    const isEn = state.lang === "en", isZh = state.lang === "zh";
+    const shopDisp = isEn
+      ? (entry.officialShop === "秋葉原MEN'S館" ? "Akihabara MEN'S (3F)" : (entry.officialShop === "秋葉原本館" ? "Akihabara Honkan (3F)" : "Honkan & MEN'S (3F)"))
+      : (isZh
+          ? (entry.officialShop === "秋葉原MEN'S館" ? "秋叶原MEN'S馆 (3F)" : (entry.officialShop === "秋葉原本館" ? "秋叶原本馆 (3F)" : "本馆・MEN'S馆 (3F)"))
+          : `${entry.officialShop} (3F)`);
+    const jaName = entry.jaTitle || entry.key;
+    const isMens = entry.officialShop && entry.officialShop.includes("MEN");
+    const spotKey = `official:${jaName}`;
+    const isWished = wishlist.some(w => w.key === spotKey);
+    const staffPhrase = isEn
+      ? `Show to staff: <strong>「すみません、『${escHtml(jaName)}』の売場はどこですか？」</strong>`
+      : (isZh
+          ? `向店员出示：<strong>「すみません、『${escHtml(jaName)}』の売場はどこですか？」</strong>`
+          : `棚位置は変動する場合があります。詳しくは店内スタッフへ<strong>「${escHtml(jaName)}の売場」</strong>とお尋ねください。`);
+    const mensWarn = isMens
+      ? `<div class="mens-warn-box">${isEn
+          ? "Akihabara MEN'S (3F): Adult section is <strong>18+ only</strong>. QR Pay may not be available (cash/cards/IC recommended)."
+          : (isZh
+              ? "秋叶原MEN'S馆（同3F）：成人区<strong>未满18岁禁入</strong>，可能不支持扫码支付（建议现金/刷卡）。"
+              : "秋葉原MEN'S館（同3F併設）：成年向けコーナーは<strong>18歳未満（高校生含む）入場不可</strong>／QR決済不可の場合あり")}</div>`
+      : "";
+    const linkLbl = isEn ? `Official (${shopDisp})` : (isZh ? `官网（${shopDisp}）` : `${shopDisp} 公式`);
+    const demoTryLbl = isEn ? "Preview 16-Title Map" : (isZh ? "16作品货架演示" : "売場デモを見る");
+    spotCard.innerHTML = `
+      <div class="spot-card-head">
+        <div>
+          <div class="spot-title">${escHtml(entry.key)}${(state.lang !== "ja" && jaName !== entry.key) ? ` (${escHtml(jaName)})` : ""}</div>
+          <div class="spot-sub">${escHtml(shopDisp)}${isEn ? " · " : " ・ "}${escHtml(t.kbOfficialPill)}</div>
+        </div>
+        <button id="spotCloseBtn" class="spot-close" type="button" aria-label="${escHtml(t.drawerClose)}">×</button>
+      </div>
+      <div class="ask-staff-box">${staffPhrase}</div>
+      ${mensWarn}
+      <div class="spot-actions">
+        <button id="offWishBtn" class="spot-btn ${isWished ? "wish-on" : "primary"}" type="button">${escHtml(isWished ? t.wishAdded : t.wishAdd)}</button>
+        <a href="${entry.officialUrl}" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;">${escHtml(linkLbl)} →</a>
+        ${!state.demoMode ? `<button id="offDemoBtn" class="spot-btn" type="button">${escHtml(demoTryLbl)}</button>` : ""}
+      </div>
+    `;
+    spotCard.classList.add("show");
+    if (window.innerWidth < 1024) setDrawerOpen(false);
+    document.getElementById("spotCloseBtn").onclick = () => spotCard.classList.remove("show");
+    const owb = document.getElementById("offWishBtn");
+    if (owb) owb.onclick = () => {
+      const idx = wishlist.findIndex(w => w.key === spotKey);
+      if (idx >= 0) wishlist.splice(idx, 1);
+      else wishlist.unshift({ key: spotKey, label: entry.key, facilityKind: "", itemIds: [], done: false, memo: "" });
+      saveWishlist();
+      showOfficialTitleCard(entry);
+      if (activeLeftTab === "wish") renderWishlistPanel();
+    };
+    const odb = document.getElementById("offDemoBtn");
+    if (odb) odb.onclick = () => toggleDemoLayout(true);
+    statusMsg.innerHTML = `<span>✅</span><span>${t.kbOfficialStatus(escHtml(entry.key), entry.officialShop)}</span>`;
+    renderMap();
+  }
+
   function renderSearchCards(list) {
     const t = tr();
+    const sepDot = state.lang === "en" ? " · " : " ・ ";
     searchCards.innerHTML = list.map((entry, idx) => {
       const sel = entry.key === state.selectedCardKey ? "selected" : "";
       const pillText = entry.officialShop
@@ -4723,9 +4834,9 @@
         : (sel ? t.showingPill : t.viewLocPill);
       const subText = entry.officialShop
         ? entry.sub
-        : `${trGenre(entry.sub)} ・ ${fmtUnit(entry.items.length, "spot")}`;
+        : `${trGenre(entry.sub)}${sepDot}${fmtUnit(entry.items.length, "spot")}`;
       return `
-        <div class="result-card ${sel}" data-cidx="${idx}" style="border-left-color:${sel ? "#F43F5E" : entry.color};">
+        <div class="result-card ${sel}" data-cidx="${idx}" tabindex="0" role="button" style="border-left-color:${sel ? "#F43F5E" : entry.color};">
           <div>
             <div class="result-name">${escHtml(entry.key)}</div>
             <div class="result-sub">${escHtml(subText)}</div>
@@ -4736,30 +4847,18 @@
     }).join("");
 
     searchCards.querySelectorAll(".result-card").forEach(card => {
-      card.onclick = () => {
+      const act = () => {
         const entry = list[Number(card.getAttribute("data-cidx"))];
         state.selectedCardKey = entry.key;
         if (entry.items.length > 0) {
           highlightAndAnnounce(entry.items, entry.key);
         } else if (entry.officialShop) {
-          state.highlightIds.clear();
-          const shopDisp = state.lang === "en"
-            ? (entry.officialShop === "秋葉原MEN'S館" ? "Akihabara MEN'S" : (entry.officialShop === "秋葉原本館" ? "Akihabara Honkan" : "Honkan & MEN'S"))
-            : (state.lang === "zh"
-                ? (entry.officialShop === "秋葉原MEN'S館" ? "秋叶原MEN'S馆" : (entry.officialShop === "秋葉原本館" ? "秋叶原本馆" : "秋叶原本馆・MEN'S馆"))
-                : entry.officialShop);
-          const linkLbl = state.lang === "en" ? `View K-BOOKS Official (${shopDisp})` : (state.lang === "zh" ? `查看 K-BOOKS 官网（${shopDisp}）` : `K-BOOKS公式サイト（${shopDisp}）を見る`);
-          const askLbl = state.lang === "en" ? "Handled in store — ask staff for exact shelf location." : (state.lang === "zh" ? "店内经销作品 — 具体货架位置请咨询店员。" : "取扱い対象タイトルです（詳しい棚位置はスタッフへお尋ねください）。");
-          const demoTryLbl = state.lang === "en" ? "Preview 16-Title Demo Map" : (state.lang === "zh" ? "查看16作品货架演示" : "売場デモ（16作品）で配置イメージを見る");
-          statusMsg.innerHTML = `<span>${t.kbOfficialStatus(escHtml(entry.key), entry.officialShop)}</span>`;
-          detailNoteBar.innerHTML = `<div>${escHtml(askLbl)}</div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;"><a href="${entry.officialUrl}" target="_blank" rel="noopener" style="color:#E61E4D;font-weight:900;">${escHtml(linkLbl)} →</a>${!state.demoMode ? `<button type="button" id="noteBarDemoBtn" class="btn-reset-pill" style="background:var(--yellow);">${escHtml(demoTryLbl)}</button>` : ""}</div>`;
-          const nbd = document.getElementById("noteBarDemoBtn");
-          if (nbd) nbd.onclick = () => toggleDemoLayout(true);
-          detailNoteBar.classList.add("show");
-          renderMap();
+          showOfficialTitleCard(entry);
         }
         renderSearchCards(list);
       };
+      card.onclick = act;
+      card.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } };
     });
   }
 
@@ -5323,6 +5422,13 @@
   if (setHereBtn) {
     setHereBtn.onclick = () => {
       state.pickingHere = !state.pickingHere;
+      if (state.pickingHere) {
+        if (window.innerWidth < 1024) setDrawerOpen(false);
+        if (mapLegendEl && mapLegendEl.classList.contains("open")) {
+          mapLegendEl.classList.remove("open");
+          if (legendToggleBtn) legendToggleBtn.classList.remove("active");
+        }
+      }
       if (hereBanner) {
         document.getElementById("hereBannerText").textContent = tr().herePickMsg;
         hereBanner.classList.toggle("show", state.pickingHere);
@@ -5407,9 +5513,11 @@
 
   function jumpToWorkOnMap(workName) {
     switchPortalTab("map");
-    searchInput.value = workName;
+    const d = lookupOfficialTitle(workName);
+    const locQ = (state.lang === "en" && d?.en) ? d.en : ((state.lang === "zh" && d?.zh) ? d.zh : workName);
+    searchInput.value = locQ;
     runSearch(true);
-    if (state.highlightIds.size === 0) setDrawerOpen(true, "search");
+    if (!spotCard.classList.contains("show") && state.highlightIds.size === 0) setDrawerOpen(true, "search");
   }
   function jumpToFacilityOnMap(kind) {
     switchPortalTab("map");
@@ -5482,8 +5590,8 @@
               </div>
               <div style="font-size:11px;color:#525866;">${escHtml(isEn ? (d.tagsEn || d.tags) : (isZh ? (d.tagsZh || d.tags) : d.tags))}</div>
               <div style="display:flex;gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap;">
-                <a href="${d.url}" target="_blank" rel="noopener" class="spot-btn primary" style="text-decoration:none;font-size:11px;padding:4px 9px;white-space:nowrap;">𝕏 ${escHtml(d.handle)}</a>
-                <button type="button" class="spot-btn" data-jwork="${escHtml(d.sampleWork)}" style="font-size:11px;padding:4px 9px;white-space:nowrap;">${escHtml(t.locateOnMap)}</button>
+                <button type="button" class="spot-btn primary" data-jwork="${escHtml(d.sampleWork)}" style="font-size:11px;padding:4px 9px;white-space:nowrap;">${escHtml(t.locateOnMap)}</button>
+                <a href="${d.url}" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;font-size:11px;padding:4px 9px;white-space:nowrap;">𝕏 ${escHtml(d.handle)}</a>
               </div>
             </div>`).join("")}
           </div>
@@ -5581,7 +5689,7 @@
             <span class="pay-badge">WAON</span><span class="pay-badge">nanaco</span>
             <span class="pay-badge">Apple Pay</span><span class="pay-badge">Google Pay</span>
           </div>
-          <div class="pay-cat-title">${isEn ? "QR Code & Smartphone Pay" : (isZh ? "扫码支付・手机支付（支持微信/支付宝）" : "QRコード・スマホ決済")}</div>
+          <div class="pay-cat-title">${isEn ? 'QR Code & Smartphone Pay <span style="color:#E61E4D;font-weight:800;">(*May not work at MEN\'S)</span>' : (isZh ? '扫码支付・手机支付（支持微信/支付宝）<span style="color:#E61E4D;font-weight:800;">※MEN\'S馆可能不支持</span>' : 'QRコード・スマホ決済 <span style="color:#E61E4D;font-weight:800;">※MEN\'S館は不可の場合あり</span>')}</div>
           <div class="pay-badges">
             <span class="pay-badge qr">PayPay</span><span class="pay-badge qr">${isEn ? "d-Barai" : (isZh ? "d支付 (d払い)" : "d払い")}</span><span class="pay-badge qr">au PAY</span>
             <span class="pay-badge qr">${isEn ? "merpay" : (isZh ? "merpay" : "メルペイ (merpay)")}</span><span class="pay-badge qr">${isEn ? "Rakuten Pay" : (isZh ? "乐天Pay" : "楽天ペイ")}</span>
@@ -5598,7 +5706,7 @@
         </div>
         <div class="pv-card">
           <h3><svg class="svg-ic" viewBox="0 0 24 24" style="color:var(--brand);"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>${isEn ? "Store Rules & Entry Guide" : (isZh ? "店内规则与入店指南" : "店内ルール・ご入店のご案内")}</h3>
-          <div style="display:flex;flex-direction:column;gap:7px;">
+          <div class="rules-grid" style="display:flex;flex-direction:column;gap:7px;">
             <div class="rule-item"><div><strong>${isEn ? "Opening Lineup (North Stairs)" : (isZh ? "开店排队（北侧楼梯优先）" : "開店時のご入店（ラジオ会館 北側階段優先）")}</strong><br>${isEn ? "At opening, guests lined up at the Radio Kaikan North Stairs are guided in first (for both shopping & buyback)." : (isZh ? "开店时由无线电会馆北侧楼梯排队顾客优先入场（购物与回收共通）。" : "開店時の入場はラジオ会館「北側階段」にお並びのお客様から優先案内となります（販売・買取共通）。")}</div></div>
             <div class="rule-item"><div><strong>${isEn ? "Building Entry Cutoff: 19:50" : (isZh ? "入馆截止时间：19:50" : "ラジオ会館 入館締切 19:50")}</strong><br>${isEn ? "Weekdays 12:00–20:00 / Weekends & Holidays 11:30–20:00." : (isZh ? "平日 12:00–20:00 ／ 周末及节假日 11:30–20:00。" : "営業時間：平日 12:00〜20:00 ／ 土日祝 11:30〜20:00（年中無休・施設休館日除く）。")}</div></div>
             <div class="rule-item"><div><strong>${isEn ? "No Photography / Food & Drinks" : (isZh ? "禁止拍照与饮食" : "店内撮影・ご飲食の禁止")}</strong><br>${isEn ? "Please refrain from taking photos/videos of products or eating/drinking inside the store." : (isZh ? "店内禁止拍摄商品及饮食。" : "他のお客様のご迷惑となるため、店内の無断撮影・ご飲食はご遠慮ください。")}</div></div>
