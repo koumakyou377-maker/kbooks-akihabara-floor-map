@@ -1244,7 +1244,7 @@
   .here-banner {
     position: absolute;
     left: 50%;
-    top: 98px;
+    top: 134px;
     transform: translateX(-50%);
     max-width: calc(100% - 24px);
     background: #1D4ED8;
@@ -3807,7 +3807,7 @@
         }
         // 行き先ピルバッジ（多言語対応）
         const stLbl = tr().shortKinds["階段"] || "階段";
-        const lbl = it.flow ? `${stLbl}(${trFlow(it.flow)})` : stLbl;
+        const lbl = it.flow ? (state.lang === "en" ? trFlow(it.flow) : `${stLbl}(${trFlow(it.flow)})`) : stLbl;
         const fs = Math.min(Math.max(135, shortSide * 0.18), 210);
         const pw = Math.min(it.w * 0.96, fs * (lbl.length * 0.8 + 1.0));
         const ph = fs * 1.55;
@@ -3966,15 +3966,17 @@
     const spotKey = sp.facilityKind || (first.kind === "棚" ? (first.work || first.id) : first.id);
     const isWished = wishlist.some(w => w.key === spotKey);
     const metrics = state.showRoute ? getRouteMetrics() : null;
+    const sepDot = state.lang === "en" ? " · " : " ・ ";
+    const sepSlash = state.lang === "en" ? " / " : " ／ ";
     spotCard.innerHTML = `
       <div class="spot-card-head">
         <div>
           <div class="spot-title">${escHtml(dynLabel)}${escHtml(subJa)}</div>
-          <div class="spot-sub">${escHtml(dynSub)}${(sp.isTour || sp.isWishAll) ? "" : ` ・ ${fmtUnit(sp.items.length, "spot")}`}</div>
+          <div class="spot-sub">${escHtml(dynSub)}${(sp.isTour || sp.isWishAll) ? "" : `${sepDot}${fmtUnit(sp.items.length, "spot")}`}</div>
         </div>
         <button id="spotCloseBtn" class="spot-close" type="button" aria-label="${escHtml(t.drawerClose)}">×</button>
       </div>
-      ${metaParts.length ? `<div class="spot-meta">${metaParts.join(" ／ ")}</div>` : ""}
+      ${metaParts.length ? `<div class="spot-meta">${metaParts.join(sepSlash)}</div>` : ""}
       ${spotTip ? `<div class="spot-tip">${escHtml(spotTip)}</div>` : ""}
       ${state.showRoute ? `
         <div class="start-row">
@@ -5418,8 +5420,8 @@
           </div>
           <div class="rule-item warn" style="margin-bottom:10px;">
             <div><strong>${isEn ? "Important Notice" : (isZh ? "重要提示" : "買取受付の重要ルール")}</strong><br>
-            ${isEn ? "• Please return to the store by 19:00 if holding a call ticket (Building entry closes 19:50).<br>• Early cutoff or numbered tickets may apply when crowded.<br>• Cheki (polaroid) buyback is NOT available at Akihabara Honkan."
-              : (isZh ? "・持有叫号单的顾客请于<strong>当日19:00前</strong>返回店内（大楼入馆截止19:50）。<br>・高峰期可能提前结束受理或发放整理券。<br>・秋叶原本馆不受理拍立得（Cheki）回收。"
+            ${isEn ? "• <strong>Japanese residential ID required by law</strong> (short-term tourists without a Japanese address generally cannot use buyback).<br>• Please return to the store by 19:00 if holding a call ticket (Building entry closes 19:50).<br>• Early cutoff or numbered tickets may apply when crowded.<br>• Cheki (polaroid) buyback is NOT available at Akihabara Honkan."
+              : (isZh ? "・<strong>依法须出示含日本现住址的身份证件</strong>（短期观光游客一般无法办理回收）。<br>・持有叫号单的顾客请于<strong>当日19:00前</strong>返回店内（大楼入馆截止19:50）。<br>・高峰期可能提前结束受理或发放整理券。<br>・秋叶原本馆不受理拍立得（Cheki）回收。"
               : "・呼び出し番号をお持ちの方も<strong>必ず当日19:00まで</strong>に店内へお戻りください（ビル入館締切 19:50）。<br>・混雑状況により早めに受付終了・整理券対応となる場合があります。<br>・<strong>秋葉原本館ではチェキの買取は行っておりません。</strong>")}
             </div>
           </div>
