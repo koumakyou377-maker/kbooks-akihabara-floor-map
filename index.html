@@ -4324,25 +4324,26 @@
           if (idBtn) idBtn.onclick = () => toggleDemoLayout(true);
         }
         const featuredAll = [
-          { ja: "ホロライブ", shop: "honkan", icon: "HL", bg: "#E0F2FE", fg: "#0369A1" },
-          { ja: "ブルーアーカイブ", shop: "honkan", icon: "BA", bg: "#DBEAFE", fg: "#1D4ED8" },
-          { ja: "東方Project", shop: "both", icon: "東", bg: "#FFE4E6", fg: "#BE123C" },
-          { ja: "原神", shop: "honkan", icon: "原", bg: "#FEF3C7", fg: "#B45309" },
-          { ja: "にじさんじ", shop: "honkan", icon: "NJ", bg: "#EDE9FE", fg: "#6D28D9" },
-          { ja: "ゆずソフト作品", shop: "mens", icon: "YZ", bg: "#FEF9C3", fg: "#A16207" },
-          { ja: "ウマ娘 プリティーダービー", shop: "honkan", icon: "馬", bg: "#DCFCE7", fg: "#15803D" },
-          { ja: "ちいかわ", shop: "honkan", icon: "ち", bg: "#FCE7F3", fg: "#BE185D" },
-          { ja: "rurudo先生", shop: "mens", icon: "RR", bg: "#FCE7F3", fg: "#9D174D" },
-          { ja: "しぐれうい先生", shop: "mens", icon: "SU", bg: "#E0E7FF", fg: "#3730A3" },
-          { ja: "KEY作品", shop: "mens", icon: "KY", bg: "#CCFBF1", fg: "#0F766E" },
-          { ja: "うたわれるもの", shop: "both", icon: "う", bg: "#FFEDD5", fg: "#9A3412" }
+          { ja: "ホロライブ", shop: "honkan", icon: "HL", iconEn: "HL", iconZh: "HL", bg: "#E0F2FE", fg: "#0369A1" },
+          { ja: "ブルーアーカイブ", shop: "honkan", icon: "BA", iconEn: "BA", iconZh: "蓝", bg: "#DBEAFE", fg: "#1D4ED8" },
+          { ja: "東方Project", shop: "both", icon: "東", iconEn: "TH", iconZh: "东", bg: "#FFE4E6", fg: "#BE123C" },
+          { ja: "原神", shop: "honkan", icon: "原", iconEn: "GI", iconZh: "原", bg: "#FEF3C7", fg: "#B45309" },
+          { ja: "にじさんじ", shop: "honkan", icon: "NJ", iconEn: "NJ", iconZh: "虹", bg: "#EDE9FE", fg: "#6D28D9" },
+          { ja: "ゆずソフト作品", shop: "mens", icon: "YZ", iconEn: "YZ", iconZh: "柚", bg: "#FEF9C3", fg: "#A16207" },
+          { ja: "ウマ娘 プリティーダービー", shop: "honkan", icon: "馬", iconEn: "UM", iconZh: "马", bg: "#DCFCE7", fg: "#15803D" },
+          { ja: "ちいかわ", shop: "honkan", icon: "ち", iconEn: "CK", iconZh: "吉", bg: "#FCE7F3", fg: "#BE185D" },
+          { ja: "rurudo先生", shop: "mens", icon: "RR", iconEn: "RR", iconZh: "RR", bg: "#FCE7F3", fg: "#9D174D" },
+          { ja: "しぐれうい先生", shop: "mens", icon: "SU", iconEn: "SU", iconZh: "羽", bg: "#E0E7FF", fg: "#3730A3" },
+          { ja: "KEY作品", shop: "mens", icon: "KY", iconEn: "KY", iconZh: "KY", bg: "#CCFBF1", fg: "#0F766E" },
+          { ja: "うたわれるもの", shop: "both", icon: "う", iconEn: "UT", iconZh: "传", bg: "#FFEDD5", fg: "#9A3412" }
         ];
         const filteredFeat = featuredAll.filter(f => state.shopFilter === "all" || f.shop === "both" || f.shop === state.shopFilter).slice(0, 8);
         for (const f of filteredFeat) {
           const d = lookupOfficialTitle(f.ja);
           const disp = (state.lang === "en" && d?.en) ? d.en : ((state.lang === "zh" && d?.zh) ? d.zh : f.ja);
+          const ic = state.lang === "en" ? (f.iconEn || f.icon) : (state.lang === "zh" ? (f.iconZh || f.icon) : f.icon);
           tiles.push({
-            icon: f.icon, bg: f.bg, fg: f.fg,
+            icon: ic, bg: f.bg, fg: f.fg,
             name: disp, count: t.kbOfficialPill,
             onClick: () => {
               searchInput.value = disp;
