@@ -4717,9 +4717,13 @@
     tabBtnFacility.classList.toggle("active", drawerOpen && activeLeftTab === "facility");
     tabBtnWorks.classList.toggle("active", drawerOpen && activeLeftTab === "works");
     if (tabBtnWish) tabBtnWish.classList.toggle("active", drawerOpen && activeLeftTab === "wish");
-    // モバイル幅で上部ドロワーを開いた時は下部スポットカードを一時的に閉じてマップ可視領域を確保
-    if (drawerOpen && window.innerWidth < 1024 && spotCard && spotCard.classList.contains("show")) {
-      spotCard.classList.remove("show");
+    // モバイル幅で上部ドロワーを開いた時は下部スポットカード・凡例を一時的に閉じて重なりを防止
+    if (drawerOpen && window.innerWidth < 1024) {
+      if (spotCard && spotCard.classList.contains("show")) spotCard.classList.remove("show");
+      if (mapLegendEl && mapLegendEl.classList.contains("open")) {
+        mapLegendEl.classList.remove("open");
+        if (legendToggleBtn) legendToggleBtn.classList.remove("active");
+      }
     }
   }
 
