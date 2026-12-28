@@ -308,13 +308,20 @@
     left: 10px;
     top: 10px;
     bottom: 10px;
-    z-index: 20;
+    z-index: 26;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 7px;
     pointer-events: none;
     width: min(350px, calc(100% - 20px));
+  }
+  @media (min-width: 641px) and (max-width: 1023px) {
+    .spot-card { width: min(440px, calc(100% - 74px)); }
+    .pv-grid.buy-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .pv-grid.buy-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   .float-search-bar {
     width: 100%;
@@ -1527,7 +1534,7 @@
       shopAll: "すべて", shopHonkan: "秋葉原本館", shopMens: "MEN'S館",
       demoBtnOff: "売場デモ表示（16作品）", demoBtnOn: "デモ表示中（実データへ戻す）",
       demoNotice: "【導入デモ表示中】人気16作品の売場配置イメージを表示しています（右上の「？」から実データへ戻せます）",
-      payTip: "現金・クレカ(VISA/Master/JCB/銀聯等)・交通系IC・電子マネー・QR決済(PayPay/d払い/au PAY/メルペイ/Alipay/WeChat Pay等)対応 ※お会計はマップの「レジ待ち列（赤矢印）」に沿ってお並びください（MEN'S館はQR不可の場合あり）",
+      payTip: "現金・クレカ・交通系IC・電子マネー・QR決済対応 ※お会計は赤矢印「レジ待ち列」へ（MEN'S館はQR不可の場合あり）",
       queueLbl: "レジ待ち列", queueShort: "レジ列",
       buyTip: "査定無料・本人確認書類が必要です。呼出番号をお持ちの方も当日19:00迄に店内へお戻りください（ビル入館19:50迄）",
       tourStatus: (n, m, s) => `行きたいリスト ${n}箇所の最短巡回ルート（合計 約${m}m・徒歩${s}秒）`,
@@ -1582,8 +1589,8 @@
       shopAll: "All", shopHonkan: "Honkan", shopMens: "MEN'S",
       demoBtnOff: "Demo Layout (16 Titles)", demoBtnOn: "Demo ON (Restore Live)",
       demoNotice: "[Demo Mode] Showing sample layout of 16 popular titles. Open '?' at top-right to switch back.",
-      payTip: "Cash, Cards (VISA/Master/JCB/UnionPay), Suica/IC, E-Money, QR Pay (PayPay/Alipay/WeChat Pay). Please line up along the red Cashier Line arrows on the map (QR Pay may not be available at MEN'S).",
-      queueLbl: "Cashier Line", queueShort: "Line",
+      payTip: "Cash, Cards, Suica/IC, E-Money & QR Pay accepted. Line up along the red Cashier Line arrows (QR may not work at MEN'S).",
+      queueLbl: "Cashier Line", queueShort: "Cashier Line",
       buyTip: "Free appraisal (ID required). Please return to the store by 19:00 if holding a call ticket (Building entry until 19:50).",
       tourStatus: (n, m, s) => `Best tour route for ${n} spots (Total ~${m}m, ${s}s walk)`,
       infoTitle: "Store Guide & Map Tips",
@@ -1637,8 +1644,8 @@
       shopAll: "全部", shopHonkan: "秋叶原本馆", shopMens: "MEN'S馆",
       demoBtnOff: "演示模式（16部作品）", demoBtnOn: "演示中（恢复实际数据）",
       demoNotice: "【演示模式】正在展示16部热门作品的货架分布示例（点击右上角「？」可恢复原数据）",
-      payTip: "支持现金、信用卡(VISA/Master/JCB/银联)、Suica交通卡、电子货币、支付宝(Alipay)、微信支付(WeChat Pay)、PayPay等 ※请沿地图红色「收银排队」箭头排队结账（MEN'S馆可能不支持扫码支付）",
-      queueLbl: "收银排队", queueShort: "排队",
+      payTip: "支持现金、信用卡、Suica、支付宝/微信/PayPay ※请沿红色「收银排队」箭头排队（MEN'S馆可能不支持扫码）",
+      queueLbl: "收银排队", queueShort: "收银排队",
       buyTip: "免费估价（需出示证件）。持有叫号单的顾客请于当日19:00前返回店内（大楼入馆截止19:50）",
       tourStatus: (n, m, s) => `心愿清单 ${n}处最短巡游路线（合计 约${m}米・步行${s}秒）`,
       infoTitle: "店铺指南与地图用法",
@@ -2603,18 +2610,46 @@
     return (r.width > 10 && r.height > 10) ? r : { left: 0, top: 0, width: 400, height: 420 };
   }
 
-  function fitBounds(minX, minY, maxX, maxY, pad = 900) {
+  function fitBounds(minX, minY, maxX, maxY, pad = 900, bottomSafePx = 0) {
     const r = getSvgRectSafe();
     const leftInset = window.innerWidth >= 1024 ? 372 : 0;
+    const topSafePx = window.innerWidth < 1024 ? 100 : 20;
     const availW = Math.max(240, r.width - leftInset);
-    const aspect = availW / r.height;
+    const availH = Math.max(180, r.height - topSafePx - bottomSafePx);
+    const aspect = availW / availH;
     let w = Math.max(1000, (maxX - minX) + pad * 2);
     let h = Math.max(1000, (maxY - minY) + pad * 2);
     if (w / h < aspect) w = h * aspect; else h = w / aspect;
     const totalW = w * (r.width / availW);
+    const totalH = h * (r.height / availH);
     const shiftX = (leftInset / r.width) * totalW;
-    state.vb = { x: (minX + maxX - w) / 2 - shiftX, y: (minY + maxY - h) / 2, w: totalW, h };
+    const shiftY = (topSafePx / r.height) * totalH;
+    state.vb = { x: (minX + maxX - w) / 2 - shiftX, y: (minY + maxY - h) / 2 - shiftY, w: totalW, h: totalH };
     renderMap();
+  }
+
+  function fitRouteInSafeArea() {
+    if (state.isoMode) return;
+    const pts = getRoutePoints();
+    const sp = state.activeSpot;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    if (pts && pts.length) {
+      for (const p of pts) {
+        minX = Math.min(minX, p.x); minY = Math.min(minY, p.y);
+        maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y);
+      }
+    }
+    if (sp && sp.items && sp.items.length) {
+      for (const it of sp.items) {
+        minX = Math.min(minX, it.x); minY = Math.min(minY, it.y);
+        maxX = Math.max(maxX, it.x + it.w); maxY = Math.max(maxY, it.y + it.h);
+      }
+    }
+    if (!Number.isFinite(minX)) return;
+    const cardH = (window.innerWidth < 1024 && spotCard && spotCard.classList.contains("show"))
+      ? Math.min(320, Math.max(180, spotCard.getBoundingClientRect().height + 24))
+      : 0;
+    fitBounds(minX, minY, maxX, maxY, 2400, cardH);
   }
 
   function fitView() {
@@ -3884,12 +3919,12 @@
       queueLayer += `<polyline points="${headPts}" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="${haloW * 0.9}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
       queueLayer += `<polyline points="${headPts}" fill="none" stroke="#E61E4D" stroke-width="${lineW * 0.95}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
       const lblTxt = q.primary ? qLblMain : qLblShort;
-      const qFs = q.primary ? 340 : 260;
-      const pw = Math.max(qFs * (lblTxt.length * 0.92 + 1.2), q.primary ? 1850 : 1150);
-      const ph = qFs * 1.55;
+      const qFs = q.primary ? 480 : 350;
+      const pw = Math.max(qFs * (lblTxt.length * 0.85 + 1.1), q.primary ? 2400 : 1650);
+      const ph = qFs * 1.5;
       const [lx, ly] = q.labelPos;
-      const pillY = q.primary ? (ly - ph * 1.05) : ly;
-      queueLayer += `<rect x="${lx - pw / 2}" y="${pillY - ph / 2}" width="${pw}" height="${ph}" rx="${ph / 2}" fill="#E61E4D" stroke="#FFFFFF" stroke-width="52" pointer-events="none"/>`;
+      const pillY = q.primary ? (ly - ph * 0.92) : ly;
+      queueLayer += `<rect x="${lx - pw / 2}" y="${pillY - ph / 2}" width="${pw}" height="${ph}" rx="${ph / 2}" fill="#E61E4D" stroke="#FFFFFF" stroke-width="64" pointer-events="none"/>`;
       queueLayer += `<text x="${lx}" y="${pillY + qFs * 0.35}" font-size="${qFs}" font-weight="900" text-anchor="middle" fill="#FFFFFF" pointer-events="none">${escHtml(lblTxt)}</text>`;
     }
 
@@ -4007,7 +4042,8 @@
         state.startFrom = btn.getAttribute("data-sfrom");
         if (state.tourStops && state.tourStops.length >= 2) { startWishlistTour(); return; }
         renderSpotCard();
-        renderMap();
+        if (state.showRoute && !state.isoMode) fitRouteInSafeArea();
+        else renderMap();
       };
     });
     const wishBtnEl = document.getElementById("spotWishBtn");
@@ -4057,7 +4093,8 @@
       state.showRoute = !state.showRoute;
       if (!state.showRoute) state.tourStops = null;
       renderSpotCard();
-      renderMap();
+      if (state.showRoute && !state.isoMode) fitRouteInSafeArea();
+      else renderMap();
     };
     document.getElementById("spotZoomBtn").onclick = () => {
       if (state.isoMode) {
@@ -4085,7 +4122,10 @@
           minX = Math.min(minX, it.x); minY = Math.min(minY, it.y);
           maxX = Math.max(maxX, it.x + it.w); maxY = Math.max(maxY, it.y + it.h);
         }
-        fitBounds(minX, minY, maxX, maxY, 3200);
+        const cardH = (window.innerWidth < 1024 && spotCard && spotCard.classList.contains("show"))
+          ? Math.min(320, Math.max(180, spotCard.getBoundingClientRect().height + 24))
+          : 0;
+        fitBounds(minX, minY, maxX, maxY, 3200, cardH);
       }
     };
   }
@@ -4773,6 +4813,7 @@
     legendToggleBtn.onclick = () => {
       const isOpen = mapLegendEl.classList.toggle("open");
       legendToggleBtn.classList.toggle("active", isOpen);
+      if (isOpen && window.innerWidth < 1024) setDrawerOpen(false);
     };
   }
   document.getElementById("closeDrawerBtn").onclick = () => setDrawerOpen(false);
@@ -5429,7 +5470,7 @@
               : "・呼び出し番号をお持ちの方も<strong>必ず当日19:00まで</strong>に店内へお戻りください（ビル入館締切 19:50）。<br>・混雑状況により早めに受付終了・整理券対応となる場合があります。<br>・<strong>秋葉原本館ではチェキの買取は行っておりません。</strong>")}
             </div>
           </div>
-          <div class="pv-grid">
+          <div class="pv-grid buy-steps">
             <div class="pv-subcard"><strong>STEP 1 — ${isEn ? "Bring Items" : (isZh ? "携带商品" : "買取カウンターへお持ち込み")}</strong><span style="font-size:12px;color:#525866;">${isEn ? "1 item to bulk lots welcome. Free appraisal." : (isZh ? "1件至大量商品均可，免费估价。" : "1点から大量持ち込みまで専門スタッフが無料査定。")}</span></div>
             <div class="pv-subcard"><strong>STEP 2 — ${isEn ? "Receive Ticket" : (isZh ? "领取叫号单" : "受付・番号札のお受け取り")}</strong><span style="font-size:12px;color:#525866;">${isEn ? "Wait in store or check call status." : (isZh ? "等待估价完成并留意叫号。" : "査定完了まで店内でお買い物等でお待ちいただけます。")}</span></div>
             <div class="pv-subcard"><strong>STEP 3 — ${isEn ? "ID Check & Cash" : (isZh ? "核验身份证件并领款" : "本人確認書類の提示・現金お渡し")}</strong><span style="font-size:12px;color:#525866;">${isEn ? "Confirm price & receive cash on the spot." : (isZh ? "确认金额后当场现金支付。" : "査定金額をご確認いただき、その場で現金にてお支払い。")}</span></div>
