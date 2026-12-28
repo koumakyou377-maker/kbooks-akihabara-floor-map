@@ -260,9 +260,10 @@
   .map-legend {
     display: none;
     position: absolute;
-    left: 12px;
-    bottom: 14px;
-    max-width: min(330px, calc(100% - 74px));
+    left: 10px;
+    top: 98px;
+    bottom: auto;
+    max-width: min(330px, calc(100% - 20px));
     flex-wrap: wrap;
     gap: 5px 10px;
     padding: 9px 12px;
@@ -273,7 +274,7 @@
     font-size: 11px;
     font-weight: 800;
     color: var(--ink);
-    z-index: 18;
+    z-index: 25;
   }
   .map-legend.open { display: flex; }
   .legend-chip { display: inline-flex; align-items: center; gap: 4px; }
@@ -403,7 +404,7 @@
       box-shadow: 3px 3px 0 var(--ink);
     }
     #closeDrawerBtn { display: none; }
-    .map-legend { left: 386px; }
+    .map-legend { left: 386px; top: 14px; bottom: auto; }
     .spot-card { left: 386px !important; right: auto; bottom: 16px; width: min(370px, calc(100% - 460px)); }
   }
   .drawer-head {
@@ -1587,7 +1588,7 @@
         <div class="info-sec" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"><a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" style="color:#111827;font-weight:800;">Honkan Official</a><a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener" style="color:#E11D48;font-weight:800;">MEN'S Official</a></div>`,
       kinds: { "棚": "Shelf", "柱": "Pillar", "レジ・カウンター": "Cashier", "買い取りカウンター": "Buyback", "作業カウンター": "Counter", "エスカレーター": "Escalator", "階段": "Stairs", "エレベーター": "Elevator" },
       shortKinds: { "レジ・カウンター": "Pay", "買い取りカウンター": "Buyback", "階段": "Stairs" },
-      flows: { "上階へ": "Up", "下階へ": "Down", "下から到着": "From Lower", "上から到着": "From Upper", "上下共用": "Up/Down" },
+      flows: { "上階へ": "To 4F", "下階へ": "To 2F", "下から到着": "From 2F", "上から到着": "From 4F", "上下共用": "Up/Down" },
       legend: [["#97CFCA;border:1px solid #466674;", "Shelf"], ["#274C60;", "Pillar"], ["#EFBC6B;border:1px solid #8C6218;", "Cashier"], ["#EA7C46;", "Buyback"], ["#D9C7A3;border:1px solid #8C7A5B;", "Counter"], ["#EA580C;", "Up"], ["#0284C7;", "Down"], ["#0D9488;", "EV"], ["#475569;", "Stairs"]]
     },
     zh: {
@@ -3543,6 +3544,7 @@
         const isHiFac = state.highlightIds.has(it.id);
         candidates.push({
           priority: isHiFac ? 1 : 2,
+          order: it.autoNo || 99,
           x: it.cx, y: it.cy, z: isHiFac ? 2250 : 1450,
           text: lbl.length > 9 ? lbl.slice(0, 8) + "…" : lbl,
           col: it.kind === "買い取りカウンター" ? "#9A3412" : (it.kind === "レジ・カウンター" ? "#92400E" : "#0F172A"),
@@ -3550,7 +3552,7 @@
           border: isHiFac ? "#E61E4D" : "#334155"
         });
       }
-      candidates.sort((a, b) => a.priority - b.priority);
+      candidates.sort((a, b) => (a.priority - b.priority) || ((a.order || 99) - (b.order || 99)));
       const fs3d = Math.max(9.5, Math.min(12.5, Math.round(280 * fit)));
       ctx.font = `900 ${fs3d}px "Noto Sans JP", system-ui, sans-serif`;
       ctx.textAlign = "center";
@@ -4626,6 +4628,10 @@
       renderWishlistPanel();
     } else {
       if (wishPanel) wishPanel.style.display = "none";
+      if (searchInput.value) {
+        searchInput.value = "";
+        searchClear.style.display = "none";
+      }
       if (kind === "facility" || kind === "works") {
         state.activeTab = kind;
         document.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === kind));
@@ -5014,7 +5020,14 @@
     if (!b || !txt) return;
     const msg = state.demoMode ? tr().demoNotice : state.notice;
     if (msg) {
-      txt.textContent = msg;
+      if (state.demoMode) {
+        const exitLbl = state.lang === "en" ? "Exit Demo" : (state.lang === "zh" ? "恢复实际数据" : "実データへ戻す");
+        txt.innerHTML = `${escHtml(msg)} <button type="button" id="noticeExitDemoBtn" style="margin-left:6px;padding:2px 8px;border-radius:999px;border:1.5px solid #111318;background:#FFFFFF;color:#111318;font-size:11px;font-weight:900;cursor:pointer;">${escHtml(exitLbl)}</button>`;
+        const exBtn = document.getElementById("noticeExitDemoBtn");
+        if (exBtn) exBtn.onclick = () => toggleDemoLayout(false);
+      } else {
+        txt.textContent = msg;
+      }
       b.classList.add("show");
     } else {
       b.classList.remove("show");
@@ -5188,6 +5201,12 @@
   }
   function jumpToFacilityOnMap(kind) {
     switchPortalTab("map");
+    if (searchResultsCard) searchResultsCard.style.display = "none";
+    if (wishPanel) wishPanel.style.display = "none";
+    if (categoryCard) categoryCard.style.display = "block";
+    searchInput.value = "";
+    searchClear.style.display = "none";
+    state.selectedCardKey = null;
     const list = state.items.filter(it => it.kind === kind);
     if (list.length) highlightAndAnnounce(list, trKind(kind), kind);
   }
