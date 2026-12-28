@@ -1527,7 +1527,8 @@
       shopAll: "すべて", shopHonkan: "秋葉原本館", shopMens: "MEN'S館",
       demoBtnOff: "売場デモ表示（16作品）", demoBtnOn: "デモ表示中（実データへ戻す）",
       demoNotice: "【導入デモ表示中】人気16作品の売場配置イメージを表示しています（右上の「？」から実データへ戻せます）",
-      payTip: "現金・クレカ(VISA/Master/JCB/銀聯等)・交通系IC・電子マネー・QR決済(PayPay/d払い/au PAY/メルペイ/Alipay/WeChat Pay等)対応 ※MEN'S館はQR不可の場合あり",
+      payTip: "現金・クレカ(VISA/Master/JCB/銀聯等)・交通系IC・電子マネー・QR決済(PayPay/d払い/au PAY/メルペイ/Alipay/WeChat Pay等)対応 ※お会計はマップの「レジ待ち列（赤矢印）」に沿ってお並びください（MEN'S館はQR不可の場合あり）",
+      queueLbl: "レジ待ち列", queueShort: "レジ列",
       buyTip: "査定無料・本人確認書類が必要です。呼出番号をお持ちの方も当日19:00迄に店内へお戻りください（ビル入館19:50迄）",
       tourStatus: (n, m, s) => `行きたいリスト ${n}箇所の最短巡回ルート（合計 約${m}m・徒歩${s}秒）`,
       infoTitle: "店舗案内・マップの使い方",
@@ -1538,7 +1539,7 @@
       kinds: { "棚": "棚", "柱": "柱", "レジ・カウンター": "お会計レジ", "買い取りカウンター": "買い取り", "作業カウンター": "カウンター", "エスカレーター": "エスカレーター", "階段": "階段", "エレベーター": "エレベーター" },
       shortKinds: { "レジ・カウンター": "レジ", "買い取りカウンター": "買い取り", "階段": "階段" },
       flows: { "上階へ": "上階へ", "下階へ": "下階へ", "下から到着": "下から到着", "上から到着": "上から到着", "上下共用": "上下共用" },
-      legend: [["#97CFCA;border:1px solid #466674;", "棚"], ["#274C60;", "柱"], ["#EFBC6B;border:1px solid #8C6218;", "レジ"], ["#EA7C46;", "買い取り"], ["#D9C7A3;border:1px solid #8C7A5B;", "カウンター"], ["#EA580C;", "上階へ"], ["#0284C7;", "下階へ"], ["#0D9488;", "EV"], ["#475569;", "階段"]]
+      legend: [["#97CFCA;border:1px solid #466674;", "棚"], ["#274C60;", "柱"], ["#EFBC6B;border:1px solid #8C6218;", "レジ"], ["#E61E4D;", "レジ待ち列"], ["#EA7C46;", "買い取り"], ["#D9C7A3;border:1px solid #8C7A5B;", "カウンター"], ["#EA580C;", "上階へ"], ["#0284C7;", "下階へ"], ["#0D9488;", "EV"], ["#475569;", "階段"]]
     },
     en: {
       title: "K-BOOKS Akihabara 3F",
@@ -1581,7 +1582,8 @@
       shopAll: "All", shopHonkan: "Honkan", shopMens: "MEN'S",
       demoBtnOff: "Demo Layout (16 Titles)", demoBtnOn: "Demo ON (Restore Live)",
       demoNotice: "[Demo Mode] Showing sample layout of 16 popular titles. Open '?' at top-right to switch back.",
-      payTip: "Cash, Cards (VISA/Master/JCB/UnionPay), Suica/IC, E-Money, QR Pay (PayPay/d-barai/au PAY/Alipay/WeChat Pay). Note: QR Pay may not be available at MEN'S.",
+      payTip: "Cash, Cards (VISA/Master/JCB/UnionPay), Suica/IC, E-Money, QR Pay (PayPay/Alipay/WeChat Pay). Please line up along the red Cashier Line arrows on the map (QR Pay may not be available at MEN'S).",
+      queueLbl: "Cashier Line", queueShort: "Line",
       buyTip: "Free appraisal (ID required). Please return to the store by 19:00 if holding a call ticket (Building entry until 19:50).",
       tourStatus: (n, m, s) => `Best tour route for ${n} spots (Total ~${m}m, ${s}s walk)`,
       infoTitle: "Store Guide & Map Tips",
@@ -1592,7 +1594,7 @@
       kinds: { "棚": "Shelf", "柱": "Pillar", "レジ・カウンター": "Cashier", "買い取りカウンター": "Buyback", "作業カウンター": "Counter", "エスカレーター": "Escalator", "階段": "Stairs", "エレベーター": "Elevator" },
       shortKinds: { "レジ・カウンター": "Pay", "買い取りカウンター": "Buyback", "階段": "Stairs" },
       flows: { "上階へ": "To 4F", "下階へ": "To 2F", "下から到着": "From 2F", "上から到着": "From 4F", "上下共用": "Up/Down" },
-      legend: [["#97CFCA;border:1px solid #466674;", "Shelf"], ["#274C60;", "Pillar"], ["#EFBC6B;border:1px solid #8C6218;", "Cashier"], ["#EA7C46;", "Buyback"], ["#D9C7A3;border:1px solid #8C7A5B;", "Counter"], ["#EA580C;", "Up"], ["#0284C7;", "Down"], ["#0D9488;", "EV"], ["#475569;", "Stairs"]]
+      legend: [["#97CFCA;border:1px solid #466674;", "Shelf"], ["#274C60;", "Pillar"], ["#EFBC6B;border:1px solid #8C6218;", "Cashier"], ["#E61E4D;", "Cashier Line"], ["#EA7C46;", "Buyback"], ["#D9C7A3;border:1px solid #8C7A5B;", "Counter"], ["#EA580C;", "Up"], ["#0284C7;", "Down"], ["#0D9488;", "EV"], ["#475569;", "Stairs"]]
     },
     zh: {
       title: "K-BOOKS 秋叶原无线电会馆 3F",
@@ -1635,7 +1637,8 @@
       shopAll: "全部", shopHonkan: "秋叶原本馆", shopMens: "MEN'S馆",
       demoBtnOff: "演示模式（16部作品）", demoBtnOn: "演示中（恢复实际数据）",
       demoNotice: "【演示模式】正在展示16部热门作品的货架分布示例（点击右上角「？」可恢复原数据）",
-      payTip: "支持现金、信用卡(VISA/Master/JCB/银联)、Suica交通卡、电子货币、支付宝(Alipay)、微信支付(WeChat Pay)、PayPay等 ※MEN'S馆可能不支持扫码支付",
+      payTip: "支持现金、信用卡(VISA/Master/JCB/银联)、Suica交通卡、电子货币、支付宝(Alipay)、微信支付(WeChat Pay)、PayPay等 ※请沿地图红色「收银排队」箭头排队结账（MEN'S馆可能不支持扫码支付）",
+      queueLbl: "收银排队", queueShort: "排队",
       buyTip: "免费估价（需出示证件）。持有叫号单的顾客请于当日19:00前返回店内（大楼入馆截止19:50）",
       tourStatus: (n, m, s) => `心愿清单 ${n}处最短巡游路线（合计 约${m}米・步行${s}秒）`,
       infoTitle: "店铺指南与地图用法",
@@ -1646,7 +1649,7 @@
       kinds: { "棚": "货架", "柱": "柱子", "レジ・カウンター": "收银台", "買い取りカウンター": "回收柜台", "作業カウンター": "工作台", "エスカレーター": "扶梯", "階段": "楼梯", "エレベーター": "电梯" },
       shortKinds: { "レジ・カウンター": "收银", "買い取りカウンター": "回收", "階段": "楼梯" },
       flows: { "上階へ": "上楼", "下階へ": "下楼", "下から到着": "从下层来", "上から到着": "从上层来", "上下共用": "上下共用" },
-      legend: [["#97CFCA;border:1px solid #466674;", "货架"], ["#274C60;", "柱"], ["#EFBC6B;border:1px solid #8C6218;", "收银"], ["#EA7C46;", "回收"], ["#D9C7A3;border:1px solid #8C7A5B;", "柜台"], ["#EA580C;", "上楼"], ["#0284C7;", "下楼"], ["#0D9488;", "电梯"], ["#475569;", "楼梯"]]
+      legend: [["#97CFCA;border:1px solid #466674;", "货架"], ["#274C60;", "柱"], ["#EFBC6B;border:1px solid #8C6218;", "收银"], ["#E61E4D;", "收银排队"], ["#EA7C46;", "回收"], ["#D9C7A3;border:1px solid #8C7A5B;", "柜台"], ["#EA580C;", "上楼"], ["#0284C7;", "下楼"], ["#0D9488;", "电梯"], ["#475569;", "楼梯"]]
     }
   };
 
@@ -2025,6 +2028,12 @@
     return simp;
   }
 
+  // お会計レジ待機列（ユーザー指定の店舗実配置：メインL字列＋南側1番レジ方面列）
+  const CASHIER_QUEUES = [
+    { id: "q_main", pts: [[7850, 20650], [7850, 22750], [12550, 22750]], labelPos: [10250, 22750], primary: true },
+    { id: "q_south", pts: [[8400, 30415], [12550, 30415]], labelPos: [10450, 30415], primary: false }
+  ];
+
   function getRoutePoints() {
     if (state.tourStops && state.tourStops.length >= 2) {
       let cur = getEntrancePoint();
@@ -2040,6 +2049,9 @@
     }
     if (!state.showRoute || !state.activeSpot || !state.activeSpot.items || !state.activeSpot.items.length) return null;
     const start = getEntrancePoint();
+    if (state.activeSpot.facilityKind === "レジ・カウンター") {
+      return findWalkablePath(start, { x: 10800, y: 22750 }, null);
+    }
     const list = state.activeSpot.items;
     const tx = list.reduce((a, b) => a + b.cx, 0) / list.length;
     const ty = list.reduce((a, b) => a + b.cy, 0) / list.length;
@@ -3415,8 +3427,18 @@
       }
     }
 
-    // 5. 経路ガイドライン（ONのとき）＆ 検索ヒット時の立体ティアドロップピン
+    // 5. お会計レジ待機列ガイド（3D床面・常時表示）＆ 経路ガイドライン（ONのとき）
     ctx.globalAlpha = 1;
+    const isCashierHi3d = state.activeSpot && (state.activeSpot.facilityKind === "レジ・カウンター" || state.activeSpot.items?.[0]?.kind === "レジ・カウンター");
+    for (const q of CASHIER_QUEUES) {
+      const qPts3 = q.pts.map(p => [p[0], p[1], 75]);
+      drawPolyline3d(qPts3, "rgba(255,255,255,0.92)", q.primary ? (isCashierHi3d ? 520 : 400) : (isCashierHi3d ? 380 : 290));
+      drawPolyline3d(qPts3, "#E61E4D", q.primary ? (isCashierHi3d ? 310 : 230) : (isCashierHi3d ? 220 : 165));
+      const last = q.pts[q.pts.length - 1];
+      const ah = q.primary ? 540 : 420;
+      drawPolyline3d([[last[0] - ah, last[1] - ah * 0.72, 75], [last[0], last[1], 75], [last[0] - ah, last[1] + ah * 0.72, 75]], "#FFFFFF", q.primary ? 440 : 320);
+      drawPolyline3d([[last[0] - ah, last[1] - ah * 0.72, 75], [last[0], last[1], 75], [last[0] - ah, last[1] + ah * 0.72, 75]], "#E61E4D", q.primary ? 250 : 185);
+    }
     const rPts3d = getRoutePoints();
     if (rPts3d && rPts3d.length >= 2) {
       const pts3 = rPts3d.map(p => [p.x, p.y, 280]);
@@ -3845,6 +3867,32 @@
       labelLayer += `<text x="${lx}" y="${ly}" font-size="${labelFs}" font-weight="900" text-anchor="middle" fill="${g.col}" stroke="#FFFFFF" stroke-width="${labelFs * 0.28}" paint-order="stroke" pointer-events="none">${escHtml(short)}</text>`;
     }
 
+    // 2Dお会計レジ待機列ガイド（メインL字列＋南側1番レジ方面列）
+    let queueLayer = "";
+    const isCashierHi2d = state.activeSpot && (state.activeSpot.facilityKind === "レジ・カウンター" || state.activeSpot.items?.[0]?.kind === "レジ・カウンター");
+    const qLblMain = tr().queueLbl || "レジ待ち列";
+    const qLblShort = tr().queueShort || "レジ列";
+    for (const q of CASHIER_QUEUES) {
+      const pStr = q.pts.map(p => `${p[0]},${p[1]}`).join(" ");
+      const last = q.pts[q.pts.length - 1];
+      const haloW = q.primary ? (isCashierHi2d ? 540 : 430) : (isCashierHi2d ? 400 : 310);
+      const lineW = q.primary ? (isCashierHi2d ? 340 : 260) : (isCashierHi2d ? 240 : 180);
+      const ah = q.primary ? 600 : 460;
+      const headPts = `${last[0] - ah},${last[1] - ah * 0.75} ${last[0]},${last[1]} ${last[0] - ah},${last[1] + ah * 0.75}`;
+      queueLayer += `<polyline points="${pStr}" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="${haloW}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
+      queueLayer += `<polyline points="${pStr}" fill="none" stroke="#E61E4D" stroke-width="${lineW}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
+      queueLayer += `<polyline points="${headPts}" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="${haloW * 0.9}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
+      queueLayer += `<polyline points="${headPts}" fill="none" stroke="#E61E4D" stroke-width="${lineW * 0.95}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
+      const lblTxt = q.primary ? qLblMain : qLblShort;
+      const qFs = q.primary ? 340 : 260;
+      const pw = Math.max(qFs * (lblTxt.length * 0.92 + 1.2), q.primary ? 1850 : 1150);
+      const ph = qFs * 1.55;
+      const [lx, ly] = q.labelPos;
+      const pillY = q.primary ? (ly - ph * 1.05) : ly;
+      queueLayer += `<rect x="${lx - pw / 2}" y="${pillY - ph / 2}" width="${pw}" height="${ph}" rx="${ph / 2}" fill="#E61E4D" stroke="#FFFFFF" stroke-width="52" pointer-events="none"/>`;
+      queueLayer += `<text x="${lx}" y="${pillY + qFs * 0.35}" font-size="${qFs}" font-weight="900" text-anchor="middle" fill="#FFFFFF" pointer-events="none">${escHtml(lblTxt)}</text>`;
+    }
+
     // 2D経路ガイドライン（ONのとき）
     let routeLayer = "";
     const rPts2d = getRoutePoints();
@@ -3875,7 +3923,7 @@
       markerLayer += `<circle cx="${ux}" cy="${uy}" r="${pinR * 0.65}" fill="#2563EB" stroke="#FFFFFF" stroke-width="${sw * 1.8}" pointer-events="none"/>`;
     }
 
-    svg.innerHTML = out + labelLayer + routeLayer + markerLayer;
+    svg.innerHTML = out + queueLayer + labelLayer + routeLayer + markerLayer;
   }
 
   function renderSpotCard() {
