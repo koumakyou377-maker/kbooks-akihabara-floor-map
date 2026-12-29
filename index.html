@@ -1552,9 +1552,59 @@
   }
   .hist-chip { min-height: 27px; padding: 3px 9px; font-size: 11.5px; }
   #clearHistBtn { min-height: 27px; padding: 3px 8px; }
+  .drawer-close { min-height: 28px; padding: 3px 10px; font-size: 11.5px; }
+  .left-tab-bar { gap: 4px; }
+  .left-tab-btn { padding: 0 7px; gap: 3px; }
+  .staff-phrase-trans { white-space: pre-line; }
   @media (max-width: 420px) {
-    .left-tab-btn { padding: 0 7px; gap: 3px; }
     #tabBtnWish.has-badge #wishTabLbl { display: none; }
+  }
+  @media (min-width: 480px) and (max-width: 767px) {
+    .spot-card { width: min(420px, calc(100% - 76px)); }
+  }
+  @media (max-height: 460px) and (max-width: 1023px) {
+    .portal-tabs { height: 42px; padding: 2px 6px; }
+    .portal-tab { flex-direction: row; gap: 4px; padding: 4px 8px; }
+    .portal-tab .svg-ic-lg { width: 16px; height: 16px; }
+    .map-float-ctrl {
+      flex-direction: row;
+      bottom: 8px;
+      right: 8px;
+      gap: 4px;
+    }
+    .float-btn, .float-btn.has-lbl { width: 38px; height: 36px; min-height: 36px; padding: 4px; }
+    .float-btn .float-lbl { display: none; }
+    .spot-card {
+      left: auto;
+      right: 8px;
+      bottom: 50px;
+      width: min(330px, calc(100vw - 360px));
+      max-height: calc(100vh - 108px);
+      overflow-y: auto;
+      padding: 8px 10px;
+    }
+    @media (max-width: 660px) {
+      .spot-card { width: min(320px, calc(100vw - 16px)); left: 8px; right: auto; max-height: calc(100vh - 155px); }
+    }
+  }
+  @media (forced-colors: active) {
+    .portal-tab.active, .left-tab-btn.active, .seg-btn.active, .preset-btn.active {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  @media print {
+    .portal-tabs, .left-overlay-wrap, .map-float-ctrl, .header-actions,
+    #firstHintPill, #holdBadge, #hereBanner, #appToast, #preset3dBar,
+    .status-strip, .notice-banner { display: none !important; }
+    body, .page-shell, .map-card, .map-viewport { height: auto !important; overflow: visible !important; background: #FFFFFF !important; }
+    .map-legend { display: flex !important; position: static !important; margin-top: 8px; box-shadow: none !important; }
   }
   .btn-reset-pill { min-height: 30px; padding: 4px 11px; }
   .portal-tab { font-size: 11.5px; }
@@ -2639,11 +2689,11 @@
 
   const OFFICIAL_TITLE_DICT = [
     [["東方Project", "東方", "とうほう"], "Touhou Project", "东方Project"],
-    [["ブルーアーカイブ", "ブルアカ"], "Blue Archive", "蔚蓝档案"],
+    [["ブルーアーカイブ", "ブルアカ", "碧蓝"], "Blue Archive", "蔚蓝档案"],
     [["原神", "げんしん"], "Genshin Impact", "原神"],
-    [["崩壊：スターレイル", "崩壊スターレイル", "スターレイル", "スタレ"], "Honkai: Star Rail", "崩坏：星穹铁道"],
+    [["崩壊：スターレイル", "崩壊スターレイル", "スターレイル", "スタレ", "崩铁", "星铁"], "Honkai: Star Rail", "崩坏：星穹铁道"],
     [["ゼンレスゾーンゼロ", "ゼンゼロ", "ZZZ"], "Zenless Zone Zero", "绝区零"],
-    [["呪術廻戦", "じゅじゅつ"], "Jujutsu Kaisen", "咒术回战"],
+    [["呪術廻戦", "じゅじゅつ", "jjk"], "Jujutsu Kaisen", "咒术回战"],
     [["鬼滅の刃", "鬼滅"], "Demon Slayer: Kimetsu no Yaiba", "鬼灭之刃"],
     [["ホロライブ", "hololive"], "hololive", "hololive"],
     [["にじさんじ"], "NIJISANJI", "彩虹社"],
@@ -2654,8 +2704,8 @@
     [["あんさんぶるスターズ", "あんスタ"], "Ensemble Stars!!", "偶像梦幻祭"],
     [["ちいかわ"], "Chiikawa", "吉伊卡哇"],
     [["ポケモン", "ポケットモンスター"], "Pokémon", "宝可梦"],
-    [["ワンピース", "ONE PIECE"], "ONE PIECE", "海贼王"],
-    [["進撃の巨人"], "Attack on Titan", "进击的巨人"],
+    [["ワンピース", "ONE PIECE", "op"], "ONE PIECE", "海贼王"],
+    [["進撃の巨人", "aot"], "Attack on Titan", "进击的巨人"],
     [["推しの子", "【推しの子】"], "Oshi no Ko", "我推的孩子"],
     [["葬送のフリーレン", "フリーレン"], "Frieren: Beyond Journey's End", "葬送的芙莉莲"],
     [["初音ミク", "ボーカロイド", "ボカロ"], "Hatsune Miku", "初音未来"],
@@ -2666,8 +2716,8 @@
     [["名探偵コナン", "コナン"], "Detective Conan", "名侦探柯南"],
     [["ハイキュー", "ハイキュー!!"], "Haikyu!!", "排球少年!!"],
     [["ブルーロック", "ブルロ"], "BLUELOCK", "蓝色监狱"],
-    [["僕のヒーローアカデミア", "ヒロアカ"], "My Hero Academia", "我的英雄学院"],
-    [["チェンソーマン"], "Chainsaw Man", "电锯人"],
+    [["僕のヒーローアカデミア", "ヒロアカ", "mha"], "My Hero Academia", "我的英雄学院"],
+    [["チェンソーマン", "csm"], "Chainsaw Man", "电锯人"],
     [["SPY×FAMILY", "スパイファミリー"], "SPY x FAMILY", "间谍过家家"],
     [["刀剣乱舞", "とうらぶ"], "Touken Ranbu", "刀剑乱舞"],
     [["ツイステッドワンダーランド", "ツイステ"], "Disney Twisted-Wonderland", "迪士尼扭曲仙境"],
@@ -4610,6 +4660,9 @@
         if (e.target.closest("[data-tour-done]")) return;
         const stop = state.tourStops && state.tourStops[Number(row.getAttribute("data-tour-focus"))];
         if (!stop || !stop.items || !stop.items.length) return;
+        if (stop.wish && stop.wish.memo && stop.wish.memo.trim()) {
+          showToast(`📝 ${getWishDisplayLabel(stop.wish)}: ${stop.wish.memo.trim()}`);
+        }
         if (!state.isoMode) {
           const cardH = spotCard.getBoundingClientRect().height + 24;
           let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
@@ -4984,7 +5037,7 @@
     const rem = wishlist.filter(w => !w.done).length;
     const countTxt = rem === wishlist.length
       ? `(${wishlist.length})`
-      : (state.lang === "en" ? `(${rem} left / ${wishlist.length})` : (state.lang === "zh" ? `(剩${rem} / 共${wishlist.length})` : `(残り${rem} / 全${wishlist.length})`));
+      : (state.lang === "en" ? `(${rem}/${wishlist.length})` : (state.lang === "zh" ? `(剩${rem}/${wishlist.length})` : `(残${rem}/${wishlist.length})`));
     const memoPh = state.lang === "en" ? "Add note (budget, item...)" : (state.lang === "zh" ? "添加备注（预算、想买的周边等）" : "メモ（予算・欲しいグッズ等）");
     const delLbl = state.lang === "en" ? "Remove" : (state.lang === "zh" ? "删除" : "削除");
     const shareListLbl = state.lang === "en" ? "Share List" : (state.lang === "zh" ? "分享清单" : "リストURL共有");
@@ -5002,7 +5055,7 @@
         </div>
       </div>
       <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
-        <button id="wishShowAllBtn" class="spot-btn" type="button" style="flex:1;justify-content:center;">${escHtml(t.wishShowAll)}</button>
+        ${placedActive.length ? `<button id="wishShowAllBtn" class="spot-btn" type="button" style="flex:1;justify-content:center;">${escHtml(t.wishShowAll)}</button>` : ""}
         ${(rem >= 2 && placedActive.length >= 1) ? `<button id="wishTourBtn" class="spot-btn primary" type="button" style="flex:1;justify-content:center;">${escHtml(t.wishTourBtn)}</button>` : ""}
         ${unplacedActive.length ? `<button id="wishAskStaffBtn" class="spot-btn ${placedActive.length === 0 ? "primary" : ""}" type="button" style="flex:1 1 100%;justify-content:center;${placedActive.length === 0 ? "" : "background:#FFFBF2;"}">${escHtml(askListLbl)} (${unplacedActive.length})</button>` : ""}
       </div>
@@ -5071,7 +5124,8 @@
       renderSpotCard();
       renderMap();
     };
-    document.getElementById("wishShowAllBtn").onclick = () => {
+    const showAllBtn = document.getElementById("wishShowAllBtn");
+    if (showAllBtn) showAllBtn.onclick = () => {
       searchInput.value = "";
       searchClear.style.display = "none";
       const targetW = wishlist.filter(w => !w.done);
@@ -5097,12 +5151,12 @@
     if (askListBtn) askListBtn.onclick = () => {
       const namesJa = unplacedActive.map(w => String(w.key || w.label || "").replace(/^official:/, ""));
       const listHtml = namesJa.map(n => `<span style="display:inline-block;">『${escHtml(n)}』</span>`).join("・");
-      const memos = unplacedActive.filter(w => w.memo && w.memo.trim()).map(w => `${String(w.key || w.label || "").replace(/^official:/, "")}: ${w.memo.trim()}`);
-      const memoSub = memos.length ? ` (${memos.join(" / ")})` : "";
-      const transSub = (state.lang === "en"
+      const memos = unplacedActive.filter(w => w.memo && w.memo.trim()).map(w => `・${String(w.key || w.label || "").replace(/^official:/, "")}：${w.memo.trim()}`);
+      const baseSub = state.lang === "en"
         ? `"Excuse me, where can I find these titles?"`
-        : (state.lang === "zh" ? `“请问这些作品的商品区在哪里？”` : "")) + memoSub;
-      openStaffPhraseModal("", `すみません、<br>${listHtml}の<br>売場はどこですか？`, transSub.trim());
+        : (state.lang === "zh" ? `“请问这些作品的商品区在哪里？”` : "");
+      const transSub = [baseSub, ...memos].filter(Boolean).join("\n");
+      openStaffPhraseModal("", `すみません、<br>${listHtml}の<br>売場はどこですか？`, transSub);
     };
     panel.querySelectorAll("[data-wdone]").forEach(cb => {
       cb.onchange = () => {
@@ -5216,10 +5270,12 @@
             name: allMensTitle, count: fmtUnit(allMens.length, "work"),
             onClick: () => openSheet(allMensTitle, allMens.map(kb => {
               const d = lookupOfficialTitle(kb.t);
-              const wDisp = (state.lang === "en" && d?.en) ? d.en : ((state.lang === "zh" && d?.zh) ? d.zh : kb.t);
+              const enFallback = kb.t.replace(/作品$/, " Works");
+              const wDisp = (state.lang === "en") ? (d?.en || enFallback) : ((state.lang === "zh" && d?.zh) ? d.zh : kb.t);
+              const mensTagTxt = state.lang === "en" ? "MEN'S" : (state.lang === "zh" ? "MEN'S馆" : "MEN'S館");
               return {
                 label: wDisp,
-                count: kb.s.includes("本館") ? (state.lang === "en" ? "Both" : (state.lang === "zh" ? "本馆・MEN'S" : "本館・MEN'S")) : "MEN'S館",
+                count: kb.s.includes("本館") ? (state.lang === "en" ? "Both" : (state.lang === "zh" ? "本馆・MEN'S" : "本館・MEN'S")) : mensTagTxt,
                 onSelect: () => { searchInput.value = wDisp; runSearch(true); }
               };
             }))
@@ -5502,7 +5558,7 @@
       const dict = lookupOfficialTitle(kb.t);
       const targetStr = [kb.t, dict?.en, dict?.zh, ...(dict?.aliases || []), kb.s].filter(Boolean).join(" ");
       if (!matchesSearchQuery(targetStr, rawQ)) continue;
-      const disp = (state.lang === "en" && dict?.en) ? dict.en : ((state.lang === "zh" && dict?.zh) ? dict.zh : kb.t);
+      const disp = (state.lang === "en") ? (dict?.en || kb.t.replace(/作品$/, " Works")) : ((state.lang === "zh" && dict?.zh) ? dict.zh : kb.t);
       if (existingKeysLow.has(disp.toLowerCase()) || existingKeysLow.has(kb.t.toLowerCase())) continue;
       existingKeysLow.add(disp.toLowerCase());
       grouped.set(`__kb__${kb.t}`, {
@@ -6416,6 +6472,7 @@
       state.pickingHere = !state.pickingHere;
       mapViewport.classList.toggle("picking-here", state.pickingHere);
       if (state.pickingHere) {
+        hideToast();
         if (window.innerWidth < 1024) setDrawerOpen(false);
         if (mapLegendEl && mapLegendEl.classList.contains("open")) {
           mapLegendEl.classList.remove("open");
