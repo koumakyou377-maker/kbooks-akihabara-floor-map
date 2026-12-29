@@ -1568,9 +1568,17 @@
     line-height: 1.45;
     color: #111318;
     background: #FFFBEB;
-    border: 2px solid var(--ink);
+    border: 1.5px solid #F59E0B;
     border-radius: 14px;
     padding: 20px 16px;
+  }
+  @media (max-height: 620px) {
+    .spot-card { padding: 8px 10px; gap: 5px; }
+    .spot-meta { display: none; }
+    .spot-tip.route-compact { padding: 3px 7px; font-size: 10px; }
+    .route-unified-box { padding: 5px 7px; gap: 4px; }
+    .spot-actions { gap: 4px; }
+    .spot-actions .spot-btn { min-height: 30px; padding: 4px 8px; }
   }
   .ask-staff-box { cursor: pointer; position: relative; transition: background 0.12s; }
   .ask-staff-box:hover { background: #FEF3C7; }
@@ -4578,6 +4586,7 @@
       ctx.textAlign = "center";
       ctx.lineWidth = 3.5; ctx.strokeStyle = "#FFFFFF"; ctx.strokeText("START", sp[0], sp[1] - Math.max(10, 380 * fit));
       ctx.fillStyle = "#0F766E"; ctx.fillText("START", sp[0], sp[1] - Math.max(10, 380 * fit));
+      const tourPinLabels3d = [];
       for (const rp of rPts3d) {
         if (!rp.stopNo) continue;
         const pBase = project(rp.x, rp.y, 1550);
@@ -4591,13 +4600,15 @@
         ctx.font = `900 ${Math.max(12, Math.round(rad * 1.15))}px system-ui, sans-serif`;
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillStyle = "#FFFFFF"; ctx.fillText(String(rp.stopNo), p3[0], p3[1]);
-        if (rp.label) {
-          const shortLbl = rp.label.length > 10 ? rp.label.slice(0, 9) + "…" : rp.label;
-          ctx.font = `900 ${Math.max(10, Math.round(280 * fit))}px system-ui, sans-serif`;
-          ctx.lineWidth = 3.5; ctx.strokeStyle = "#FFFFFF";
-          ctx.strokeText(shortLbl, p3[0], p3[1] - rad - 8);
-          ctx.fillStyle = "#9A3412"; ctx.fillText(shortLbl, p3[0], p3[1] - rad - 8);
-        }
+        if (rp.label) tourPinLabels3d.push({ x: p3[0], y: p3[1] - rad - 8, label: rp.label });
+      }
+      for (const tl of tourPinLabels3d) {
+        const shortLbl = tl.label.length > 10 ? tl.label.slice(0, 9) + "…" : tl.label;
+        ctx.font = `900 ${Math.max(10, Math.round(280 * fit))}px system-ui, sans-serif`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.lineWidth = 3.5; ctx.strokeStyle = "#FFFFFF";
+        ctx.strokeText(shortLbl, tl.x, tl.y);
+        ctx.fillStyle = "#9A3412"; ctx.fillText(shortLbl, tl.x, tl.y);
       }
     }
     // 3Dレジ待ち列ピルをルート線より手前に描画して視認性を確保
@@ -4843,7 +4854,7 @@
       const by1 = Math.min(CANVAS_H - 200, Math.max(...buyZItems.map(i => i.y + i.h)) + 360);
       if (bx1 > bx0 && by1 > by0) {
         zoneLayer += `<rect x="${bx0}" y="${by0}" width="${bx1 - bx0}" height="${by1 - by0}" rx="380" fill="rgba(251, 146, 60, 0.07)" pointer-events="none"/>`;
-        zoneLayer += `<text x="${bRight + 320}" y="${Math.max(720, by0 - 180)}" font-size="480" font-weight="900" text-anchor="start" fill="#C2410C" opacity="0.58" letter-spacing="30" pointer-events="none">${escHtml(zBuyLbl)}</text>`;
+        zoneLayer += `<text x="${bRight + 320}" y="${Math.max(720, by0 - 180)}" font-size="480" font-weight="900" text-anchor="start" fill="#C2410C" opacity="${state.demoMode ? "0.36" : "0.58"}" letter-spacing="30" pointer-events="none">${escHtml(zBuyLbl)}</text>`;
       }
     }
     const payZItems = state.items.filter(it => it.kind === "レジ・カウンター");
@@ -5066,23 +5077,41 @@
       }
     }
 
-    // 2D作品コーナー自動ラベル（同じ作品が並ぶ棚群の中心に表示）
+    // 2D作品コーナー自動ラベル（同じ作品が並ぶ棚群の中心に表示・白ピル背景で3D同等の視認性）
+    const MAP_SHORT_EN = {
+      "Frieren: Beyond Journey's End": "Frieren",
+      "Fate/Grand Order": "FGO",
+      "Demon Slayer: Kimetsu no Yaiba": "Demon Slayer",
+      "Detective Conan": "Conan",
+      "Zenless Zone Zero": "ZZZ",
+      "Umamusume: Pretty Derby": "Uma Musume",
+      "Honkai: Star Rail": "Star Rail",
+      "Touhou Project": "Touhou"
+    };
     let labelLayer = "";
     const workGroups2d = new Map();
     for (const it of state.items) {
       if (it.kind !== "棚" || !it.work) continue;
-      const disp = getLocalizedWork(it);
-      if (!workGroups2d.has(disp)) workGroups2d.set(disp, { sumX: 0, sumY: 0, cnt: 0, hi: false, col: it.palette ? it.palette.stroke : "#0F4C5C" });
+      let disp = getLocalizedWork(it);
+      if (state.lang === "en" && MAP_SHORT_EN[disp]) disp = MAP_SHORT_EN[disp];
+      if (!workGroups2d.has(disp)) workGroups2d.set(disp, { sumX: 0, sumY: 0, cnt: 0, hi: false, col: it.palette ? it.palette.stroke : "#0F4C5C", rawWork: it.work });
       const g = workGroups2d.get(disp);
       g.sumX += it.cx; g.sumY += it.cy; g.cnt++;
       if (state.highlightIds.has(it.id)) g.hi = true;
     }
-    const labelFs = Math.max(220, Math.min(460, state.vb.w * 0.015));
+    const labelFs = Math.max(220, Math.min(440, state.vb.w * 0.0145));
     for (const [disp, g] of workGroups2d.entries()) {
       const lx = g.sumX / g.cnt;
-      const ly = (g.sumY / g.cnt) + (g.hi ? labelFs * 0.85 : 0);
+      let ly = (g.sumY / g.cnt) + (g.hi ? labelFs * 0.85 : 0);
+      // レジ待機列の赤い横矢印（y≈18500..21000）付近のラベルは少し上へ逃がして完全非重複化
+      if (g.rawWork === "東方Project" && ly > 17000 && ly < 22500) ly -= 900;
       const short = disp.length > 14 ? disp.slice(0, 13) + "…" : disp;
-      labelLayer += `<text x="${lx}" y="${ly}" font-size="${labelFs}" font-weight="900" text-anchor="middle" fill="${g.col}" stroke="#FFFFFF" stroke-width="${labelFs * 0.28}" paint-order="stroke" pointer-events="none">${escHtml(short)}</text>`;
+      const estCharW = state.lang === "en" ? labelFs * 0.62 : labelFs * 0.96;
+      const pillW = Math.round(short.length * estCharW + labelFs * 0.9);
+      const pillH = Math.round(labelFs * 1.48);
+      const pillR = Math.round(pillH / 2);
+      labelLayer += `<rect x="${Math.round(lx - pillW / 2)}" y="${Math.round(ly - pillH * 0.68)}" width="${pillW}" height="${pillH}" rx="${pillR}" fill="rgba(255,255,255,0.88)" stroke="rgba(15,23,42,0.14)" stroke-width="${Math.round(labelFs * 0.08)}" pointer-events="none"/>`;
+      labelLayer += `<text x="${lx}" y="${ly + Math.round(labelFs * 0.22)}" font-size="${labelFs}" font-weight="900" text-anchor="middle" fill="${g.col}" pointer-events="none">${escHtml(short)}</text>`;
     }
     // 2D買取カウンター＆お会計レジ番号バッジ（全体表示でも一目で番号が読めるように）
     const buyBadgeR = Math.max(260, Math.min(440, state.vb.w * 0.017));
@@ -5288,6 +5317,7 @@
     const payDetailLbl = state.lang === "en" ? "Pay & Tax-Free" : (state.lang === "zh" ? "支付与免税详情" : "決済・免税詳細");
     const buyRuleLbl = state.lang === "en" ? "ID & Rules" : (state.lang === "zh" ? "证件与规则" : "買取ルール・書類");
     const showSub = !(sp.isTour && !tourCollapsed);
+    const tourSubFullWidth = Boolean(sp.isTour && tourCollapsed);
     const tourTotCnt = sp.isTour ? wishlist.length : 0;
     const tourDoneCnt = sp.isTour ? wishlist.filter(w => w.done).length : 0;
     const tourPct = tourTotCnt > 0 ? Math.round((tourDoneCnt / tourTotCnt) * 100) : 0;
@@ -5299,13 +5329,14 @@
       <div class="spot-card-head">
         <div style="min-width:0;flex:1;">
           <div class="spot-title">${escHtml(dynLabel)}${escHtml(subJa)}</div>
-          ${showSub ? `<div class="spot-sub">${escHtml(dynSub)}${(sp.isTour || sp.isWishAll) ? "" : `${sepDot}${fmtUnit(sp.items.length, "spot")}`}</div>` : ""}
+          ${(showSub && !tourSubFullWidth) ? `<div class="spot-sub">${escHtml(dynSub)}${(sp.isTour || sp.isWishAll) ? "" : `${sepDot}${fmtUnit(sp.items.length, "spot")}`}</div>` : ""}
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
           ${metrics ? `<span class="spot-dist-badge">${escHtml(t.distFmt(metrics.meters, metrics.secs))}</span>` : ""}
           <button id="spotCloseBtn" class="spot-close" type="button" aria-label="${escHtml(t.drawerClose)}">×</button>
         </div>
       </div>
+      ${tourSubFullWidth ? `<div class="spot-sub" style="margin-top:2px;">${escHtml(dynSub)}</div>` : ""}
       ${tourProgressHtml}
       ${metaParts.length ? `<div class="spot-meta">${metaParts.join(sepSlash)}</div>` : ""}
       ${tourRowsHtml}
@@ -7170,11 +7201,13 @@
     const b = document.getElementById("noticeBanner");
     const txt = document.getElementById("noticeText");
     if (!b || !txt) return;
-    const msg = state.demoMode ? tr().demoNotice : state.notice;
+    const msg = state.demoMode
+      ? (state.lang === "en" ? "Sample Layout (16 titles)" : (state.lang === "zh" ? "布局参考（16部作品示例）" : "配置イメージ表示中（16作品参考）"))
+      : state.notice;
     if (msg) {
       if (state.demoMode) {
-        const exitLbl = state.lang === "en" ? "Back to Normal Map" : (state.lang === "zh" ? "返回常规地图" : "通常表示に戻す");
-        txt.innerHTML = `${escHtml(msg)} <button type="button" id="noticeExitDemoBtn" style="margin-left:6px;padding:4px 11px;min-height:30px;border-radius:999px;border:1.5px solid #111318;background:#FFFFFF;color:#111318;font-size:11.5px;font-weight:900;cursor:pointer;">${escHtml(exitLbl)}</button>`;
+        const exitLbl = state.lang === "en" ? "Normal Map" : (state.lang === "zh" ? "返回常规" : "通常へ戻す");
+        txt.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(msg)}</span><button type="button" id="noticeExitDemoBtn" style="flex-shrink:0;padding:2px 9px;min-height:24px;border-radius:999px;border:1.5px solid rgba(154,52,18,0.45);background:#FFFFFF;color:#9A3412;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;">${escHtml(exitLbl)}</button></span>`;
         const exBtn = document.getElementById("noticeExitDemoBtn");
         if (exBtn) exBtn.onclick = () => toggleDemoLayout(false);
       } else {
@@ -7243,6 +7276,7 @@
     }
     resetToTop();
     applyLanguageUI();
+    if (next && window.innerWidth < 1024 && typeof setDrawerOpen === "function") setDrawerOpen(false);
   }
   const demoToggleBtn = document.getElementById("demoToggleBtn");
   if (demoToggleBtn) demoToggleBtn.onclick = () => toggleDemoLayout();
