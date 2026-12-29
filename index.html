@@ -4629,6 +4629,21 @@
   }
 
   let lastFocusBeforeSpot = null;
+  let lastFocusBeforeSpotSel = null;
+  function rememberFocusBeforeSpot() {
+    const ae = document.activeElement;
+    if (!ae || !spotCard || spotCard.contains(ae) || ae === document.body) return;
+    lastFocusBeforeSpot = ae;
+    if (ae.classList && ae.classList.contains("result-card") && ae.hasAttribute("data-cidx")) {
+      lastFocusBeforeSpotSel = `.result-card[data-cidx="${ae.getAttribute("data-cidx")}"]`;
+    } else if (ae.classList && ae.classList.contains("cat-tile") && ae.hasAttribute("data-tidx")) {
+      lastFocusBeforeSpotSel = `.cat-tile[data-tidx="${ae.getAttribute("data-tidx")}"]`;
+    } else if (ae.id) {
+      lastFocusBeforeSpotSel = `#${ae.id}`;
+    } else {
+      lastFocusBeforeSpotSel = null;
+    }
+  }
   function captureSpotFocusSelector() {
     const ae = document.activeElement;
     if (!ae || !spotCard || !spotCard.contains(ae)) return null;
@@ -4643,10 +4658,14 @@
     if (el && typeof el.focus === "function") el.focus({ preventScroll: true });
   }
   function restoreFocusAfterSpotClose() {
-    if (lastFocusBeforeSpot && lastFocusBeforeSpot.isConnected && typeof lastFocusBeforeSpot.focus === "function") {
-      lastFocusBeforeSpot.focus({ preventScroll: true });
+    let target = (lastFocusBeforeSpot && lastFocusBeforeSpot.isConnected) ? lastFocusBeforeSpot : null;
+    if (!target && lastFocusBeforeSpotSel) target = document.querySelector(lastFocusBeforeSpotSel);
+    if (!target) target = document.querySelector(".result-card.selected");
+    if (target && typeof target.focus === "function") {
+      target.focus({ preventScroll: true });
     }
     lastFocusBeforeSpot = null;
+    lastFocusBeforeSpotSel = null;
   }
 
   function renderSpotCard() {
@@ -4655,9 +4674,7 @@
       spotCard.classList.remove("show");
       return;
     }
-    if (document.activeElement && !spotCard.contains(document.activeElement) && document.activeElement !== document.body) {
-      lastFocusBeforeSpot = document.activeElement;
-    }
+    rememberFocusBeforeSpot();
     const prevSpotFocusSel = captureSpotFocusSelector();
     const t = tr();
     const first = sp.items[0];
@@ -5864,9 +5881,7 @@
 
   function showOfficialTitleCard(entry) {
     const t = tr();
-    if (document.activeElement && !spotCard.contains(document.activeElement) && document.activeElement !== document.body) {
-      lastFocusBeforeSpot = document.activeElement;
-    }
+    rememberFocusBeforeSpot();
     const prevSpotFocusSel = captureSpotFocusSelector();
     state.highlightIds.clear();
     state.activeSpot = null;
