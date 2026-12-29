@@ -153,7 +153,7 @@
     display: inline-flex;
     background: var(--bg);
     padding: 2px;
-    border-radius: 9px;
+    border-radius: var(--r-sm);
     border: 1.5px solid rgba(17, 19, 24, 0.22);
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
   }
@@ -505,6 +505,10 @@
     outline: none;
     height: 30px;
   }
+  .search-input:focus, .search-input:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
   .search-clear {
     border: none;
     background: #DCE6E8;
@@ -579,7 +583,7 @@
     background: var(--bg);
     border: 1.5px solid rgba(17, 19, 24, 0.20);
     padding: 3px;
-    border-radius: 10px;
+    border-radius: var(--r-sm);
     margin-bottom: 8px;
   }
   .tour-progress-wrap {
@@ -1198,10 +1202,10 @@
   .pv-inner { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
   .pv-card {
     background: #FFFFFF;
-    border: 2px solid var(--ink);
+    border: 1.5px solid rgba(17, 19, 24, 0.14);
     border-radius: 14px;
     padding: 16px 17px;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+    box-shadow: var(--shadow-soft);
   }
   .pv-card h2, .pv-card h3 { font-size: 15px; font-weight: 900; color: var(--ink); margin: 0 0 12px; display: flex; align-items: center; gap: 7px; letter-spacing: -0.01em; }
   .pv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 10px; }
@@ -1802,6 +1806,7 @@
     box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
   }
   @media (min-width: 1024px) { .first-hint-pill { display: none; } }
+  .map-viewport.mode-3d .first-hint-pill { display: none !important; }
   .tour-toggle-btn {
     border: 1.5px solid #F59E0B;
     background: #FFFBEB;
@@ -4757,6 +4762,7 @@
     }
   }
   function renderMap() {
+    if (mapViewport) mapViewport.classList.toggle("mode-3d", Boolean(state.isoMode));
     if (state.isoMode) {
       svg.style.display = "none";
       isoCanvas.style.display = "block";
@@ -4795,8 +4801,11 @@
       const py1 = Math.min(CANVAS_H - 200, Math.max(...payZItems.map(i => i.y + i.h)) + 420);
       if (px1 > px0 && py1 > py0) {
         const payRight = Math.max(...payZItems.map(i => i.x + i.w));
+        const payLblX = Math.round(14925 + (payRight - 14925) * 0.50);
+        const payLblFs = state.lang === "en" ? 360 : 440;
+        const payLblLs = state.lang === "en" ? 16 : 24;
         zoneLayer += `<rect x="${px0}" y="${py0}" width="${px1 - px0}" height="${py1 - py0}" rx="380" fill="rgba(244, 63, 94, 0.06)" pointer-events="none"/>`;
-        zoneLayer += `<text x="${payRight - 120}" y="${Math.round(py0 + (py1 - py0) * 0.56)}" font-size="480" font-weight="900" text-anchor="end" fill="#BE123C" opacity="0.54" letter-spacing="30" pointer-events="none">${escHtml(zPayLbl)}</text>`;
+        zoneLayer += `<text x="${payLblX}" y="${Math.round(py0 + (py1 - py0) * 0.58)}" font-size="${payLblFs}" font-weight="900" text-anchor="middle" fill="#BE123C" opacity="0.54" letter-spacing="${payLblLs}" pointer-events="none">${escHtml(zPayLbl)}</text>`;
       }
     }
     let out = `
