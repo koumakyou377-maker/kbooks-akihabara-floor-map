@@ -506,8 +506,8 @@
     height: 30px;
   }
   .search-input:focus, .search-input:focus-visible {
-    outline: none;
-    box-shadow: none;
+    outline: none !important;
+    box-shadow: none !important;
   }
   .search-clear {
     border: none;
@@ -668,11 +668,17 @@
   .tile-count {
     font-size: 10px;
     font-weight: 800;
-    color: var(--ink);
-    background: var(--bg);
-    border: 1.5px solid var(--ink);
-    padding: 1px 6px;
+    color: #334155;
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    padding: 1.5px 7px;
     border-radius: 999px;
+    white-space: nowrap;
+  }
+  .sheet-row .tile-count:not(.mens-tag) {
+    background: #F0FDFA;
+    color: #0F766E;
+    border-color: #99F6E4;
   }
   .tile-name {
     font-size: 12px;
@@ -705,10 +711,10 @@
   }
   .result-card:hover { background: #FFFDF7; border-color: #94A3B8; }
   .result-card.selected {
-    background: #FFFFFF;
-    border: 2px solid var(--ink);
-    border-left: 5px solid var(--rose);
-    box-shadow: var(--shadow-sm);
+    background: #FFFDFD;
+    border: 1.5px solid rgba(230, 30, 77, 0.36);
+    border-left: 4.5px solid var(--rose);
+    box-shadow: 0 3px 10px rgba(230, 30, 77, 0.10);
   }
   .result-name { font-size: 14.5px; font-weight: 800; color: var(--text); }
   .result-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-weight: 600; }
@@ -731,7 +737,8 @@
     position: fixed;
     inset: 0;
     background: rgba(17, 19, 24, 0.45);
-    backdrop-filter: blur(3px);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     z-index: 60;
     display: none;
     align-items: flex-end;
@@ -744,12 +751,12 @@
     max-width: 520px;
     max-height: 74vh;
     background: #FFFFFF;
-    border: 2px solid var(--ink);
-    border-radius: 18px;
+    border: 1.5px solid rgba(17, 19, 24, 0.14);
+    border-radius: 16px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.25);
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
   }
   .sheet-grab {
     width: 42px;
@@ -759,7 +766,7 @@
     margin: 10px auto 4px;
   }
   .sheet-head {
-    padding: 8px 18px 12px;
+    padding: 8px 16px 12px;
     border-bottom: 1px solid #EEF3F4;
     display: flex;
     align-items: center;
@@ -778,7 +785,7 @@
   }
   .sheet-list {
     overflow-y: auto;
-    padding: 8px 12px 16px;
+    padding: 8px 16px 16px;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -935,12 +942,12 @@
   .spot-btn:active { transform: translateY(1px); }
   .spot-btn.primary {
     background: var(--accent);
-    border: 2px solid var(--ink);
+    border: 1.5px solid rgba(159, 18, 57, 0.28);
     color: #FFFFFF;
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 3px 10px rgba(230, 30, 77, 0.24);
   }
-  .spot-btn.primary:hover { background: #C81540; border-color: var(--ink); }
-  .spot-btn.primary:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+  .spot-btn.primary:hover { background: #C81540; border-color: rgba(159, 18, 57, 0.42); box-shadow: 0 4px 12px rgba(200, 21, 64, 0.28); }
+  .spot-btn.primary:active { transform: translateY(1px); box-shadow: 0 1px 4px rgba(200, 21, 64, 0.22); }
   .spot-btn.active {
     background: #F1F5F9;
     border: 1.5px solid #64748B;
@@ -949,9 +956,9 @@
   }
   .spot-btn.wish-on {
     background: var(--yellow);
-    border: 2px solid var(--ink);
+    border: 1.5px solid rgba(161, 98, 7, 0.35);
     color: var(--ink);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 2px 6px rgba(202, 138, 4, 0.18);
   }
   .start-row {
     display: flex;
@@ -1059,28 +1066,34 @@
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.5);
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     z-index: 60;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 14px;
   }
   .info-modal-bg.open { display: flex; }
   .info-modal {
     width: min(440px, 100%);
-    max-height: 82vh;
+    max-height: 86vh;
     overflow-y: auto;
     background: #FFFFFF;
+    border: 1.5px solid rgba(17, 19, 24, 0.14);
     border-radius: 16px;
-    padding: 16px;
-    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.28);
+    padding: 14px;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
-  .info-modal-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #E6EFF1; padding-bottom: 8px; }
+  @media (min-width: 1024px) {
+    .info-modal { width: min(560px, 92vw); padding: 16px 18px; }
+  }
+  .info-modal-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #E6EFF1; padding-bottom: 7px; }
   .info-modal-title { font-size: 15px; font-weight: 900; color: var(--brand); }
-  .info-sec { background: #F6FAFA; border: 1px solid #DCEAEF; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.55; color: #1E3640; }
+  .info-sec { background: #F6FAFA; border: 1px solid #DCEAEF; border-radius: 10px; padding: 8px 11px; font-size: 12px; line-height: 1.48; color: #1E3640; }
   .info-sec strong { color: var(--brand); }
   .notice-banner {
     display: none;
@@ -1478,12 +1491,12 @@
     max-width: calc(100% - 20px);
     background: #1D4ED8;
     color: #FFFFFF;
-    border: 2px solid var(--ink);
+    border: 1px solid rgba(255, 255, 255, 0.28);
     font-size: 11px;
     font-weight: 800;
     padding: 5px 12px;
     border-radius: 10px;
-    box-shadow: 2.5px 2.5px 0 var(--ink);
+    box-shadow: 0 4px 14px rgba(29, 78, 216, 0.30);
     z-index: 22;
     display: none;
     align-items: center;
@@ -1496,9 +1509,8 @@
   }
   .here-banner.show { display: inline-flex; }
   .float-lbl { font-size: 9.5px; }
-  .spot-card .buy-quick-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 4px; padding-bottom: 1px; }
-  .spot-card .buy-quick-chips::-webkit-scrollbar { display: none; }
-  .spot-card .buy-num-chip { flex-shrink: 0; min-height: 32px; padding: 4px 6.5px; font-size: 11px; }
+  .spot-card .buy-quick-chips { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding-bottom: 1px; }
+  .spot-card .buy-num-chip { width: 100%; min-width: 0; min-height: 32px; padding: 4px 2px; font-size: 11px; text-align: center; justify-content: center; }
   .cat-tile.full-span { grid-column: 1 / -1; background: #FFF1F2; border-color: #E11D48; }
   .tile-count.mens-tag { background: #FFE4E6; color: #9F1239; border-color: #FDA4AF; }
   .skip-link {
@@ -1518,7 +1530,9 @@
   .staff-phrase-modal {
     position: fixed;
     inset: 0;
-    background: rgba(17, 19, 24, 0.72);
+    background: rgba(17, 19, 24, 0.68);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     z-index: 120;
     display: none;
     align-items: center;
@@ -1528,9 +1542,9 @@
   .staff-phrase-modal.open { display: flex; }
   .staff-phrase-card {
     background: #FFFFFF;
-    border: 3px solid var(--ink);
-    border-radius: 18px;
-    box-shadow: 6px 6px 0 var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.28);
     max-width: 520px;
     width: 100%;
     padding: 22px 20px;
@@ -1538,6 +1552,15 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
+  }
+  @media (hover: hover) {
+    .pv-subcard { transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease; }
+    .pv-subcard:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09); border-color: #CBD5E1; }
+    .shop-filter-pill { transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease; }
+    .shop-filter-pill:not(.active):hover { background: #F1F5F9; border-color: #94A3B8; }
+  }
+  @media (max-width: 359px) {
+    .spot-actions .spot-btn, .search-cards .spot-btn { white-space: nowrap; font-size: 10.8px; padding: 5px 6px; }
   }
   .staff-phrase-ja {
     font-size: clamp(23px, 6.2vw, 31px);
@@ -3028,7 +3051,7 @@
     if (meters <= 4 && !isCashierDest) {
       dirText = state.lang === "en" ? "Right next to your start point (switch start above if needed)" : (state.lang === "zh" ? "就在出发点附近（可在上方切换出发地）" : "出発地点のすぐ近くです（上の出発ボタンで切替可）");
     } else if (isCashierDest) {
-      dirText += state.lang === "en" ? " (Join at red 'Queue here')" : (state.lang === "zh" ? "（请至红箭头「在此排队」）" : "（赤矢印「並び口」へ）");
+      dirText += state.lang === "en" ? " (Join at red 'Cashier Line')" : (state.lang === "zh" ? "（请至红箭头「在此排队」）" : "（赤矢印「並び口」へ）");
     }
     return { meters, secs, dirText };
   }
@@ -4517,6 +4540,36 @@
       const pts3 = rPts3d.map(p => [p.x, p.y, 280]);
       drawPolyline3d(pts3, "#FFFFFF", 460);
       drawPolyline3d(pts3, "#0D9488", 270, [360, 220], -esc3dPhase * 560);
+      // 3Dルート上の進行方向シェブロン（スタート→目的地の向きを一目で把握）
+      ctx.save();
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = Math.max(1.8, 72 * fit);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      const chevSz = Math.max(4.5, 165 * fit);
+      let accDist = 1400;
+      for (let i = 0; i < rPts3d.length - 1; i++) {
+        const a = rPts3d[i], b = rPts3d[i + 1];
+        const segLen = Math.hypot(b.x - a.x, b.y - a.y);
+        if (segLen < 800) continue;
+        const pA = project(a.x, a.y, 290), pB = project(b.x, b.y, 290);
+        const ang = Math.atan2(pB[1] - pA[1], pB[0] - pA[0]);
+        for (let d = accDist; d < segLen - 900; d += 2600) {
+          const t = d / segLen;
+          const cp = project(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 295);
+          ctx.save();
+          ctx.translate(cp[0], cp[1]);
+          ctx.rotate(ang);
+          ctx.beginPath();
+          ctx.moveTo(-chevSz * 0.65, -chevSz * 0.65);
+          ctx.lineTo(chevSz * 0.45, 0);
+          ctx.lineTo(-chevSz * 0.65, chevSz * 0.65);
+          ctx.stroke();
+          ctx.restore();
+        }
+        accDist = 1300;
+      }
+      ctx.restore();
       const sp = project(rPts3d[0].x, rPts3d[0].y, 300);
       ctx.beginPath(); ctx.arc(sp[0], sp[1], Math.max(6, 320 * fit), 0, Math.PI * 2);
       ctx.fillStyle = "#0D9488"; ctx.fill();
@@ -6321,7 +6374,7 @@
       const zAsk = document.getElementById("noMatchAskStaffBtn");
       if (zAsk) zAsk.onclick = () => openStaffPhraseModal(
         "",
-        `すみません、<br><span style="display:inline-block;">『${escHtml(rawQ)}』</span>の<br>取扱いはありますか？`,
+        `すみません、<br><span class="staff-phrase-hl" style="display:inline-block;">『${escHtml(rawQ)}』</span>の<br>取扱いはありますか？`,
         state.lang === "en" ? `"Excuse me, do you carry '${rawQ}'?"` : (state.lang === "zh" ? `“请问店里有「${rawQ}」吗？”` : "")
       );
       const zWish = document.getElementById("noMatchWishBtn");
@@ -6784,7 +6837,16 @@
     if (state.highlightIds.size === 0) {
       statusMsg.innerHTML = `<span>📍</span><span>${tr().statusTop}</span>`;
     }
-    fitView();
+    if (state.showRoute && state.activeSpot) {
+      fitRouteInSafeArea();
+    } else if (state.activeSpot && state.activeSpot.items && state.activeSpot.items.length) {
+      const cardH = spotCard.classList.contains("show") ? (spotCard.getBoundingClientRect().height + 24) : 0;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      state.activeSpot.items.forEach(it => { minX = Math.min(minX, it.x); minY = Math.min(minY, it.y); maxX = Math.max(maxX, it.x + it.w); maxY = Math.max(maxY, it.y + it.h); });
+      fitBounds(minX, minY, maxX, maxY, 1800, cardH);
+    } else {
+      fitView();
+    }
   };
   btn3d.onclick = () => {
     hideToast();
