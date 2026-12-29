@@ -1523,7 +1523,7 @@
     background: #111318;
     color: #FFFFFF;
     border: 2px solid #FFE24A;
-    border-radius: 999px;
+    border-radius: 14px;
     padding: 8px 16px;
     font-size: 12px;
     font-weight: 900;
@@ -1536,7 +1536,10 @@
     max-width: min(328px, calc(100vw - 32px));
     line-height: 1.4;
     text-align: center;
+    overflow: hidden;
+    word-break: break-word;
   }
+  .staff-phrase-ja { font-size: clamp(18px, 5.4vw, 24px); }
   .app-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   @media (min-width: 1024px) {
     .app-toast { top: 118px; }
@@ -1558,6 +1561,10 @@
   #staffPhraseTrans { white-space: pre-line; text-align: left; display: inline-block; }
   @media (max-width: 420px) {
     #tabBtnWish.has-badge #wishTabLbl { display: none; }
+  }
+  @media (max-height: 620px) and (max-width: 640px) {
+    .spot-card { max-height: 43dvh; overflow-y: auto; scrollbar-width: thin; }
+    .spot-card > * { flex-shrink: 0; }
   }
   @media (min-width: 480px) and (max-width: 767px) {
     .spot-card { width: min(420px, calc(100% - 76px)); }
@@ -1581,10 +1588,13 @@
       width: min(330px, calc(100vw - 360px));
       max-height: calc(100% - 58px);
       overflow-y: auto;
-      padding: 7px 10px;
+      scrollbar-width: thin;
+      padding: 7px 10px 10px;
       gap: 4px;
     }
     .spot-card > * { flex-shrink: 0; }
+    .start-row { gap: 3px; font-size: 10px; }
+    .start-pill { padding: 2px 6px; font-size: 10px; min-height: 24px; }
     .spot-tip.route-compact {
       white-space: nowrap;
       overflow: hidden;
@@ -1624,7 +1634,7 @@
     #firstHintPill, #holdBadge, #hereBanner, #appToast, #preset3dBar,
     .status-strip, .notice-banner, #spotCard,
     .portal-view .spot-btn, .portal-view .shop-filter-pill, .portal-view .shop-filter-row,
-    .portal-view .buy-quick-chips, #jumpToIdDocsBtn { display: none !important; }
+    .portal-view .buy-quick-chips, .portal-view .buy-quick-wrap, #jumpToIdDocsBtn { display: none !important; }
     html, body, .page-shell {
       height: auto !important;
       min-height: 0 !important;
@@ -2606,7 +2616,7 @@
 
   function resolveWishItems(w) {
     if (!w) return [];
-    let matched = state.items.filter(it => (w.itemIds || []).includes(it.id));
+    let matched = state.items.filter(it => (w.itemIds || []).includes(it.id) && (it.kind !== "棚" || Boolean(it.work)));
     if (matched.length) return matched;
     if (w.facilityKind) {
       matched = state.items.filter(it => it.kind === w.facilityKind);
@@ -4945,8 +4955,9 @@
   function applyLanguageUI() {
     const t = tr();
     document.title = t.title;
+    const isTinyMob = window.innerWidth <= 340;
     const isNarrowMob = window.innerWidth <= 375 && state.lang === "ja";
-    document.getElementById("headerTitle").textContent = isNarrowMob ? "K-BOOKS 秋葉原" : t.title;
+    document.getElementById("headerTitle").textContent = isTinyMob ? "K-BOOKS" : (isNarrowMob ? "K-BOOKS 秋葉原" : t.title);
     document.querySelector(".header-sub").textContent = t.sub;
     const scBtn = document.getElementById("searchClear");
     if (scBtn) scBtn.setAttribute("aria-label", state.lang === "en" ? "Clear search" : (state.lang === "zh" ? "清除搜索" : "検索をクリア"));
@@ -5208,9 +5219,10 @@
       const namesJa = unplacedActive.map(w => String(w.key || w.label || "").replace(/^official:/, ""));
       const listHtml = namesJa.map(n => `<span style="display:inline-block;">『${escHtml(n)}』</span>`).join("・");
       const memos = unplacedActive.filter(w => w.memo && w.memo.trim()).map(w => `・${String(w.key || w.label || "").replace(/^official:/, "")}：${w.memo.trim()}`);
+      const isSingle = namesJa.length === 1;
       const baseSub = state.lang === "en"
-        ? `"Excuse me, where can I find these titles?"`
-        : (state.lang === "zh" ? `“请问这些作品的商品区在哪里？”` : "");
+        ? (isSingle ? `"Excuse me, where can I find this title?"` : `"Excuse me, where can I find these titles?"`)
+        : (state.lang === "zh" ? (isSingle ? `“请问这部作品的商品区在哪里？”` : `“请问这些作品的商品区在哪里？”`) : "");
       const transSub = [baseSub, ...memos].filter(Boolean).join("\n");
       openStaffPhraseModal("", `すみません、<br>${listHtml}の<br>売場はどこですか？`, transSub);
     };
@@ -5331,6 +5343,7 @@
               const mensTagTxt = state.lang === "en" ? "MEN'S" : (state.lang === "zh" ? "MEN'S馆" : "MEN'S館");
               return {
                 label: wDisp,
+                rawJa: kb.t,
                 count: kb.s.includes("本館") ? (state.lang === "en" ? "Both" : (state.lang === "zh" ? "本馆・MEN'S" : "本館・MEN'S")) : mensTagTxt,
                 onSelect: () => { searchInput.value = wDisp; runSearch(true); }
               };
@@ -5540,11 +5553,13 @@
       });
     };
     const indexed = entries.map((e, i) => {
-      const dict = lookupOfficialTitle(e.label);
-      const kanaFirst = KANJI_KANA_FIRST[e.label] || "";
-      const extraKana = Object.entries(EXTRA_KANA_READINGS).filter(([k]) => e.label.includes(k)).map(([, v]) => v).join(" ");
+      const jaKey = e.rawJa || e.label;
+      const dict = lookupOfficialTitle(jaKey) || lookupOfficialTitle(e.label);
+      const kanaFirst = KANJI_KANA_FIRST[jaKey] || KANJI_KANA_FIRST[e.label] || "";
+      const extraKana = Object.entries(EXTRA_KANA_READINGS).filter(([k]) => jaKey.includes(k) || e.label.includes(k)).map(([, v]) => v).join(" ");
       const searchBlob = normalizeSearchText([
         e.label,
+        jaKey,
         kanaFirst,
         extraKana,
         dict ? dict.en : "",
@@ -5674,12 +5689,16 @@
       );
       const zWish = document.getElementById("noMatchWishBtn");
       if (zWish) zWish.onclick = () => {
-        const key = `official:${rawQ}`;
-        if (!wishlist.some(w => w.key === key || w.label === rawQ)) {
-          wishlist.unshift({ key, label: rawQ, facilityKind: "", itemIds: [], done: false, memo: "" });
+        const safeTitle = rawQ.slice(0, 48);
+        const dispShort = safeTitle.length > 24 ? `${safeTitle.slice(0, 24)}…` : safeTitle;
+        const key = `official:${safeTitle}`;
+        if (!wishlist.some(w => w.key === key || w.label === safeTitle)) {
+          wishlist.unshift({ key, label: safeTitle, facilityKind: "", itemIds: [], done: false, memo: "" });
           saveWishlist();
         }
-        showToast(state.lang === "en" ? `Saved "${rawQ}" to list` : (state.lang === "zh" ? `已将「${rawQ}」加入清单` : `「${rawQ}」をリストに追加しました`));
+        zWish.classList.add("wish-on");
+        zWish.textContent = state.lang === "en" ? "★ Saved" : (state.lang === "zh" ? "★ 已加入" : "★ リスト済");
+        showToast(state.lang === "en" ? `Saved "${dispShort}" to list` : (state.lang === "zh" ? `已将「${dispShort}」加入清单` : `「${dispShort}」をリストに追加しました`));
       };
       const tj = document.getElementById("toiletExitJumpBtn");
       if (tj) tj.onclick = () => {
@@ -5979,7 +5998,7 @@
   searchInput.addEventListener("keydown", e => { if (e.key === "Enter") runSearch(true); });
 
   function defaultZoom3d() {
-    return window.innerWidth >= 1100 ? 1.24 : 1.0;
+    return window.innerWidth >= 1800 ? 1.30 : (window.innerWidth >= 1100 ? 1.24 : 1.0);
   }
   preset3dBar.querySelectorAll(".preset-btn").forEach(btn => {
     btn.onclick = () => {
@@ -6609,11 +6628,14 @@
       if (state.activeSpot) renderSpotCard();
     };
   }
+  let needMapRefitOnReturn = false;
   window.addEventListener("resize", () => {
     isoLayerCache.key = "";
     if (state.portalTab === "map") {
       if (state.isoMode) schedule3dRender();
       else fitView();
+    } else {
+      needMapRefitOnReturn = true;
     }
   });
 
@@ -6668,7 +6690,10 @@
     if (vBuy) vBuy.classList.toggle("active", tab === "buy");
     if (vStore) vStore.classList.toggle("active", tab === "store");
     if (tab !== "map") renderPortalViews();
-    else renderMap();
+    else if (needMapRefitOnReturn) {
+      needMapRefitOnReturn = false;
+      requestAnimationFrame(() => { if (state.isoMode) renderMap(); else fitView(); });
+    } else renderMap();
   }
   document.querySelectorAll("[data-ptab]").forEach(b => {
     b.onclick = () => switchPortalTab(b.getAttribute("data-ptab"));
@@ -6858,7 +6883,7 @@
             <a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;">${isEn ? "Official Honkan Page" : (isZh ? "秋叶原本馆官网" : "秋葉原本館 買取詳細")}</a>
             <a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;">${isEn ? "Official MEN'S Page" : (isZh ? "MEN'S馆官网" : "MEN'S館 買取詳細")}</a>
           </div>
-          ${buyNos.length ? `<div style="margin-bottom:10px;">
+          ${buyNos.length ? `<div class="buy-quick-wrap" style="margin-bottom:10px;">
             <div style="font-size:11px;font-weight:900;color:#525866;margin-bottom:4px;">${isEn ? "Quick route to desk:" : (isZh ? "按窗口号直达路线:" : "番号別ルート（ワンタップ案内）:")}</div>
             <div class="buy-quick-chips" style="gap:4px;">
               ${buyNos.map(n => `<button type="button" class="buy-num-chip" data-p-buyno="${n}">${escHtml(isEn ? `#${n}` : (isZh ? `${n}号` : `${n}番`))}</button>`).join("")}
@@ -7041,6 +7066,7 @@
   }
   const pTab = urlParams.get("tab");
   if (pTab === "news" || pTab === "buy" || pTab === "store") {
+    needMapRefitOnReturn = true;
     switchPortalTab(pTab);
   }
   const pSpot = urlParams.get("spot");
