@@ -1584,6 +1584,7 @@
       padding: 7px 10px;
       gap: 4px;
     }
+    .spot-card > * { flex-shrink: 0; }
     .spot-tip.route-compact {
       white-space: nowrap;
       overflow: hidden;
@@ -1598,6 +1599,9 @@
     @media (min-width: 760px) {
       .float-btn.has-lbl { width: auto; min-width: 44px; padding: 3px 6px; flex-direction: row; gap: 3px; }
       .float-btn.has-lbl .float-lbl { display: inline; font-size: 9.5px; }
+    }
+    @media (min-width: 760px) and (max-width: 980px) {
+      .pv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 660px) {
       .spot-card { width: min(320px, calc(100vw - 16px)); left: 8px; right: auto; max-height: calc(100% - 96px); }
@@ -1618,7 +1622,9 @@
   @media print {
     .portal-tabs, .left-overlay-wrap, .map-float-ctrl, .header-actions,
     #firstHintPill, #holdBadge, #hereBanner, #appToast, #preset3dBar,
-    .status-strip, .notice-banner, #spotCard { display: none !important; }
+    .status-strip, .notice-banner, #spotCard,
+    .portal-view .spot-btn, .portal-view .shop-filter-pill, .portal-view .shop-filter-row,
+    .portal-view .buy-quick-chips, #jumpToIdDocsBtn { display: none !important; }
     html, body, .page-shell {
       height: auto !important;
       min-height: 0 !important;
@@ -1650,7 +1656,7 @@
       overflow: visible !important;
       padding: 8px 0 !important;
     }
-    .map-legend { display: flex !important; position: static !important; margin-top: 8px; box-shadow: none !important; }
+    .map-legend { display: flex !important; position: static !important; margin: 12px auto 0 !important; justify-content: center; box-shadow: none !important; }
   }
   .btn-reset-pill { min-height: 30px; padding: 4px 11px; }
   .portal-tab { font-size: 11.5px; }
@@ -2768,6 +2774,10 @@
     [["ツイステッドワンダーランド", "ツイステ"], "Disney Twisted-Wonderland", "迪士尼扭曲仙境"],
     [["ぼっち・ざ・ろっく", "ぼざろ"], "BOCCHI THE ROCK!", "孤独摇滚！"],
     [["リコリス・リコイル", "リコリコ"], "Lycoris Recoil", "莉可丽丝"],
+    [["抱き枕カバー", "抱き枕"], "Dakimakura / Pillow Covers", "抱枕套"],
+    [["タペストリー"], "Tapestries / Wall Scrolls", "挂画"],
+    [["美少女ゲーム"], "Bishoujo / Visual Novels", "美少女游戏"],
+    [["同人誌", "同人"], "Doujinshi / Doujin Works", "同人志"],
     [["五等分の花嫁"], "The Quintessential Quintuplets", "五等分的花嫁"],
     [["Re:ゼロから始める異世界生活", "リゼロ"], "Re:ZERO -Starting Life in Another World-", "Re：从零开始的异世界生活"],
     [["ソードアート・オンライン", "SAO"], "Sword Art Online", "刀剑神域"],
@@ -3224,7 +3234,8 @@
     let ctx = isoCtx;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const leftInset3d = window.innerWidth >= 1024 ? 372 : 0;
+    const isPrint3d = window.matchMedia && window.matchMedia("print").matches;
+    const leftInset3d = (!isPrint3d && window.innerWidth >= 1024) ? 372 : 0;
     const availW3d = Math.max(240, cw - leftInset3d);
     const isPortrait3d = availW3d < ch * 0.85;
     const vw = isPortrait3d ? 36000 : 56000;
@@ -5496,7 +5507,7 @@
   const EXTRA_KANA_READINGS = {
     "抱き枕": "だきまくら dakimakura pillow bodypillow", "タペストリー": "tapestry wallscroll",
     "甘城": "あましろ amashiro", "美少女": "びしょうじょ bishoujo visualnovel eroge",
-    "同人": "どうじん doujin", "画集": "がしゅう artbook illustration",
+    "同人": "どうじん doujin doujinshi", "画集": "がしゅう artbook illustration",
     "東方": "とうほう touhou", "織田": "おだ oda", "朝凪": "あさなぎ asanagi", "玉之": "たまの tamano",
     "ゆずソフト": "ゆずそふと yuzusoft", "しぐれうい": "しぐれうい shigureui",
     "パープル": "purple purplesoftware", "戯画": "ぎが giga", "蒼の": "あおの aokana"
@@ -5645,11 +5656,12 @@
       const askZeroLbl = state.lang === "en"
         ? `Show to Staff: "${rawQ}"?`
         : (state.lang === "zh" ? `向店员出示：请问有「${rawQ}」吗？` : `店員に画面で見せて聞く：「${rawQ}」`);
+      const saveZeroLbl = state.lang === "en" ? "☆ Save to List" : (state.lang === "zh" ? "☆ 加入清单" : "☆ リストにメモ追加");
       const extraHint = isToilet
         ? `<div style="margin-top:6px;padding:7px 9px;background:#FFF8D6;border:1.5px solid var(--ink);border-radius:8px;font-size:11.5px;color:#111318;">${state.lang === "en" ? "Restrooms are located in the Radio Kaikan building common area (outside the 3F store). Please check building signs or ask staff." : (state.lang === "zh" ? "洗手间位于无线电会馆大楼公共区域（3F店铺外），请查看大楼指示牌或咨询店员。" : "お手洗いは秋葉原ラジオ会館内の共用エリア（3F店外）にございます。館内案内表示またはスタッフへお尋ねください。")}<div style="margin-top:6px;"><button type="button" id="toiletExitJumpBtn" class="spot-btn" style="font-size:11px;padding:4px 10px;">${escHtml(exitBtnLbl)}</button></div></div>`
         : (isGoodsType
             ? `<div style="margin-top:6px;padding:7px 9px;background:#F0F9FF;border:1.5px solid #0284C7;border-radius:8px;font-size:11.5px;color:#0F172A;">${state.lang === "en" ? "Tip: Items are organized by title/franchise rather than item type. Try searching a series name:" : (state.lang === "zh" ? "提示：店内按作品分类陈列而非按周边种类，点击下方热门作品试试：" : "ヒント：グッズは種類別ではなく「作品別」に並んでいます。作品名で検索してみてください：")}${goodsChipsHtml}</div>`
-            : `<div style="margin-top:8px;"><button type="button" id="noMatchAskStaffBtn" class="spot-btn" style="font-size:11.5px;padding:5px 11px;background:#FFFBF2;">${escHtml(askZeroLbl)}</button></div>`);
+            : `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;"><button type="button" id="noMatchAskStaffBtn" class="spot-btn" style="font-size:11.5px;padding:5px 11px;background:#FFFBF2;">${escHtml(askZeroLbl)}</button><button type="button" id="noMatchWishBtn" class="spot-btn" style="font-size:11.5px;padding:5px 11px;">${escHtml(saveZeroLbl)}</button></div>`);
       searchCards.innerHTML = `<div style="padding:12px;color:#475E68;font-size:13px;">${escHtml(t.noMatch(searchInput.value))}${extraHint}</div>`;
       searchCards.querySelectorAll("[data-tryq]").forEach(b => {
         b.onclick = () => { searchInput.value = b.getAttribute("data-tryq"); runSearch(true); };
@@ -5660,6 +5672,15 @@
         `すみません、<br><span style="display:inline-block;">『${escHtml(rawQ)}』</span>の<br>取扱いはありますか？`,
         state.lang === "en" ? `"Excuse me, do you carry '${rawQ}'?"` : (state.lang === "zh" ? `“请问店里有「${rawQ}」吗？”` : "")
       );
+      const zWish = document.getElementById("noMatchWishBtn");
+      if (zWish) zWish.onclick = () => {
+        const key = `official:${rawQ}`;
+        if (!wishlist.some(w => w.key === key || w.label === rawQ)) {
+          wishlist.unshift({ key, label: rawQ, facilityKind: "", itemIds: [], done: false, memo: "" });
+          saveWishlist();
+        }
+        showToast(state.lang === "en" ? `Saved "${rawQ}" to list` : (state.lang === "zh" ? `已将「${rawQ}」加入清单` : `「${rawQ}」をリストに追加しました`));
+      };
       const tj = document.getElementById("toiletExitJumpBtn");
       if (tj) tj.onclick = () => {
         const exits = state.items.filter(it => it.kind === "エスカレーター" || it.kind === "エレベーター");
@@ -5705,7 +5726,7 @@
     if (customJaHtml) {
       jaEl.innerHTML = customJaHtml;
     } else {
-      jaEl.innerHTML = `すみません、<br><span style="display:inline-block;">『${escHtml(jaName)}』</span>の売場は<br><span style="display:inline-block;">どこですか？</span>`;
+      jaEl.innerHTML = `すみません、<br><span style="display:inline-block;">『${escHtml(jaName)}』</span><br><span style="display:inline-block;">の売場はどこですか？</span>`;
     }
     if (subEl) subEl.textContent = state.lang === "en" ? "Show this screen to store staff" : (state.lang === "zh" ? "请将此画面出示给店员" : "このまま店員にお見せください");
     if (trEl) {
@@ -5864,6 +5885,12 @@
     if (tabBtnWish) tabBtnWish.classList.toggle("active", drawerOpen && activeLeftTab === "wish");
     const hotCardEl = document.getElementById("hotTags")?.closest(".panel-card");
     if (hotCardEl) hotCardEl.style.display = (drawerOpen && activeLeftTab === "wish") ? "none" : "block";
+    if (drawerOpen && state.pickingHere) {
+      state.pickingHere = false;
+      mapViewport.classList.remove("picking-here");
+      if (hereBanner) hereBanner.classList.remove("show");
+      if (setHereBtn) { setHereBtn.classList.remove("here-active"); setHereBtn.classList.toggle("here-set", Boolean(state.userPos)); }
+    }
     // モバイル幅で上部ドロワーを開いた時は下部スポットカード・凡例を一時的に閉じて重なりを防止
     if (drawerOpen && window.innerWidth < 1024) {
       if (spotCard && spotCard.classList.contains("show")) spotCard.classList.remove("show");
@@ -7028,6 +7055,12 @@
     runSearch(true);
     if (state.highlightIds.size === 0) setDrawerOpen(true, "search");
   }
+  window.addEventListener("beforeprint", () => {
+    if (state.portalTab === "map") {
+      if (state.isoMode) renderMap();
+      else fitView();
+    }
+  });
 })();
 </script>
 </body>
