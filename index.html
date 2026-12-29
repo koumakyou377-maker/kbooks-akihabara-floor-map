@@ -4655,8 +4655,7 @@
       spotCard.classList.remove("show");
       return;
     }
-    const wasShown = spotCard.classList.contains("show");
-    if (!wasShown && document.activeElement && !spotCard.contains(document.activeElement) && document.activeElement !== document.body) {
+    if (document.activeElement && !spotCard.contains(document.activeElement) && document.activeElement !== document.body) {
       lastFocusBeforeSpot = document.activeElement;
     }
     const prevSpotFocusSel = captureSpotFocusSelector();
@@ -5739,6 +5738,8 @@
       const exitBtnLbl = state.lang === "en" ? "Show Escalator / EV" : (state.lang === "zh" ? "查看扶梯・电梯位置" : "エスカレーター・EVを見る");
       const buyRuleBtnLbl = state.lang === "en" ? "View Buyback Rules" : (state.lang === "zh" ? "查看回收规则" : "買取ルールを見る");
       const buyIdBtnLbl = state.lang === "en" ? "View Accepted IDs" : (state.lang === "zh" ? "查看可用证件列表" : "対象書類一覧を見る");
+      const taxStoreBtnLbl = state.lang === "en" ? "Tax-Free & Pay Info" : (state.lang === "zh" ? "查看免税・支付" : "免税・決済案内を見る");
+      const isPassportQ = /パスポート|passport|护照/i.test(qCheck);
       const goodsSamples = state.lang === "en"
         ? ["Hololive", "Genshin", "Demon Slayer"]
         : (state.lang === "zh" ? ["原神", "蔚蓝档案", "鬼灭"] : ["ホロライブ", "原神", "鬼滅の刃"]);
@@ -5752,7 +5753,7 @@
         : (isCheki
             ? `<div style="margin-top:6px;padding:7px 9px;background:#FFF1F2;border:1.5px solid #E61E4D;border-radius:8px;font-size:11.5px;color:#111318;">${state.lang === "en" ? "Note: <strong>Cheki (polaroid) buyback is NOT available</strong> at K-BOOKS Akihabara Honkan. (VTuber Cheki goods are sold in each title's section.)" : (state.lang === "zh" ? "提示：<strong>秋叶原本馆不受理拍立得（Cheki）回收</strong>。（VTuber拍立得商品请在各作品专区查找）" : "ご案内：<strong>秋葉原本館ではチェキの買取は行っておりません。</strong>（販売品は各作品コーナーにございます）")}<div style="margin-top:6px;"><button type="button" id="searchBuyRuleBtn" class="spot-btn" style="font-size:11px;padding:4px 10px;">${escHtml(buyRuleBtnLbl)}</button></div></div>`
             : (isBuyIdRule
-                ? `<div style="margin-top:6px;padding:7px 9px;background:#FFF8D6;border:1.5px solid #F59E0B;border-radius:8px;font-size:11.5px;color:#111318;">${state.lang === "en" ? "Looking for <strong>Buyback ID / Passport / Minor rules</strong>? Original valid Japanese residential ID is required for buyback." : (state.lang === "zh" ? "查找<strong>回收身份证件・护照・未成年人规则</strong>？回收须出示有效期内含日本现住址的证件原件。" : "<strong>買取の本人確認書類・パスポート補完・18歳未満（保護者同意書）ルール</strong>は「買取案内」タブでご確認いただけます。")}<div style="margin-top:6px;"><button type="button" id="searchBuyIdBtn" class="spot-btn" style="font-size:11px;padding:4px 10px;">${escHtml(buyIdBtnLbl)}</button></div></div>`
+                ? `<div style="margin-top:6px;padding:7px 9px;background:#FFF8D6;border:1.5px solid #F59E0B;border-radius:8px;font-size:11.5px;color:#111318;">${state.lang === "en" ? "Looking for <strong>Buyback ID / Passport / Minor rules</strong>? Original valid Japanese residential ID is required for buyback. For <strong>Tax-Free shopping</strong>, show your original passport at checkout." : (state.lang === "zh" ? "查找<strong>回收身份证件・护照・未成年人规则</strong>？回收须出示有效期内含日本现住址的证件原件。<strong>免税结账</strong>亦请出示护照原件。" : "<strong>買取の本人確認書類・パスポート補完・18歳未満（保護者同意書）ルール</strong>は「買取案内」タブでご確認いただけます。" + (isPassportQ ? "免税（Tax-Free）利用時はお会計前に原本をご提示ください。" : ""))}<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;"><button type="button" id="searchBuyIdBtn" class="spot-btn" style="font-size:11px;padding:4px 10px;">${escHtml(buyIdBtnLbl)}</button>${(isPassportQ || state.lang !== "ja") ? `<button type="button" id="searchTaxStoreBtn" class="spot-btn" style="font-size:11px;padding:4px 10px;">${escHtml(taxStoreBtnLbl)}</button>` : ""}</div></div>`
                 : (isGoodsType
                     ? `<div style="margin-top:6px;padding:7px 9px;background:#F0F9FF;border:1.5px solid #0284C7;border-radius:8px;font-size:11.5px;color:#0F172A;">${state.lang === "en" ? "Tip: Items are organized by title/franchise rather than item type. Try searching a series name:" : (state.lang === "zh" ? "提示：店内按作品分类陈列而非按周边种类，点击下方热门作品试试：" : "ヒント：グッズは種類別ではなく「作品別」に並んでいます。作品名で検索してみてください：")}${goodsChipsHtml}</div>`
                     : `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;"><button type="button" id="noMatchAskStaffBtn" class="spot-btn" style="font-size:11.5px;padding:5px 11px;background:#FFFBF2;">${escHtml(askZeroLbl)}</button><button type="button" id="noMatchWishBtn" class="spot-btn" style="font-size:11.5px;padding:5px 11px;">${escHtml(saveZeroLbl)}</button></div>`)));
@@ -5767,6 +5768,8 @@
         switchPortalTab("buy");
         setTimeout(() => document.getElementById("buyIdDocsCard")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
       };
+      const sTaxStore = document.getElementById("searchTaxStoreBtn");
+      if (sTaxStore) sTaxStore.onclick = () => switchPortalTab("store");
       const zAsk = document.getElementById("noMatchAskStaffBtn");
       if (zAsk) zAsk.onclick = () => openStaffPhraseModal(
         "",
@@ -5861,8 +5864,7 @@
 
   function showOfficialTitleCard(entry) {
     const t = tr();
-    const wasShown = spotCard.classList.contains("show");
-    if (!wasShown && document.activeElement && !spotCard.contains(document.activeElement) && document.activeElement !== document.body) {
+    if (document.activeElement && !spotCard.contains(document.activeElement) && document.activeElement !== document.body) {
       lastFocusBeforeSpot = document.activeElement;
     }
     const prevSpotFocusSel = captureSpotFocusSelector();
