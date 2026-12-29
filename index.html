@@ -5423,14 +5423,14 @@
       for (const it of state.items) {
         if (it.kind !== "棚" || !it.work) continue;
         const wDisp = getLocalizedWork(it);
-        if (!workMap.has(wDisp)) workMap.set(wDisp, { items: [], shop: "" });
+        if (!workMap.has(wDisp)) workMap.set(wDisp, { items: [], shop: "", rawJa: it.work });
         workMap.get(wDisp).items.push(it);
       }
       // 棚未設定の公式取扱いタイトルも50音 / A-Z からすべて引けるように統合
       for (const kb of KBOOKS_AKIHABARA_TITLES) {
         const d = lookupOfficialTitle(kb.t);
-        const wDisp = (state.lang === "en" && d?.en) ? d.en : ((state.lang === "zh" && d?.zh) ? d.zh : kb.t);
-        if (!workMap.has(wDisp)) workMap.set(wDisp, { items: [], shop: kb.s });
+        const wDisp = (state.lang === "en") ? (d?.en || kb.t.replace(/作品$/, " Works")) : ((state.lang === "zh" && d?.zh) ? d.zh : kb.t);
+        if (!workMap.has(wDisp)) workMap.set(wDisp, { items: [], shop: kb.s, rawJa: kb.t });
       }
       for (const [label, re] of groups) {
         const matched = Array.from(workMap.entries()).filter(([w]) => re.test(state.lang === "ja" ? getKanaKey(w) : w));
@@ -5440,13 +5440,16 @@
           onClick: () => {
             if (!matched.length) return;
             openSheet(label, matched.map(([w, info]) => {
+              const mensTag = state.lang === "en" ? "MEN'S" : (state.lang === "zh" ? "MEN'S馆" : "MEN'S館");
+              const bothTag = state.lang === "en" ? "Both" : (state.lang === "zh" ? "本馆・MEN'S" : "本館・MEN'S");
               const shopTag = info.items.length
                 ? fmtUnit(info.items.length, "shelf")
                 : (info.shop && info.shop.includes("MEN")
-                    ? (info.shop.includes("本館") ? (state.lang === "en" ? "Both" : "本館・MEN'S") : "MEN'S館")
+                    ? (info.shop.includes("本館") ? bothTag : mensTag)
                     : (state.lang === "en" ? "Honkan" : (state.lang === "zh" ? "本馆" : "本館")));
               return {
                 label: w,
+                rawJa: info.rawJa || w,
                 count: shopTag,
                 onSelect: () => {
                   if (info.items.length) highlightAndAnnounce(info.items, w);
@@ -6129,6 +6132,7 @@
     holdBadge.classList.remove("show");
   }
   btn2d.onclick = () => {
+    hideToast();
     clearHoldTimer();
     state.isoMode = false;
     btn2d.classList.add("active");
@@ -6139,6 +6143,7 @@
     fitView();
   };
   btn3d.onclick = () => {
+    hideToast();
     clearHoldTimer();
     state.isoMode = true;
     if (state.zoom3d === 1.0 && window.innerWidth >= 1100) state.zoom3d = defaultZoom3d();
@@ -6692,7 +6697,11 @@
     if (tab !== "map") renderPortalViews();
     else if (needMapRefitOnReturn) {
       needMapRefitOnReturn = false;
-      requestAnimationFrame(() => { if (state.isoMode) renderMap(); else fitView(); });
+      requestAnimationFrame(() => {
+        if (state.isoMode) renderMap();
+        else if (state.showRoute) fitRouteInSafeArea();
+        else fitView();
+      });
     } else renderMap();
   }
   document.querySelectorAll("[data-ptab]").forEach(b => {
