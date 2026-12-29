@@ -121,7 +121,11 @@
   }
   .header-sub { display: none; }
   @media (min-width: 1024px) {
-    .app-header { height: 54px; padding: 0 16px; }
+    .app-header { height: 54px; padding: 0 14px; }
+    .header-title { font-size: 14.5px; }
+  }
+  @media (min-width: 1260px) {
+    .app-header { padding: 0 16px; }
     .header-title { font-size: 15px; }
     .header-sub { display: block; font-size: 10.5px; color: var(--muted); font-weight: 700; margin-top: -1px; }
   }
@@ -2017,16 +2021,40 @@
   }
   .buy-quick-wrap .buy-num-chip { width: 100%; justify-content: center; padding: 5px 2px; }
   .pc-quick-info { display: none; }
-  @media (min-width: 1024px) {
+  @media (min-width: 900px) {
+    .news-filter-strip {
+      -webkit-mask-image: none;
+      mask-image: none;
+      padding-right: 2px;
+    }
+  }
+  @media (min-width: 1100px) {
+    .pv-inner { max-width: 1020px; }
+  }
+  @media (max-width: 1023px) {
     .portal-tabs {
       position: fixed;
-      top: 7px;
-      left: 52%;
-      transform: translateX(-50%);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+    }
+    .page-shell { padding-bottom: 58px; }
+  }
+  @media (max-height: 460px) and (max-width: 960px) {
+    .page-shell { padding-bottom: 42px; }
+  }
+  @media (min-width: 1024px) {
+    .portal-tabs {
+      position: static;
+      transform: none;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
       width: auto;
-      height: 40px;
+      height: auto;
       padding: 0;
-      gap: 5px;
+      gap: 4px;
       background: transparent;
       border: none;
       box-shadow: none;
@@ -2037,8 +2065,8 @@
       flex: 0 0 auto;
       flex-direction: row;
       gap: 5px;
-      padding: 6px 12px;
-      min-height: 36px;
+      padding: 5px 10px;
+      min-height: 34px;
       font-size: 11.5px;
       border: 1px solid transparent;
       background: transparent;
@@ -2053,21 +2081,24 @@
       border: 2px solid var(--ink);
       box-shadow: var(--shadow-sm);
     }
+    .left-tab-bar { gap: 4px; }
+    .left-tab-btn { padding: 4px 6.5px; font-size: 11px; min-height: 29px; }
+    .cat-tile { padding: 7px 9px; gap: 4px; }
     .app-toast { top: 66px; }
     body.has-notice .app-toast { top: 102px; }
     .pc-quick-info {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
       width: 100%;
       margin-top: auto;
-      padding: 10px 12px;
+      padding: 8px 10px;
       background: #FFFFFF;
       border: 1px solid #E2E8F0;
       border-radius: var(--r-md);
       font-size: 11px;
       color: #475569;
-      line-height: 1.5;
+      line-height: 1.45;
     }
     .pc-quick-links { display: flex; gap: 6px; margin-top: 2px; }
     .pc-quick-link {
@@ -2085,9 +2116,6 @@
     }
     .pc-quick-link:hover { background: var(--yellow-soft); border-color: var(--ink); }
   }
-  @media (min-width: 1240px) {
-    .portal-tabs { left: 50%; }
-  }
   @media (max-width: 380px) {
     .spot-title { font-size: 13px; }
     .spot-dist-badge { font-size: 10px; padding: 2px 6px; }
@@ -2096,6 +2124,7 @@
     .notice-banner { font-size: 11px; padding: 5px 10px; line-height: 1.35; }
   }
   @media (max-height: 460px) and (max-width: 960px) {
+    .left-overlay-wrap { max-width: min(300px, calc(50% - 14px)); }
     .zoom-capsule { flex-direction: row; }
     .zoom-capsule .float-btn:first-child { border-bottom: none; border-right: 1px solid #E2E8F0; }
   }
@@ -2117,6 +2146,25 @@
       <div class="header-sub">秋葉原本館・MEN'S館 公式フロアガイド</div>
     </div>
   </div>
+  <!-- 4タブ統合ナビ（スマホ最下部固定・PCヘッダー中央1段統合・WCAG 2.4.3自然なTab順） -->
+  <nav class="portal-tabs" role="tablist" aria-label="メインメニュー">
+    <button id="ptabMap" class="portal-tab active" data-ptab="map" type="button" role="tab" aria-selected="true">
+      <svg class="svg-ic-lg" aria-hidden="true" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      <span class="ptab-lbl">マップ</span>
+    </button>
+    <button id="ptabNews" class="portal-tab" data-ptab="news" type="button" role="tab" aria-selected="false">
+      <svg class="svg-ic-lg" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="ptab-lbl">入荷・X</span>
+    </button>
+    <button id="ptabBuy" class="portal-tab" data-ptab="buy" type="button" role="tab" aria-selected="false">
+      <svg class="svg-ic-lg" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      <span class="ptab-lbl">買取</span>
+    </button>
+    <button id="ptabStore" class="portal-tab" data-ptab="store" type="button" role="tab" aria-selected="false">
+      <svg class="svg-ic-lg" aria-hidden="true" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      <span class="ptab-lbl">店舗・決済</span>
+    </button>
+  </nav>
   <div class="header-actions">
     <div class="seg-toggle" role="group" aria-label="Language" id="langToggle">
       <button class="seg-btn active" data-lang="ja" type="button">JP</button>
@@ -2136,25 +2184,6 @@
 </header>
 
 <div class="page-shell" role="main">
-  <!-- 4タブ統合ボトムナビ（スマホ最下部固定・PC上部1行・SVGピクトグラム統一） -->
-  <nav class="portal-tabs" role="tablist" aria-label="メインメニュー">
-    <button id="ptabMap" class="portal-tab active" data-ptab="map" type="button" role="tab" aria-selected="true">
-      <svg class="svg-ic-lg" aria-hidden="true" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
-      <span class="ptab-lbl">マップ</span>
-    </button>
-    <button id="ptabNews" class="portal-tab" data-ptab="news" type="button" role="tab" aria-selected="false">
-      <svg class="svg-ic-lg" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-      <span class="ptab-lbl">入荷・X</span>
-    </button>
-    <button id="ptabBuy" class="portal-tab" data-ptab="buy" type="button" role="tab" aria-selected="false">
-      <svg class="svg-ic-lg" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-      <span class="ptab-lbl">買取</span>
-    </button>
-    <button id="ptabStore" class="portal-tab" data-ptab="store" type="button" role="tab" aria-selected="false">
-      <svg class="svg-ic-lg" aria-hidden="true" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-      <span class="ptab-lbl">店舗・決済</span>
-    </button>
-  </nav>
   <!-- 店舗お知らせティッカー（設定時のみ表示） -->
   <div id="noticeBanner" class="notice-banner" role="status">
     <span id="noticeText"></span>
@@ -4685,13 +4714,34 @@
 
     const zBuyLbl = state.lang === "en" ? "BUYBACK" : (state.lang === "zh" ? "回收区" : "買取ゾーン");
     const zPayLbl = state.lang === "en" ? "CASHIER" : (state.lang === "zh" ? "收银区" : "お会計");
+    let zoneLayer = "";
+    const buyZItems = state.items.filter(it => it.kind === "買い取りカウンター");
+    if (buyZItems.length) {
+      const bx0 = Math.max(200, Math.min(...buyZItems.map(i => i.x)) - 180);
+      const by0 = Math.max(200, Math.min(...buyZItems.map(i => i.y)) - 360);
+      const bRight = Math.max(...buyZItems.map(i => i.x + i.w));
+      const bx1 = Math.min(CANVAS_W - 200, bRight + 1350);
+      const by1 = Math.min(CANVAS_H - 200, Math.max(...buyZItems.map(i => i.y + i.h)) + 360);
+      if (bx1 > bx0 && by1 > by0) {
+        zoneLayer += `<rect x="${bx0}" y="${by0}" width="${bx1 - bx0}" height="${by1 - by0}" rx="380" fill="rgba(251, 146, 60, 0.07)" pointer-events="none"/>`;
+        zoneLayer += `<text x="${bRight + 320}" y="${Math.max(720, by0 - 180)}" font-size="480" font-weight="900" text-anchor="start" fill="#C2410C" opacity="0.58" letter-spacing="30" pointer-events="none">${escHtml(zBuyLbl)}</text>`;
+      }
+    }
+    const payZItems = state.items.filter(it => it.kind === "レジ・カウンター");
+    if (payZItems.length) {
+      const px0 = Math.max(200, Math.min(...payZItems.map(i => i.x)) - 2600);
+      const py0 = Math.max(200, Math.min(...payZItems.map(i => i.y)) - 520);
+      const px1 = Math.min(CANVAS_W - 200, Math.max(...payZItems.map(i => i.x + i.w)) + 420);
+      const py1 = Math.min(CANVAS_H - 200, Math.max(...payZItems.map(i => i.y + i.h)) + 420);
+      if (px1 > px0 && py1 > py0) {
+        zoneLayer += `<rect x="${px0}" y="${py0}" width="${px1 - px0}" height="${py1 - py0}" rx="380" fill="rgba(244, 63, 94, 0.06)" pointer-events="none"/>`;
+        zoneLayer += `<text x="${(px0 + px1) / 2}" y="${Math.max(720, py0 - 200)}" font-size="480" font-weight="900" text-anchor="middle" fill="#BE123C" opacity="0.52" letter-spacing="30" pointer-events="none">${escHtml(zPayLbl)}</text>`;
+      }
+    }
     let out = `
       <rect x="440" y="440" width="${CANVAS_W}" height="${CANVAS_H}" rx="420" fill="#0F172A" opacity="0.10" pointer-events="none"/>
       <rect x="0" y="0" width="${CANVAS_W}" height="${CANVAS_H}" rx="420" fill="#FFFFFF" stroke="#334155" stroke-width="${sw * 2.0}"/>
-      <rect x="260" y="13200" width="3800" height="28400" rx="420" fill="rgba(251, 146, 60, 0.065)" pointer-events="none"/>
-      <text x="2150" y="12750" font-size="520" font-weight="900" text-anchor="middle" fill="#C2410C" opacity="0.45" letter-spacing="40" pointer-events="none">${escHtml(zBuyLbl)}</text>
-      <rect x="10800" y="27200" width="11500" height="16400" rx="420" fill="rgba(244, 63, 94, 0.055)" pointer-events="none"/>
-      <text x="16600" y="26750" font-size="520" font-weight="900" text-anchor="middle" fill="#BE123C" opacity="0.42" letter-spacing="40" pointer-events="none">${escHtml(zPayLbl)}</text>
+      ${zoneLayer}
     `;
 
     let markerLayer = "";
@@ -5532,10 +5582,10 @@
     const pcInfoEl = document.getElementById("pcQuickInfoCard");
     if (pcInfoEl) {
       pcInfoEl.innerHTML = isEn
-        ? `<div><strong style="color:#111318;">Hours</strong>: Weekdays 12:00 / Weekends 11:30–20:00 (Entry 19:50)</div><div><strong style="color:#111318;">Opening</strong>: Radio Kaikan North Stairs priority entry</div><div class="pc-quick-links"><button type="button" class="pc-quick-link" data-pcjump="buy">Buyback →</button><button type="button" class="pc-quick-link" data-pcjump="store">Pay &amp; Tax-Free →</button></div>`
+        ? `<div><strong style="color:#111318;">Hours</strong>: Weekdays 12:00 / Weekends 11:30–20:00</div><div>Entry 19:50 · North Stairs opening priority</div><div class="pc-quick-links"><button type="button" class="pc-quick-link" data-pcjump="buy">Buyback →</button><button type="button" class="pc-quick-link" data-pcjump="store">Pay &amp; Tax-Free →</button></div>`
         : (isZh
-            ? `<div><strong style="color:#111318;">营业时间</strong>：平日12:00 / 周末节假日11:30〜20:00（入馆19:50止）</div><div><strong style="color:#111318;">开店排队</strong>：无线电会馆北侧楼梯优先入场</div><div class="pc-quick-links"><button type="button" class="pc-quick-link" data-pcjump="buy">回收指南 →</button><button type="button" class="pc-quick-link" data-pcjump="store">支付・免税 →</button></div>`
-            : `<div><strong style="color:#111318;">営業時間</strong>：平日12:00 ／ 土日祝11:30〜20:00（入館19:50迄）</div><div><strong style="color:#111318;">開店時</strong>：ラジオ会館「北側階段」より優先案内</div><div class="pc-quick-links"><button type="button" class="pc-quick-link" data-pcjump="buy">買取案内 →</button><button type="button" class="pc-quick-link" data-pcjump="store">決済・免税 →</button></div>`);
+            ? `<div><strong style="color:#111318;">营业</strong>：平日12:00・周末11:30–20:00（19:50止）</div><div>开店时无线电会馆北侧楼梯优先入场</div><div class="pc-quick-links"><button type="button" class="pc-quick-link" data-pcjump="buy">回收指南 →</button><button type="button" class="pc-quick-link" data-pcjump="store">支付・免税 →</button></div>`
+            : `<div><strong style="color:#111318;">営業時間</strong>：平日12:00 / 土日祝11:30〜20:00</div><div>入館19:50迄 ・ 開店時は北側階段優先</div><div class="pc-quick-links"><button type="button" class="pc-quick-link" data-pcjump="buy">買取案内 →</button><button type="button" class="pc-quick-link" data-pcjump="store">決済・免税 →</button></div>`);
       pcInfoEl.querySelectorAll("[data-pcjump]").forEach(b => { b.onclick = () => switchPortalTab(b.getAttribute("data-pcjump")); });
     }
     resolveMissingTitlesAsync();
