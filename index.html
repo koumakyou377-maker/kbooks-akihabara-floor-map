@@ -154,8 +154,8 @@
     background: var(--bg);
     padding: 2px;
     border-radius: 9px;
-    border: 2px solid var(--ink);
-    box-shadow: 2px 2px 0 var(--ink);
+    border: 1.5px solid rgba(17, 19, 24, 0.22);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
   }
   .seg-btn {
     border: none;
@@ -347,16 +347,18 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    background: #FFFFFF;
-    border: 2px solid var(--ink);
+    background: rgba(255, 255, 255, 0.96);
+    border: 1.5px solid rgba(17, 19, 24, 0.22);
     border-radius: var(--r-md);
     padding: 4px 5px 4px 11px;
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.10);
     pointer-events: auto;
+    transition: border-color 0.14s, box-shadow 0.14s, background 0.14s;
   }
   .float-search-bar:focus-within {
-    background: #FFFDF7;
-    box-shadow: 2px 2px 0 var(--accent);
+    background: #FFFFFF;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18), 0 4px 14px rgba(15, 23, 42, 0.10);
   }
   .left-tab-bar {
     display: flex;
@@ -569,16 +571,41 @@
   }
   .detail-note-bar.show { display: block; }
 
-  /* セグメントピルタブ（ステッカー風） */
+  /* セグメントピルタブ */
   .mode-pills {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 4px;
     background: var(--bg);
-    border: 2px solid var(--ink);
+    border: 1.5px solid rgba(17, 19, 24, 0.20);
     padding: 3px;
     border-radius: 10px;
     margin-bottom: 8px;
+  }
+  .tour-progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .tour-progress-track {
+    flex: 1;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.10);
+    overflow: hidden;
+  }
+  .tour-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0D9488, #14B8A6);
+    transition: width 0.25s ease;
+  }
+  .tour-progress-txt {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #0F766E;
+    white-space: nowrap;
   }
   .mode-pill {
     border: none;
@@ -1719,7 +1746,16 @@
       overflow: visible !important;
       padding: 8px 0 !important;
     }
-    .map-legend { display: flex !important; position: static !important; margin: 12px auto 0 !important; justify-content: center; box-shadow: none !important; }
+    .map-legend {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      width: fit-content !important;
+      max-width: 96% !important;
+      position: static !important;
+      margin: 12px auto 0 !important;
+      justify-content: center !important;
+      box-shadow: none !important;
+    }
   }
   .btn-reset-pill { min-height: 30px; padding: 4px 11px; }
   .portal-tab { font-size: 11.5px; }
@@ -3884,6 +3920,28 @@
       }
       ctx.stroke();
 
+      // 1b. 2Dと統一した買取・お会計ゾーニング床ティント（ダイナミック・フロア内クランプ）
+      const buyZ3 = state.items.filter(it => it.kind === "買い取りカウンター");
+      if (buyZ3.length) {
+        const bx0 = Math.max(200, Math.min(...buyZ3.map(i => i.x)) - 180);
+        const by0 = Math.max(200, Math.min(...buyZ3.map(i => i.y)) - 360);
+        const bx1 = Math.min(CANVAS_W - 200, Math.max(...buyZ3.map(i => i.x + i.w)) + 1350);
+        const by1 = Math.min(CANVAS_H - 200, Math.max(...buyZ3.map(i => i.y + i.h)) + 360);
+        if (bx1 > bx0 && by1 > by0) {
+          drawPoly([[bx0, by0, 1], [bx1, by0, 1], [bx1, by1, 1], [bx0, by1, 1]], "rgba(251, 146, 60, 0.11)", "rgba(194, 65, 12, 0.22)", 28);
+        }
+      }
+      const payZ3 = state.items.filter(it => it.kind === "レジ・カウンター");
+      if (payZ3.length) {
+        const px0 = Math.max(200, Math.min(...payZ3.map(i => i.x)) - 2600);
+        const py0 = Math.max(200, Math.min(...payZ3.map(i => i.y)) - 520);
+        const px1 = Math.min(CANVAS_W - 200, Math.max(...payZ3.map(i => i.x + i.w)) + 420);
+        const py1 = Math.min(CANVAS_H - 200, Math.max(...payZ3.map(i => i.y + i.h)) + 420);
+        if (px1 > px0 && py1 > py0) {
+          drawPoly([[px0, py0, 1], [px1, py0, 1], [px1, py1, 1], [px0, py1, 1]], "rgba(244, 63, 94, 0.10)", "rgba(190, 18, 60, 0.22)", 28);
+        }
+      }
+
       // 2. 床に落ちる棚・柱・設備の柔らかい影（バッチ描画・操作中は省略して60fps維持）
       if (!fastMode) {
         ctx.fillStyle = "rgba(52,34,16,0.17)";
@@ -4736,8 +4794,9 @@
       const px1 = Math.min(CANVAS_W - 200, Math.max(...payZItems.map(i => i.x + i.w)) + 420);
       const py1 = Math.min(CANVAS_H - 200, Math.max(...payZItems.map(i => i.y + i.h)) + 420);
       if (px1 > px0 && py1 > py0) {
+        const payRight = Math.max(...payZItems.map(i => i.x + i.w));
         zoneLayer += `<rect x="${px0}" y="${py0}" width="${px1 - px0}" height="${py1 - py0}" rx="380" fill="rgba(244, 63, 94, 0.06)" pointer-events="none"/>`;
-        zoneLayer += `<text x="${px1 - 1500}" y="${py1 - 520}" font-size="480" font-weight="900" text-anchor="end" fill="#BE123C" opacity="0.54" letter-spacing="30" pointer-events="none">${escHtml(zPayLbl)}</text>`;
+        zoneLayer += `<text x="${payRight - 120}" y="${Math.round(py0 + (py1 - py0) * 0.56)}" font-size="480" font-weight="900" text-anchor="end" fill="#BE123C" opacity="0.54" letter-spacing="30" pointer-events="none">${escHtml(zPayLbl)}</text>`;
       }
     }
     let out = `
@@ -5167,6 +5226,13 @@
     const payDetailLbl = state.lang === "en" ? "Pay & Tax-Free" : (state.lang === "zh" ? "支付与免税详情" : "決済・免税詳細");
     const buyRuleLbl = state.lang === "en" ? "ID & Rules" : (state.lang === "zh" ? "证件与规则" : "買取ルール・書類");
     const showSub = !(sp.isTour && !tourCollapsed);
+    const tourTotCnt = sp.isTour ? wishlist.length : 0;
+    const tourDoneCnt = sp.isTour ? wishlist.filter(w => w.done).length : 0;
+    const tourPct = tourTotCnt > 0 ? Math.round((tourDoneCnt / tourTotCnt) * 100) : 0;
+    const tourProgLbl = state.lang === "en" ? `${tourDoneCnt}/${tourTotCnt} done` : (state.lang === "zh" ? `已完成 ${tourDoneCnt}/${tourTotCnt}` : `${tourDoneCnt}/${tourTotCnt} 完了`);
+    const tourProgressHtml = (sp.isTour && tourTotCnt > 0)
+      ? `<div class="tour-progress-wrap" aria-label="${escHtml(tourProgLbl)}"><div class="tour-progress-track"><div class="tour-progress-fill" style="width:${tourPct}%;"></div></div><span class="tour-progress-txt">${escHtml(tourProgLbl)}</span></div>`
+      : "";
     spotCard.innerHTML = `
       <div class="spot-card-head">
         <div style="min-width:0;flex:1;">
@@ -5178,6 +5244,7 @@
           <button id="spotCloseBtn" class="spot-close" type="button" aria-label="${escHtml(t.drawerClose)}">×</button>
         </div>
       </div>
+      ${tourProgressHtml}
       ${metaParts.length ? `<div class="spot-meta">${metaParts.join(sepSlash)}</div>` : ""}
       ${tourRowsHtml}
       ${buyChipsHtml}
@@ -5584,7 +5651,7 @@
     const pcInfoEl = document.getElementById("pcQuickInfoCard");
     if (pcInfoEl) {
       pcInfoEl.innerHTML = isEn
-        ? `<div><strong style="color:#111318;">Hours</strong>: Weekdays 12:00 / Weekends 11:30–20:00</div><div>Entry 19:50 · North Stairs opening priority</div><div class="pc-quick-links"><button type="button" class="pc-quick-link" data-pcjump="buy">Buyback →</button><button type="button" class="pc-quick-link" data-pcjump="store">Pay &amp; Tax-Free →</button></div>`
+        ? `<div><strong style="color:#111318;">Hours</strong>: Weekdays 12:00–20:00 · Weekends 11:30–20:00</div><div>Entry 19:50 · North Stairs opening priority</div><div class="pc-quick-links"><button type="button" class="pc-quick-link" data-pcjump="buy">Buyback →</button><button type="button" class="pc-quick-link" data-pcjump="store">Pay &amp; Tax-Free →</button></div>`
         : (isZh
             ? `<div><strong style="color:#111318;">营业</strong>：平日12:00・周末11:30–20:00（19:50止）</div><div>开店时无线电会馆北侧楼梯优先入场</div><div class="pc-quick-links"><button type="button" class="pc-quick-link" data-pcjump="buy">回收指南 →</button><button type="button" class="pc-quick-link" data-pcjump="store">支付・免税 →</button></div>`
             : `<div><strong style="color:#111318;">営業時間</strong>：平日12:00 / 土日祝11:30〜20:00</div><div>入館19:50迄 ・ 開店時は北側階段優先</div><div class="pc-quick-links"><button type="button" class="pc-quick-link" data-pcjump="buy">買取案内 →</button><button type="button" class="pc-quick-link" data-pcjump="store">決済・免税 →</button></div>`);
@@ -5610,20 +5677,37 @@
     if (cb) cb.onclick = () => { searchHistory = []; try { localStorage.removeItem(HIST_KEY); } catch (_) {} renderSearchHistory(); };
   }
 
-  function renderWishlistPanel() {
-    const panel = document.getElementById("wishPanel");
-    if (!panel) return;
+  function getWishDrawerHeading() {
     const t = tr();
-    if (!wishlist.length) {
-      const dtEl0 = document.querySelector(".drawer-title");
-      if (dtEl0 && activeLeftTab === "wish") dtEl0.textContent = t.wishTitle;
-      panel.innerHTML = `<div style="padding:10px 4px;font-size:12px;color:#475E68;line-height:1.5;">${escHtml(t.wishEmpty)}</div>`;
-      return;
-    }
+    if (!wishlist.length) return t.wishTitle;
     const rem = wishlist.filter(w => !w.done).length;
     const countTxt = rem === wishlist.length
       ? `(${wishlist.length})`
       : (state.lang === "en" ? `(${rem}/${wishlist.length})` : (state.lang === "zh" ? `(剩${rem}/${wishlist.length})` : `(残${rem}/${wishlist.length})`));
+    return `${t.wishTitle} ${countTxt}`;
+  }
+
+  function renderWishlistPanel() {
+    const panel = document.getElementById("wishPanel");
+    if (!panel) return;
+    const t = tr();
+    const isWishShown = activeLeftTab === "wish" || panel.style.display === "block";
+    const dtEl = document.querySelector(".drawer-title");
+    if (dtEl && isWishShown) dtEl.textContent = getWishDrawerHeading();
+    if (!wishlist.length) {
+      const browseCta = state.lang === "en" ? "Browse Titles →" : (state.lang === "zh" ? "从作品列表添加 →" : "作品一覧から追加する →");
+      panel.innerHTML = `
+        <div style="padding:14px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;">
+          <div style="font-size:24px;line-height:1;opacity:0.75;" aria-hidden="true">⭐</div>
+          <div style="font-size:12px;color:#475E68;line-height:1.55;">${escHtml(t.wishEmpty)}</div>
+          <button id="wishEmptyBrowseBtn" class="spot-btn primary" type="button" style="justify-content:center;">${escHtml(browseCta)}</button>
+        </div>
+      `;
+      const browseBtn = document.getElementById("wishEmptyBrowseBtn");
+      if (browseBtn) browseBtn.onclick = () => toggleLeftTab("works");
+      return;
+    }
+    const rem = wishlist.filter(w => !w.done).length;
     const memoPh = state.lang === "en" ? "Add note (budget, item...)" : (state.lang === "zh" ? "添加备注（预算、想买的周边等）" : "メモ（予算・欲しいグッズ等）");
     const delLbl = state.lang === "en" ? "Remove" : (state.lang === "zh" ? "删除" : "削除");
     const shareListLbl = state.lang === "en" ? "Share List" : (state.lang === "zh" ? "分享清单" : "URL共有");
@@ -5632,8 +5716,6 @@
     const askListLbl = state.lang === "en" ? "Show List to Staff" : (state.lang === "zh" ? "向店员出示清单" : "まとめて店員に見せる");
     const hotCardEl = document.getElementById("hotTags")?.closest(".panel-card");
     if (hotCardEl && wishPanel && wishPanel.style.display === "block") hotCardEl.style.display = "none";
-    const dtEl = document.querySelector(".drawer-title");
-    if (dtEl && activeLeftTab === "wish") dtEl.textContent = `${t.wishTitle} ${countTxt}`;
     panel.innerHTML = `
       <div style="display:flex;justify-content:flex-end;gap:6px;align-items:center;margin-bottom:6px;">
         <button id="wishShareUrlBtn" class="btn-reset-pill" type="button">${escHtml(shareListLbl)}</button>
@@ -5805,7 +5887,7 @@
           const demoCtaLbl = state.lang === "en" ? "Sample Layout" : (state.lang === "zh" ? "布局参考" : "配置イメージ");
           const mensInfoHtml = state.shopFilter === "mens"
             ? `<div class="mens-warn-box" style="width:100%;margin-top:4px;">${state.lang === "en"
-                ? "<strong>Akihabara MEN'S (adjacent on 3F)</strong>: Visual novels, illustrators, tapestries &amp; dakimakura. Adult area is <strong>18+ only</strong>. QR Pay may not be accepted."
+                ? "<strong>Akihabara MEN'S (3F)</strong>: Visual novels, illustrators, tapestries &amp; dakimakura. <strong>18+ adult area</strong> · QR Pay may not work."
                 : (state.lang === "zh"
                     ? "<strong>秋叶原MEN'S馆（同3F相邻）</strong>：美少女游戏・画师周边・挂画/抱枕。成人区<strong>未满18岁禁止入内</strong>，可能不支持扫码支付。"
                     : "<strong>秋葉原MEN'S館（同3F併設）</strong>：美少女ゲーム・作家・抱き枕/タペストリー等。※成年向けは<strong>18歳未満（高校生含む）不可</strong>／QR決済不可あり")}</div>`
@@ -5853,7 +5935,7 @@
           const allMens = KBOOKS_AKIHABARA_TITLES.filter(kb => kb.s && kb.s.includes("MEN"));
           const allMensTitle = state.lang === "en" ? "All MEN'S Titles" : (state.lang === "zh" ? "MEN'S馆全部作品" : "MEN'S館 全タイトル一覧");
           tiles.push({
-            icon: "全", bg: "#FFE4E6", fg: "#9F1239", fullSpan: true,
+            icon: state.lang === "en" ? "ALL" : "全", bg: "#FFE4E6", fg: "#9F1239", fullSpan: true,
             name: allMensTitle, count: fmtUnit(allMens.length, "work"),
             onClick: () => openSheet(allMensTitle, allMens.map(kb => {
               const d = lookupOfficialTitle(kb.t);
@@ -6457,7 +6539,7 @@
     const hotCardEl = document.getElementById("hotTags")?.closest(".panel-card");
     if (hotCardEl) hotCardEl.style.display = (drawerOpen && activeLeftTab === "wish") ? "none" : "block";
     const dtEl = document.querySelector(".drawer-title");
-    if (dtEl && activeLeftTab !== "wish") dtEl.textContent = tr().drawerTitle;
+    if (dtEl) dtEl.textContent = (drawerOpen && activeLeftTab === "wish") ? getWishDrawerHeading() : tr().drawerTitle;
     if (drawerOpen && state.pickingHere) {
       state.pickingHere = false;
       mapViewport.classList.remove("picking-here");
