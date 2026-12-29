@@ -1517,7 +1517,7 @@
   .app-toast {
     position: fixed;
     left: 50%;
-    top: 66px;
+    top: 150px;
     bottom: auto;
     transform: translateX(-50%) translateY(-10px);
     background: #111318;
@@ -1540,7 +1540,21 @@
   .app-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   @media (min-width: 1024px) {
     .app-toast { top: 118px; }
+    body.has-notice .app-toast { top: 154px; }
     .spot-card { width: min(480px, calc(100% - 440px)); }
+  }
+  .map-viewport.picking-here .preset-3d-bar { display: none !important; }
+  .spot-sub {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .hist-chip { min-height: 27px; padding: 3px 9px; font-size: 11.5px; }
+  #clearHistBtn { min-height: 27px; padding: 3px 8px; }
+  @media (max-width: 420px) {
+    .left-tab-btn { padding: 0 7px; gap: 3px; }
+    #tabBtnWish.has-badge #wishTabLbl { display: none; }
   }
   .btn-reset-pill { min-height: 30px; padding: 4px 11px; }
   .portal-tab { font-size: 11.5px; }
@@ -1557,9 +1571,9 @@
     background: #FFFBF2;
     color: var(--ink);
   }
-  .sheet-filter-input:focus,
-  .sheet-filter-input:focus-visible {
-    outline: none;
+  #sheetFilterInput:focus,
+  #sheetFilterInput:focus-visible {
+    outline: none !important;
     border-color: var(--accent);
     box-shadow: 0 0 0 3px rgba(230, 30, 77, 0.22);
   }
@@ -1646,7 +1660,7 @@
       <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
     </button>
     <button id="loadJsonBtn" class="icon-btn" type="button" title="最新JSONを読み込む" style="display:none;">＋</button>
-    <input id="fileInput" type="file" accept=".json,application/json" style="display:none;" />
+    <input id="fileInput" type="file" accept=".json,application/json" style="display:none;" aria-hidden="true" tabindex="-1" />
   </div>
 </header>
 
@@ -1686,7 +1700,7 @@
     </div>
     <div class="map-viewport" id="mapViewport">
       <div id="holdBadge" class="hold-badge">移動モード：そのままスワイプで移動</div>
-      <div id="hereBanner" class="here-banner"><span id="hereBannerText">現在地をマップ上でタップしてください</span><button id="cancelHereBtn" type="button" style="border:none;background:rgba(255,255,255,0.22);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:800;cursor:pointer;">✕</button></div>
+      <div id="hereBanner" class="here-banner"><span id="hereBannerText">現在地をマップ上でタップしてください</span><button id="clearHereBtn" type="button" style="display:none;border:none;background:#FFFFFF;color:#1E40AF;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900;cursor:pointer;">解除</button><button id="cancelHereBtn" type="button" style="border:none;background:rgba(255,255,255,0.22);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:800;cursor:pointer;">✕</button></div>
 
       <!-- 1タップ常設フローティング検索バー＋クイックチップ（イオンモール・東京駅ステナビ型） -->
       <div class="left-overlay-wrap" id="leftOverlayWrap">
@@ -2125,6 +2139,8 @@
     const n = wishlist.filter(w => !w.done).length;
     b.textContent = String(n);
     b.style.display = n > 0 ? "inline-flex" : "none";
+    const tabBtn = document.getElementById("tabBtnWish");
+    if (tabBtn) tabBtn.classList.toggle("has-badge", n > 0);
   }
 
   function normalizeSearchText(s) {
@@ -4634,8 +4650,14 @@
           } else {
             state.showRoute = false;
             state.activeSpot = null;
+            state.highlightIds.clear();
             spotCard.classList.remove("show");
-            renderMap();
+            const unpMsg = state.lang === "en"
+              ? `Placed stops done! (${remW.length} unplaced left — ask staff)`
+              : (state.lang === "zh" ? `已定位货架全部逛完！（剩余${remW.length}件未定位，可向店员出示清单）` : `配置済みの巡回完了！残り未配置${remW.length}件はスタッフへ`);
+            statusMsg.innerHTML = `<span>🎉</span><span>${unpMsg}</span>`;
+            showToast(unpMsg);
+            fitView();
           }
         } else {
           state.tourStops = null;
@@ -4966,8 +4988,11 @@
     const memoPh = state.lang === "en" ? "Add note (budget, item...)" : (state.lang === "zh" ? "添加备注（预算、想买的周边等）" : "メモ（予算・欲しいグッズ等）");
     const delLbl = state.lang === "en" ? "Remove" : (state.lang === "zh" ? "删除" : "削除");
     const shareListLbl = state.lang === "en" ? "Share List" : (state.lang === "zh" ? "分享清单" : "リストURL共有");
+    const placedActive = wishlist.filter(w => !w.done && resolveWishItems(w).length > 0);
     const unplacedActive = wishlist.filter(w => !w.done && resolveWishItems(w).length === 0);
     const askListLbl = state.lang === "en" ? "Show List to Staff" : (state.lang === "zh" ? "向店员出示清单" : "まとめて店員に見せる");
+    const hotCardEl = document.getElementById("hotTags")?.closest(".panel-card");
+    if (hotCardEl && wishPanel && wishPanel.style.display === "block") hotCardEl.style.display = "none";
     panel.innerHTML = `
       <div class="panel-heading">
         <span>${escHtml(t.wishTitle)} ${escHtml(countTxt)}</span>
@@ -4978,8 +5003,8 @@
       </div>
       <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
         <button id="wishShowAllBtn" class="spot-btn" type="button" style="flex:1;justify-content:center;">${escHtml(t.wishShowAll)}</button>
-        ${rem >= 2 ? `<button id="wishTourBtn" class="spot-btn primary" type="button" style="flex:1;justify-content:center;">${escHtml(t.wishTourBtn)}</button>` : ""}
-        ${unplacedActive.length ? `<button id="wishAskStaffBtn" class="spot-btn" type="button" style="flex:1 1 100%;justify-content:center;background:#FFFBF2;">${escHtml(askListLbl)} (${unplacedActive.length})</button>` : ""}
+        ${(rem >= 2 && placedActive.length >= 1) ? `<button id="wishTourBtn" class="spot-btn primary" type="button" style="flex:1;justify-content:center;">${escHtml(t.wishTourBtn)}</button>` : ""}
+        ${unplacedActive.length ? `<button id="wishAskStaffBtn" class="spot-btn ${placedActive.length === 0 ? "primary" : ""}" type="button" style="flex:1 1 100%;justify-content:center;${placedActive.length === 0 ? "" : "background:#FFFBF2;"}">${escHtml(askListLbl)} (${unplacedActive.length})</button>` : ""}
       </div>
       ${wishlist.map((w, idx) => `
         <div class="wish-item-wrap ${w.done ? "done" : ""}">
@@ -5072,10 +5097,12 @@
     if (askListBtn) askListBtn.onclick = () => {
       const namesJa = unplacedActive.map(w => String(w.key || w.label || "").replace(/^official:/, ""));
       const listHtml = namesJa.map(n => `<span style="display:inline-block;">『${escHtml(n)}』</span>`).join("・");
-      const transSub = state.lang === "en"
+      const memos = unplacedActive.filter(w => w.memo && w.memo.trim()).map(w => `${String(w.key || w.label || "").replace(/^official:/, "")}: ${w.memo.trim()}`);
+      const memoSub = memos.length ? ` (${memos.join(" / ")})` : "";
+      const transSub = (state.lang === "en"
         ? `"Excuse me, where can I find these titles?"`
-        : (state.lang === "zh" ? `“请问这些作品的商品区在哪里？”` : "");
-      openStaffPhraseModal("", `すみません、<br>${listHtml}の<br>売場はどこですか？`, transSub);
+        : (state.lang === "zh" ? `“请问这些作品的商品区在哪里？”` : "")) + memoSub;
+      openStaffPhraseModal("", `すみません、<br>${listHtml}の<br>売場はどこですか？`, transSub.trim());
     };
     panel.querySelectorAll("[data-wdone]").forEach(cb => {
       cb.onchange = () => {
@@ -5489,6 +5516,8 @@
       });
     }
 
+    const hotCardEl = document.getElementById("hotTags")?.closest(".panel-card");
+    if (hotCardEl) hotCardEl.style.display = "block";
     categoryCard.style.display = "none";
     if (wishPanel) wishPanel.style.display = "none";
     searchResultsCard.style.display = "block";
@@ -5503,7 +5532,7 @@
     if (list.length === 0) {
       const qCheck = `${rawQ} ${qNorm}`;
       const isToilet = /トイレ|といれ|お手洗い|おてあらい|化粧室|toilet|restroom|wc|bathroom|洗手间|厕所|卫生间/i.test(qCheck);
-      const isGoodsType = /手办|立牌|徽章|玩偶|挂画|フィギュア|アクスタ|缶バッジ|ぬいぐるみ|タペストリー|figure|acrylic|plush|badge/i.test(qCheck);
+      const isGoodsType = /手办|立牌|徽章|玩偶|挂画|谷子|吧唧|挂件|周边|フィギュア|アクスタ|缶バッジ|ぬいぐるみ|タペストリー|figure|acrylic|plush|badge/i.test(qCheck);
       const exitBtnLbl = state.lang === "en" ? "Show Escalator / EV" : (state.lang === "zh" ? "查看扶梯・电梯位置" : "エスカレーター・EVを見る");
       const goodsSamples = state.lang === "en"
         ? ["Hololive", "Genshin", "Demon Slayer"]
@@ -5720,6 +5749,8 @@
     tabBtnFacility.classList.toggle("active", drawerOpen && activeLeftTab === "facility");
     tabBtnWorks.classList.toggle("active", drawerOpen && activeLeftTab === "works");
     if (tabBtnWish) tabBtnWish.classList.toggle("active", drawerOpen && activeLeftTab === "wish");
+    const hotCardEl = document.getElementById("hotTags")?.closest(".panel-card");
+    if (hotCardEl) hotCardEl.style.display = (drawerOpen && activeLeftTab === "wish") ? "none" : "block";
     // モバイル幅で上部ドロワーを開いた時は下部スポットカード・凡例を一時的に閉じて重なりを防止
     if (drawerOpen && window.innerWidth < 1024) {
       if (spotCard && spotCard.classList.contains("show")) spotCard.classList.remove("show");
@@ -6276,12 +6307,17 @@
         txt.textContent = msg;
       }
       b.classList.add("show");
+      document.body.classList.add("has-notice");
     } else {
       b.classList.remove("show");
+      document.body.classList.remove("has-notice");
     }
   }
   const noticeCloseBtn = document.getElementById("noticeCloseBtn");
-  if (noticeCloseBtn) noticeCloseBtn.onclick = () => document.getElementById("noticeBanner").classList.remove("show");
+  if (noticeCloseBtn) noticeCloseBtn.onclick = () => {
+    document.getElementById("noticeBanner").classList.remove("show");
+    document.body.classList.remove("has-notice");
+  };
 
   // プレゼン・導入イメージ用のリアル売場デモ配置（3言語完全対応・実データは一切壊さない）
   const DEMO_WORKS = [
@@ -6386,16 +6422,36 @@
           if (legendToggleBtn) { legendToggleBtn.classList.remove("active"); legendToggleBtn.setAttribute("aria-expanded", "false"); }
         }
         if (spotCard && spotCard.classList.contains("show")) spotCard.classList.remove("show");
-        if (!state.isoMode) fitView();
+        if (state.isoMode) { reset3dCamera(); renderMap(); }
+        else fitView();
       } else if (state.activeSpot) {
         renderSpotCard();
       }
       if (hereBanner) {
         document.getElementById("hereBannerText").textContent = tr().herePickMsg;
+        const clrBtn = document.getElementById("clearHereBtn");
+        if (clrBtn) {
+          clrBtn.textContent = state.lang === "en" ? "Clear" : (state.lang === "zh" ? "清除" : "解除");
+          clrBtn.style.display = state.userPos ? "inline-flex" : "none";
+        }
         hereBanner.classList.toggle("show", state.pickingHere);
       }
       setHereBtn.classList.toggle("here-active", state.pickingHere);
       setHereBtn.classList.toggle("here-set", !state.pickingHere && Boolean(state.userPos));
+    };
+  }
+  const clearHereBtn = document.getElementById("clearHereBtn");
+  if (clearHereBtn) {
+    clearHereBtn.onclick = () => {
+      state.userPos = null;
+      if (state.startFrom === "here") state.startFrom = "esc";
+      state.pickingHere = false;
+      mapViewport.classList.remove("picking-here");
+      if (hereBanner) hereBanner.classList.remove("show");
+      if (setHereBtn) { setHereBtn.classList.remove("here-active"); setHereBtn.classList.remove("here-set"); }
+      showToast(state.lang === "en" ? "Current location cleared" : (state.lang === "zh" ? "已清除当前位置" : "現在地を解除しました"));
+      renderSpotCard();
+      renderMap();
     };
   }
   const cancelHereBtn = document.getElementById("cancelHereBtn");
@@ -6592,7 +6648,7 @@
                 <span style="font-size:12.5px;font-weight:800;color:#111318;">${escHtml(isEn ? d.deptEn : (isZh ? d.deptZh : d.dept))}</span>
                 <span class="pv-tag ${d.shop.includes("MEN") ? "buy" : ""}" style="white-space:nowrap;">${escHtml(isEn ? (d.shopEn || d.shop) : (isZh ? (d.shopZh || d.shop) : d.shop))}</span>
               </div>
-              <div style="font-size:11px;color:#525866;">${escHtml(isEn ? (d.tagsEn || d.tags) : (isZh ? (d.tagsZh || d.tags) : d.tags))} <span style="color:#64748B;font-weight:700;">(${escHtml(d.handle)})</span></div>
+              <div style="font-size:11px;color:#525866;">${escHtml(isEn ? (d.tagsEn || d.tags) : (isZh ? (d.tagsZh || d.tags) : d.tags))} <span style="color:#475569;font-weight:700;">(${escHtml(d.handle)})</span></div>
               <div style="display:flex;gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap;">
                 <button type="button" class="spot-btn primary" data-jwork="${escHtml(d.sampleWork)}" style="font-size:11px;padding:4px 9px;white-space:nowrap;">${escHtml(isEn ? "Map" : (isZh ? "地图位置" : "マップで見る"))}</button>
                 <a href="${d.url}" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;font-size:11px;padding:4px 9px;white-space:nowrap;">𝕏 ${escHtml(isEn ? "Official X" : (isZh ? "官方X" : "公式X"))}</a>
@@ -6848,9 +6904,11 @@
   const pSpot = urlParams.get("spot");
   const pQuery = urlParams.get("q");
   if (pSpot) {
+    dismissFirstHint();
     const found = state.items.find(i => i.id === pSpot);
     if (found) highlightAndAnnounce([found], found.work || found.name || trKind(found.kind), found.kind === "棚" ? "" : found.kind);
   } else if (pQuery) {
+    dismissFirstHint();
     searchInput.value = pQuery;
     runSearch(true);
     if (state.highlightIds.size === 0) setDrawerOpen(true, "search");
