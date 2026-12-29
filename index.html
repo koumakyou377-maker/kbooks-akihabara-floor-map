@@ -1898,6 +1898,27 @@
     .staff-phrase-modal.open .staff-phrase-card,
     .sheet-overlay.open .sheet-box { animation: modalPopIn 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
   }
+  @media (max-width: 385px) {
+    .left-tab-bar { gap: 3px; }
+    .left-tab-btn { padding: 4px 5.5px; font-size: 10px; }
+  }
+  @media (max-height: 440px) {
+    .spot-card .buy-quick-chips { gap: 3px; }
+    .spot-card .buy-num-chip { min-height: 24px; padding: 2px 1px; font-size: 10px; }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) and (min-height: 500px) {
+    .spot-card { width: min(500px, calc(100% - 80px)); }
+  }
+  @media (min-width: 1024px) and (max-height: 780px) {
+    .tile-grid { gap: 5px; }
+    .cat-tile { padding: 5px 8px; }
+    .pc-quick-info { padding: 7px 10px; gap: 3px; }
+  }
+  @media (prefers-contrast: more) {
+    .pv-card, .pv-subcard, .cat-tile, .spot-card, .float-search-bar, .seg-toggle, .mode-pills {
+      border-color: #111318;
+    }
+  }
   .cat-tile {
     border: 1px solid var(--border-soft);
     border-radius: var(--r-md);
@@ -3184,6 +3205,7 @@
       ordered.push({ ...pick, stopNo: ordered.length + 1 });
       cur = pick;
     }
+    if (!state.tourStops && window.innerHeight <= 700) state.tourListCollapsed = true;
     state.tourStops = ordered;
     state.showRoute = true;
     state.highlightIds = allIds;
