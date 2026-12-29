@@ -1553,9 +1553,9 @@
   .hist-chip { min-height: 27px; padding: 3px 9px; font-size: 11.5px; }
   #clearHistBtn { min-height: 27px; padding: 3px 8px; }
   .drawer-close { min-height: 28px; padding: 3px 10px; font-size: 11.5px; }
-  .left-tab-bar { gap: 4px; }
-  .left-tab-btn { padding: 0 7px; gap: 3px; }
-  .staff-phrase-trans { white-space: pre-line; }
+  .left-tab-bar { gap: 3px; }
+  .left-tab-btn { padding: 0 6px; gap: 3px; font-size: 11px; }
+  #staffPhraseTrans { white-space: pre-line; text-align: left; display: inline-block; }
   @media (max-width: 420px) {
     #tabBtnWish.has-badge #wishTabLbl { display: none; }
   }
@@ -1579,16 +1579,32 @@
       right: 8px;
       bottom: 50px;
       width: min(330px, calc(100vw - 360px));
-      max-height: calc(100vh - 108px);
+      max-height: calc(100% - 58px);
       overflow-y: auto;
-      padding: 8px 10px;
+      padding: 7px 10px;
+      gap: 4px;
+    }
+    .spot-tip.route-compact {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      padding-right: 24px;
+      position: relative;
+    }
+    .spot-tip.route-compact::after { content: "▾"; position: absolute; right: 7px; top: 50%; transform: translateY(-50%); font-size: 10px; color: #9A3412; }
+    .spot-tip.route-compact.expanded { white-space: normal; overflow: visible; padding-right: 24px; }
+    .spot-tip.route-compact.expanded::after { content: "▴"; top: 7px; transform: none; }
+    @media (min-width: 760px) {
+      .float-btn.has-lbl { width: auto; min-width: 44px; padding: 3px 6px; flex-direction: row; gap: 3px; }
+      .float-btn.has-lbl .float-lbl { display: inline; font-size: 9.5px; }
     }
     @media (max-width: 660px) {
-      .spot-card { width: min(320px, calc(100vw - 16px)); left: 8px; right: auto; max-height: calc(100vh - 155px); }
+      .spot-card { width: min(320px, calc(100vw - 16px)); left: 8px; right: auto; max-height: calc(100% - 96px); }
     }
   }
   @media (forced-colors: active) {
-    .portal-tab.active, .left-tab-btn.active, .seg-btn.active, .preset-btn.active {
+    .portal-tab.active, .left-tab-btn.active, .seg-btn.active, .preset-btn.active, .mode-pill.active {
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
@@ -1602,13 +1618,42 @@
   @media print {
     .portal-tabs, .left-overlay-wrap, .map-float-ctrl, .header-actions,
     #firstHintPill, #holdBadge, #hereBanner, #appToast, #preset3dBar,
-    .status-strip, .notice-banner { display: none !important; }
-    body, .page-shell, .map-card, .map-viewport { height: auto !important; overflow: visible !important; background: #FFFFFF !important; }
+    .status-strip, .notice-banner, #spotCard { display: none !important; }
+    html, body, .page-shell {
+      height: auto !important;
+      min-height: 0 !important;
+      overflow: visible !important;
+      display: block !important;
+      background: #FFFFFF !important;
+    }
+    .map-card {
+      height: auto !important;
+      overflow: visible !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    .map-viewport {
+      height: 78vh !important;
+      min-height: 620px !important;
+      overflow: visible !important;
+      background: #FFFFFF !important;
+    }
+    #svg, #isoCanvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+    .portal-view.active {
+      display: block !important;
+      position: static !important;
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+      padding: 8px 0 !important;
+    }
     .map-legend { display: flex !important; position: static !important; margin-top: 8px; box-shadow: none !important; }
   }
   .btn-reset-pill { min-height: 30px; padding: 4px 11px; }
   .portal-tab { font-size: 11.5px; }
-  .left-tab-btn { font-size: 11.5px; }
   .drawer-title { margin: 0; }
   .sheet-filter-input {
     width: 100%;
@@ -1750,7 +1795,7 @@
     </div>
     <div class="map-viewport" id="mapViewport">
       <div id="holdBadge" class="hold-badge">移動モード：そのままスワイプで移動</div>
-      <div id="hereBanner" class="here-banner"><span id="hereBannerText">現在地をマップ上でタップしてください</span><button id="clearHereBtn" type="button" style="display:none;border:none;background:#FFFFFF;color:#1E40AF;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900;cursor:pointer;">解除</button><button id="cancelHereBtn" type="button" style="border:none;background:rgba(255,255,255,0.22);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:800;cursor:pointer;">✕</button></div>
+      <div id="hereBanner" class="here-banner"><span id="hereBannerText">現在地をマップ上でタップしてください</span><button id="clearHereBtn" type="button" style="display:none;white-space:nowrap;flex-shrink:0;border:none;background:#FFFFFF;color:#1E40AF;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:900;cursor:pointer;">解除</button><button id="cancelHereBtn" type="button" style="flex-shrink:0;border:none;background:rgba(255,255,255,0.22);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:800;cursor:pointer;">✕</button></div>
 
       <!-- 1タップ常設フローティング検索バー＋クイックチップ（イオンモール・東京駅ステナビ型） -->
       <div class="left-overlay-wrap" id="leftOverlayWrap">
@@ -1945,7 +1990,7 @@
       wishAdd: "行きたいに追加", wishAdded: "リスト済", shareBtn: "共有", shareCopied: "URLコピー済",
       startFromLbl: "出発:", startEsc: "エスカレーター", startEv: "EV", startStairs: "階段", startHere: "現在地",
       ptabMap: "マップ", ptabNews: "入荷・X", ptabBuy: "買取", ptabStore: "店舗・決済",
-      herePickMsg: "今いる近くの棚・柱・設備をタップして現在地をセット",
+      herePickMsg: "近くの棚・柱・設備をタップで現在地セット",
       hereSetStatus: lbl => `現在地を「${lbl}」に設定しました（ルート案内はここから開始）`,
       compassOn: "コンパス向き表示 ON（現在地から向いている方向を表示）",
       compassOff: "コンパス向き表示 OFF",
@@ -2691,10 +2736,10 @@
     [["東方Project", "東方", "とうほう"], "Touhou Project", "东方Project"],
     [["ブルーアーカイブ", "ブルアカ", "碧蓝"], "Blue Archive", "蔚蓝档案"],
     [["原神", "げんしん"], "Genshin Impact", "原神"],
-    [["崩壊：スターレイル", "崩壊スターレイル", "スターレイル", "スタレ", "崩铁", "星铁"], "Honkai: Star Rail", "崩坏：星穹铁道"],
+    [["崩壊：スターレイル", "崩壊スターレイル", "スターレイル", "スタレ", "崩铁", "星铁", "hsr"], "Honkai: Star Rail", "崩坏：星穹铁道"],
     [["ゼンレスゾーンゼロ", "ゼンゼロ", "ZZZ"], "Zenless Zone Zero", "绝区零"],
     [["呪術廻戦", "じゅじゅつ", "jjk"], "Jujutsu Kaisen", "咒术回战"],
-    [["鬼滅の刃", "鬼滅"], "Demon Slayer: Kimetsu no Yaiba", "鬼灭之刃"],
+    [["鬼滅の刃", "鬼滅", "kny"], "Demon Slayer: Kimetsu no Yaiba", "鬼灭之刃"],
     [["ホロライブ", "hololive"], "hololive", "hololive"],
     [["にじさんじ"], "NIJISANJI", "彩虹社"],
     [["プロジェクトセカイ", "プロセカ", "初音ミク", "miku", "hatsune miku", "vocaloid", "ボカロ", "初音未来"], "Project SEKAI: Colorful Stage! (Hatsune Miku)", "世界计划 缤纷舞台（初音未来）"],
@@ -2715,7 +2760,7 @@
     [["勝利の女神：NIKKE", "NIKKE", "ニケ"], "GODDESS OF VICTORY: NIKKE", "胜利女神：妮姬"],
     [["名探偵コナン", "コナン"], "Detective Conan", "名侦探柯南"],
     [["ハイキュー", "ハイキュー!!"], "Haikyu!!", "排球少年!!"],
-    [["ブルーロック", "ブルロ"], "BLUELOCK", "蓝色监狱"],
+    [["ブルーロック", "ブルロ", "蓝锁"], "BLUELOCK", "蓝色监狱"],
     [["僕のヒーローアカデミア", "ヒロアカ", "mha"], "My Hero Academia", "我的英雄学院"],
     [["チェンソーマン", "csm"], "Chainsaw Man", "电锯人"],
     [["SPY×FAMILY", "スパイファミリー"], "SPY x FAMILY", "间谍过家家"],
@@ -5040,7 +5085,7 @@
       : (state.lang === "en" ? `(${rem}/${wishlist.length})` : (state.lang === "zh" ? `(剩${rem}/${wishlist.length})` : `(残${rem}/${wishlist.length})`));
     const memoPh = state.lang === "en" ? "Add note (budget, item...)" : (state.lang === "zh" ? "添加备注（预算、想买的周边等）" : "メモ（予算・欲しいグッズ等）");
     const delLbl = state.lang === "en" ? "Remove" : (state.lang === "zh" ? "删除" : "削除");
-    const shareListLbl = state.lang === "en" ? "Share List" : (state.lang === "zh" ? "分享清单" : "リストURL共有");
+    const shareListLbl = state.lang === "en" ? "Share List" : (state.lang === "zh" ? "分享清单" : "URL共有");
     const placedActive = wishlist.filter(w => !w.done && resolveWishItems(w).length > 0);
     const unplacedActive = wishlist.filter(w => !w.done && resolveWishItems(w).length === 0);
     const askListLbl = state.lang === "en" ? "Show List to Staff" : (state.lang === "zh" ? "向店员出示清单" : "まとめて店員に見せる");
@@ -5449,9 +5494,12 @@
     "名探": "め", "幽☆": "ゆ", "魔法": "ま", "遊戯": "ゆ", "魔男": "ま", "幼稚": "よ", "負け": "ま", "鳴潮": "め"
   };
   const EXTRA_KANA_READINGS = {
-    "抱き枕": "だきまくら", "甘城": "あましろ", "美少女": "びしょうじょ", "同人": "どうじん",
-    "画集": "がしゅう", "東方": "とうほう", "織田": "おだ", "朝凪": "あさなぎ", "玉之": "たまの",
-    "ゆずソフト": "ゆずそふと", "しぐれうい": "しぐれうい", "戯画": "ぎが", "蒼の": "あおの"
+    "抱き枕": "だきまくら dakimakura pillow bodypillow", "タペストリー": "tapestry wallscroll",
+    "甘城": "あましろ amashiro", "美少女": "びしょうじょ bishoujo visualnovel eroge",
+    "同人": "どうじん doujin", "画集": "がしゅう artbook illustration",
+    "東方": "とうほう touhou", "織田": "おだ oda", "朝凪": "あさなぎ asanagi", "玉之": "たまの tamano",
+    "ゆずソフト": "ゆずそふと yuzusoft", "しぐれうい": "しぐれうい shigureui",
+    "パープル": "purple purplesoftware", "戯画": "ぎが giga", "蒼の": "あおの aokana"
   };
   const dismissFirstHint = (e) => {
     if (e && e.target && e.target.closest && e.target.closest("#langToggle, [data-lang], .seg-btn")) return;
@@ -5588,21 +5636,30 @@
     if (list.length === 0) {
       const qCheck = `${rawQ} ${qNorm}`;
       const isToilet = /トイレ|といれ|お手洗い|おてあらい|化粧室|toilet|restroom|wc|bathroom|洗手间|厕所|卫生间/i.test(qCheck);
-      const isGoodsType = /手办|立牌|徽章|玩偶|挂画|谷子|吧唧|挂件|周边|フィギュア|アクスタ|缶バッジ|ぬいぐるみ|タペストリー|figure|acrylic|plush|badge/i.test(qCheck);
+      const isGoodsType = /手办|立牌|徽章|玩偶|挂画|谷子|吧唧|挂件|周边|フィギュア|アクスタ|缶バッジ|ぬいぐるみ|タペストリー|ガチャ|カプセル|キーホルダー|figure|acrylic|plush|badge|gacha|gachapon|capsule|keychain/i.test(qCheck);
       const exitBtnLbl = state.lang === "en" ? "Show Escalator / EV" : (state.lang === "zh" ? "查看扶梯・电梯位置" : "エスカレーター・EVを見る");
       const goodsSamples = state.lang === "en"
         ? ["Hololive", "Genshin", "Demon Slayer"]
         : (state.lang === "zh" ? ["原神", "蔚蓝档案", "鬼灭"] : ["ホロライブ", "原神", "鬼滅の刃"]);
       const goodsChipsHtml = `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">${goodsSamples.map(s => `<button type="button" class="spot-btn" data-tryq="${escHtml(s)}" style="font-size:11px;padding:3px 9px;">${escHtml(s)}</button>`).join("")}</div>`;
+      const askZeroLbl = state.lang === "en"
+        ? `Show to Staff: "${rawQ}"?`
+        : (state.lang === "zh" ? `向店员出示：请问有「${rawQ}」吗？` : `店員に画面で見せて聞く：「${rawQ}」`);
       const extraHint = isToilet
         ? `<div style="margin-top:6px;padding:7px 9px;background:#FFF8D6;border:1.5px solid var(--ink);border-radius:8px;font-size:11.5px;color:#111318;">${state.lang === "en" ? "Restrooms are located in the Radio Kaikan building common area (outside the 3F store). Please check building signs or ask staff." : (state.lang === "zh" ? "洗手间位于无线电会馆大楼公共区域（3F店铺外），请查看大楼指示牌或咨询店员。" : "お手洗いは秋葉原ラジオ会館内の共用エリア（3F店外）にございます。館内案内表示またはスタッフへお尋ねください。")}<div style="margin-top:6px;"><button type="button" id="toiletExitJumpBtn" class="spot-btn" style="font-size:11px;padding:4px 10px;">${escHtml(exitBtnLbl)}</button></div></div>`
         : (isGoodsType
             ? `<div style="margin-top:6px;padding:7px 9px;background:#F0F9FF;border:1.5px solid #0284C7;border-radius:8px;font-size:11.5px;color:#0F172A;">${state.lang === "en" ? "Tip: Items are organized by title/franchise rather than item type. Try searching a series name:" : (state.lang === "zh" ? "提示：店内按作品分类陈列而非按周边种类，点击下方热门作品试试：" : "ヒント：グッズは種類別ではなく「作品別」に並んでいます。作品名で検索してみてください：")}${goodsChipsHtml}</div>`
-            : "");
+            : `<div style="margin-top:8px;"><button type="button" id="noMatchAskStaffBtn" class="spot-btn" style="font-size:11.5px;padding:5px 11px;background:#FFFBF2;">${escHtml(askZeroLbl)}</button></div>`);
       searchCards.innerHTML = `<div style="padding:12px;color:#475E68;font-size:13px;">${escHtml(t.noMatch(searchInput.value))}${extraHint}</div>`;
       searchCards.querySelectorAll("[data-tryq]").forEach(b => {
         b.onclick = () => { searchInput.value = b.getAttribute("data-tryq"); runSearch(true); };
       });
+      const zAsk = document.getElementById("noMatchAskStaffBtn");
+      if (zAsk) zAsk.onclick = () => openStaffPhraseModal(
+        "",
+        `すみません、<br><span style="display:inline-block;">『${escHtml(rawQ)}』</span>の<br>取扱いはありますか？`,
+        state.lang === "en" ? `"Excuse me, do you carry '${rawQ}'?"` : (state.lang === "zh" ? `“请问店里有「${rawQ}」吗？”` : "")
+      );
       const tj = document.getElementById("toiletExitJumpBtn");
       if (tj) tj.onclick = () => {
         const exits = state.items.filter(it => it.kind === "エスカレーター" || it.kind === "エレベーター");
@@ -5973,6 +6030,7 @@
       return;
     }
     if (e.key !== "Escape") return;
+    if (document.activeElement === searchInput) { searchInput.blur(); return; }
     if (staffBg && staffBg.classList.contains("open")) {
       closeStaffPhraseModal(true);
       return;
