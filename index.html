@@ -2045,7 +2045,9 @@
     .page-shell { padding-bottom: 42px; }
   }
   @media (min-width: 1024px) {
+    .pv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .portal-tabs {
+      order: 0;
       position: static;
       transform: none;
       display: inline-flex;
@@ -2081,8 +2083,8 @@
       border: 2px solid var(--ink);
       box-shadow: var(--shadow-sm);
     }
-    .left-tab-bar { gap: 4px; }
-    .left-tab-btn { padding: 4px 6.5px; font-size: 11px; min-height: 29px; }
+    .left-tab-bar { gap: 3px; }
+    .left-tab-btn { padding: 4px 5.5px; font-size: 10.5px; min-height: 29px; gap: 2px; }
     .cat-tile { padding: 7px 9px; gap: 4px; }
     .app-toast { top: 66px; }
     body.has-notice .app-toast { top: 102px; }
@@ -4735,7 +4737,7 @@
       const py1 = Math.min(CANVAS_H - 200, Math.max(...payZItems.map(i => i.y + i.h)) + 420);
       if (px1 > px0 && py1 > py0) {
         zoneLayer += `<rect x="${px0}" y="${py0}" width="${px1 - px0}" height="${py1 - py0}" rx="380" fill="rgba(244, 63, 94, 0.06)" pointer-events="none"/>`;
-        zoneLayer += `<text x="${(px0 + px1) / 2}" y="${Math.max(720, py0 - 200)}" font-size="480" font-weight="900" text-anchor="middle" fill="#BE123C" opacity="0.52" letter-spacing="30" pointer-events="none">${escHtml(zPayLbl)}</text>`;
+        zoneLayer += `<text x="${px1 - 1500}" y="${py1 - 520}" font-size="480" font-weight="900" text-anchor="end" fill="#BE123C" opacity="0.54" letter-spacing="30" pointer-events="none">${escHtml(zPayLbl)}</text>`;
       }
     }
     let out = `
@@ -5613,7 +5615,9 @@
     if (!panel) return;
     const t = tr();
     if (!wishlist.length) {
-      panel.innerHTML = `<div class="panel-heading"><span>${escHtml(t.wishTitle)}</span></div><div style="padding:10px 4px;font-size:12px;color:#475E68;line-height:1.5;">${escHtml(t.wishEmpty)}</div>`;
+      const dtEl0 = document.querySelector(".drawer-title");
+      if (dtEl0 && activeLeftTab === "wish") dtEl0.textContent = t.wishTitle;
+      panel.innerHTML = `<div style="padding:10px 4px;font-size:12px;color:#475E68;line-height:1.5;">${escHtml(t.wishEmpty)}</div>`;
       return;
     }
     const rem = wishlist.filter(w => !w.done).length;
@@ -5628,13 +5632,12 @@
     const askListLbl = state.lang === "en" ? "Show List to Staff" : (state.lang === "zh" ? "向店员出示清单" : "まとめて店員に見せる");
     const hotCardEl = document.getElementById("hotTags")?.closest(".panel-card");
     if (hotCardEl && wishPanel && wishPanel.style.display === "block") hotCardEl.style.display = "none";
+    const dtEl = document.querySelector(".drawer-title");
+    if (dtEl && activeLeftTab === "wish") dtEl.textContent = `${t.wishTitle} ${countTxt}`;
     panel.innerHTML = `
-      <div class="panel-heading">
-        <span>${escHtml(t.wishTitle)} ${escHtml(countTxt)}</span>
-        <div style="display:flex;gap:5px;align-items:center;">
-          <button id="wishShareUrlBtn" class="btn-reset-pill" type="button">${escHtml(shareListLbl)}</button>
-          <button id="wishClearAllBtn" class="btn-ghost-danger" type="button">${escHtml(t.wishClear)}</button>
-        </div>
+      <div style="display:flex;justify-content:flex-end;gap:6px;align-items:center;margin-bottom:6px;">
+        <button id="wishShareUrlBtn" class="btn-reset-pill" type="button">${escHtml(shareListLbl)}</button>
+        <button id="wishClearAllBtn" class="btn-ghost-danger" type="button">${escHtml(t.wishClear)}</button>
       </div>
       <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
         ${placedActive.length ? `<button id="wishShowAllBtn" class="spot-btn" type="button" style="flex:1;justify-content:center;">${escHtml(t.wishShowAll)}</button>` : ""}
@@ -6453,6 +6456,8 @@
     if (tabBtnWish) tabBtnWish.classList.toggle("active", drawerOpen && activeLeftTab === "wish");
     const hotCardEl = document.getElementById("hotTags")?.closest(".panel-card");
     if (hotCardEl) hotCardEl.style.display = (drawerOpen && activeLeftTab === "wish") ? "none" : "block";
+    const dtEl = document.querySelector(".drawer-title");
+    if (dtEl && activeLeftTab !== "wish") dtEl.textContent = tr().drawerTitle;
     if (drawerOpen && state.pickingHere) {
       state.pickingHere = false;
       mapViewport.classList.remove("picking-here");
