@@ -2298,7 +2298,7 @@
     -webkit-appearance: none;
     appearance: none;
   }
-  .search-btn {
+  .search-go {
     border: 1.5px solid #111827 !important;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14) !important;
   }
@@ -2374,8 +2374,8 @@
   }
   .back-portal-pill {
     position: absolute;
-    top: 56px;
-    left: 12px;
+    top: 98px;
+    left: 10px;
     z-index: 26;
     display: none;
     align-items: center;
@@ -2454,8 +2454,8 @@
   .spot-meta { font-weight: 500; }
   #jumpToIdDocsBtn { min-height: 36px; padding: 5px 12px; font-size: 11.5px; }
   @media (max-width: 1023px) {
-    .left-overlay-wrap { left: 10px; right: 10px; width: auto; max-width: none; }
-    .controls-col { width: 100%; max-width: none; }
+    .left-overlay-wrap { left: 10px !important; right: 10px !important; width: auto !important; max-width: none !important; }
+    .controls-col { width: 100% !important; max-width: none !important; }
     .left-tab-btn { min-height: 35px; padding: 5px 7px; }
     .hot-tag { min-height: 30px; padding: 4px 10px; font-size: 11.5px; font-weight: 600; }
     .search-clear { width: 28px; height: 28px; font-size: 14px; }
@@ -5674,7 +5674,7 @@
         openStaffPhraseModal(
           namesJa,
           `すみません、<br>『${escHtml(namesJa)}』の<br>売場はどこですか？`,
-          state.lang === "en" ? `"Excuse me, where can I find ${namesLoc}?"` : (state.lang === "zh" ? `“请问「${namesLoc}」的货架在哪里？”` : `「${namesJa}」の売場をスタッフへ聞く画面です`)
+          state.lang === "en" ? `"Excuse me, where can I find ${namesLoc}?"` : (state.lang === "zh" ? `“请问「${namesLoc}」的货架在哪里？”` : `『${namesJa}』の売場をスタッフへ聞く画面です`)
         );
       };
     }
@@ -6747,13 +6747,14 @@
           const ratio = matchBigrams / Math.max(1, fzQ.length - 1);
           return ratio >= 0.45 ? Math.round(ratio * 70) : 0;
         };
-        for (const [jaK, info] of Object.entries(OFFICIAL_TITLE_DICT)) {
-          const pool = [jaK, info.en || "", info.zh || "", ...(info.a || [])];
+        for (const [keys, en, zh] of OFFICIAL_TITLE_DICT) {
+          const jaK = keys[0];
+          const pool = [...keys, en || "", zh || ""];
           let best = 0;
           for (const p of pool) best = Math.max(best, scoreCand(p));
           if (best > 0 && !seenFz.has(jaK)) {
             seenFz.add(jaK);
-            const disp = state.lang === "en" ? (info.en || jaK) : (state.lang === "zh" ? (info.zh || jaK) : jaK);
+            const disp = state.lang === "en" ? (en || jaK) : (state.lang === "zh" ? (zh || jaK) : jaK);
             fuzzyHits.push({ disp, q: disp, score: best });
           }
         }
@@ -7320,7 +7321,7 @@
     hideToast();
     clearHoldTimer();
     state.isoMode = true;
-    if (state.zoom3d === 1.0 && window.innerWidth >= 1100) state.zoom3d = defaultZoom3d();
+    if (state.zoom3d === 1.0) state.zoom3d = defaultZoom3d();
     btn3d.classList.add("active");
     btn2d.classList.remove("active");
     statusMsg.innerHTML = `<span>🔄</span><span>${tr().status3d}</span>`;
@@ -7991,7 +7992,7 @@
               ${wishJumpLbl ? `<button type="button" id="newsJumpWishBtn" class="shop-filter-pill" style="background:#FFF8D6;color:#9A3412;border-color:#EA580C;">${escHtml(wishJumpLbl)}</button>` : ""}
             </div>
           </div>
-          <div class="pv-card-sub">${isEn ? "Check each official X account below for real-time arrivals & stock." : (isZh ? "最新到货与实时库存请点击下方官方 X 账号查看。" : "最新の入荷速報・在庫状況は各部門の公式Xをご確認ください。")}</div>
+          <div class="pv-card-sub">${isEn ? "Check each official X account below for real-time arrivals & stock." : (isZh ? "最新到货与实时库存请点击下方官方 X 账号查看。" : "最新の入荷速報・在庫は各部門の公式Xへ。")}</div>
           <div class="news-filter-strip">
             ${deptChips.map(([id, lbl]) => `<button type="button" class="shop-filter-pill ${state.newsDeptFilter === id ? "active" : ""}" data-ndf="${id}">${escHtml(lbl)}</button>`).join("")}
           </div>
@@ -8204,9 +8205,9 @@
         ? "Suica, PASMO, ICOCA & 9 Nationwide IC Cards"
         : (isZh ? "Suica・PASMO・ICOCA 等全国9种交通卡" : "Suica / PASMO / ICOCA 等 交通系IC 9種対応");
       const payWarnHtml = `<div class="rule-item warn" style="margin:8px 0 10px;">
-            <div><strong>${isEn ? "Payment & Tax-Free Notes" : (isZh ? "支付及免税注意事项" : "決済・免税に関するご注意")}</strong><br>
-            ${isEn ? "• <strong>QR code payment may not be available at Akihabara MEN'S</strong> (cash, credit cards & IC recommended).<br>• Japanese domestic J-Debit cards and in-store Suica/IC card top-ups are not available (international VISA/Mastercard debit accepted).<br>• Tax-Free availability varies by period and item category; please show your physical passport (no photos) and confirm with staff before checkout (no post-checkout refunds)."
-              : (isZh ? "・<strong>秋叶原MEN'S馆可能不支持二维码扫码支付</strong>（建议使用现金、信用卡或电子货币）。<br>・不支持日本国内J-Debit卡，店内不提供交通卡充值服务。<br>・免税服务因时期及商品类别而异，请在结账前出示护照原件（照片不可）并向收银员确认（结账后不可补办退税）。"
+            <div><strong>${isEn ? "Payment Notes" : (isZh ? "支付注意事项" : "決済・免税に関するご注意")}</strong><br>
+            ${isEn ? "• <strong>QR code payment may not be available at Akihabara MEN'S</strong> (cash, credit cards & IC recommended).<br>• Japanese domestic J-Debit cards and in-store Suica/IC card top-ups are not available (international VISA/Mastercard debit accepted)."
+              : (isZh ? "・<strong>秋叶原MEN'S馆可能不支持二维码扫码支付</strong>（建议使用现金、信用卡或电子货币）。<br>・不支持日本国内J-Debit卡，店内不提供交通卡充值服务。"
               : "・<strong>秋葉原MEN'S館ではQRコード決済をご利用いただけない場合があります</strong>（現金・クレカ・電子マネー推奨）。<br>・J-Debit不可／店頭での電子マネー・交通系ICへのチャージはできません。<br>・免税（Tax-Free）の対応有無・条件は時期や商品により異なるため、お会計前にレジスタッフへご確認ください。")}
             </div>
           </div>`;
