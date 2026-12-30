@@ -2360,8 +2360,8 @@
   .wish-memo-add {
     align-self: flex-start;
     margin-top: 2px;
-    padding: 2px 8px;
-    min-height: 24px;
+    padding: 3px 10px;
+    min-height: 28px;
     border-radius: 999px;
     border: 1px dashed #CBD5E1;
     background: transparent;
@@ -2515,7 +2515,8 @@
     .seg-btn { min-height: 30px; min-width: 28px; }
   }
   @media (min-width: 1024px) {
-    .here-banner { left: calc(50% + 175px); }
+    .here-banner,
+    .app-toast { left: calc(50% + 175px); }
   }
   @media (max-height: 460px) and (max-width: 960px) {
     .left-overlay-wrap { max-width: min(300px, calc(50% - 14px)); }
@@ -2858,7 +2859,7 @@
       distFmt: (m, s) => `~${m}m (${s}s walk)`,
       wishTitle: "Saved Checklist", wishEmpty: "Tap 'Save' on any spot or title to build your store checklist.",
       wishShowAll: "Show All on Map", wishTourBtn: "Best Tour Route", wishClear: "Clear", histLbl: "Recent:",
-      shopAll: "All", shopHonkan: "Honkan", shopMens: "MEN'S",
+      shopAll: "All", shopHonkan: "Main Store", shopMens: "MEN'S",
       demoBtnOff: "Example Shelf Map", demoBtnOn: "Example Map ON (Restore Live)",
       demoNotice: "[Demo Mode] Showing example shelf layout of 16 popular titles. Open '?' at top-right to switch back.",
       payTip: "Cash, Cards (incl. UnionPay), Suica/IC & QR Pay accepted. Tax-Free: show original passport before payment. Line up along the red Cashier Line arrows (QR may not work at MEN'S).",
@@ -3055,9 +3056,9 @@
   }
 
   function matchesSearchQuery(targetStr, rawQ) {
-    const lowQ = String(rawQ || "").trim().toLowerCase();
+    const lowQ = String(rawQ || "").normalize("NFKC").trim().toLowerCase();
     if (!lowQ) return true;
-    const lowT = String(targetStr || "").toLowerCase();
+    const lowT = String(targetStr || "").normalize("NFKC").toLowerCase();
     if (/^[a-z]{1,2}$/.test(lowQ)) {
       const re = new RegExp(`(^|[^a-z0-9])${lowQ}([^a-z0-9]|$)`, "i");
       return re.test(lowT);
@@ -4025,10 +4026,10 @@
     const cardH = (window.innerWidth < 1024 && spotCard && spotCard.classList.contains("show"))
       ? Math.min(280, Math.max(160, spotCard.getBoundingClientRect().height + 16))
       : 0;
-    const pad = (state.tourStops && state.tourStops.length >= 2) ? 1600 : (window.innerWidth >= 1024 ? 2800 : 1800);
+    const pad = (state.tourStops && state.tourStops.length >= 2) ? 1800 : (window.innerWidth >= 1024 ? 3400 : 1800);
     fitBounds(minX, minY, maxX, maxY, pad, cardH);
     const maxW = CANVAS_W * 1.24;
-    if (state.vb.w > maxW) {
+    if (window.innerWidth < 1024 && state.vb.w > maxW) {
       const ratio = maxW / state.vb.w;
       const cx = state.vb.x + state.vb.w / 2;
       const cy = state.vb.y + state.vb.h / 2;
@@ -6404,7 +6405,7 @@
       if (byGenre.size === 0) {
         if (sfRow) {
           sfRow.style.display = "flex";
-          const demoCtaLbl = state.lang === "en" ? "Sample Layout" : (state.lang === "zh" ? "布局参考" : "配置イメージ");
+          const demoCtaLbl = state.lang === "en" ? "Example Map" : (state.lang === "zh" ? "布局参考" : "配置イメージ");
           const mensInfoHtml = state.shopFilter === "mens"
             ? `<div class="mens-warn-box" style="width:100%;margin-top:4px;">${state.lang === "en"
                 ? "<strong>Akihabara MEN'S (3F)</strong>: Visual novels, illustrators, tapestries &amp; dakimakura. <strong>18+ adult area</strong> · QR Pay may not work."
@@ -6557,34 +6558,77 @@
         const wDisp = (state.lang === "en") ? (d?.en || enFallback) : (state.lang === "zh" ? (d?.zh || zhFallback) : kb.t);
         if (!workMap.has(wDisp)) workMap.set(wDisp, { items: [], shop: kb.s, rawJa: kb.t });
       }
-      for (const [label, re] of groups) {
-        const matched = Array.from(workMap.entries()).filter(([w]) => re.test(state.lang === "ja" ? getKanaKey(w) : w));
-        if (state.lang === "en") matched.sort((a, b) => a[0].localeCompare(b[0], "en", { sensitivity: "base" }));
-        tiles.push({
-          icon: label.slice(0, 1), bg: "#E6F4F5", fg: "#0F4C5C",
-          name: label, count: fmtUnit(matched.length, "work"),
-          onClick: () => {
-            if (!matched.length) return;
-            openSheet(label, matched.map(([w, info]) => {
-              const mensTag = state.lang === "en" ? "MEN'S" : (state.lang === "zh" ? "MEN'S馆" : "MEN'S館");
-              const bothTag = state.lang === "en" ? "Both" : (state.lang === "zh" ? "本馆・MEN'S" : "本館・MEN'S");
-              const shopTag = info.items.length
-                ? fmtUnit(info.items.length, "shelf")
-                : (info.shop && info.shop.includes("MEN")
-                    ? (info.shop.includes("本館") ? bothTag : mensTag)
-                    : (state.lang === "en" ? "Honkan" : (state.lang === "zh" ? "本馆" : "本館")));
-              return {
-                label: w,
-                rawJa: info.rawJa || w,
-                count: shopTag,
-                onSelect: () => {
-                  if (info.items.length) highlightAndAnnounce(info.items, w);
-                  else { searchInput.value = w; runSearch(true); }
-                }
-              };
-            }));
+      if (state.lang === "zh") {
+        const zhCatDefs = [
+          { icon: "游", name: "热门手游・游戏", bg: "#DBEAFE", fg: "#1D4ED8", test: (w, info) => /原神|蔚蓝|碧蓝|崩坏|星穹|绝区零|明日方舟|Fate|FGO|赛马娘|第五人格|宝可梦|东方|妮姬|NIKKE|碧蓝航线|舰队|阴阳师|公主连结|火焰纹章|女神异闻录|塞尔达|最终幻想|怪物猎人|斯普拉遁|星之卡比|马力欧|马里奥|任天堂|尼尔|炼金工房|弹丸论破|逆转裁判|英雄传说|轨迹|世界计划|鸣潮|恋与|光与夜|重返未来|未定事件|食物语|刀剑乱舞|迪士尼扭曲|催眠麦克风|偶像梦幻祭|アイマス|偶像大师|游戏王|数码宝贝|传说|王国之心|洛克人|恶魔城|生化危机|街头霸王|鬼泣/i.test(w + " " + (info.rawJa || "")) },
+          { icon: "V", name: "VTuber・音乐・声优", bg: "#EDE9FE", fg: "#6D28D9", test: (w, info) => /hololive|ホロライブ|彩虹社|にじさんじ|VSPO|ぶいすぽ|初音|ミク|ボカロ|Vocaloid|世界计划|プロセカ|Love Live|ラブライブ|BanG Dream|バンドリ|偶像大师|アイドルマスター|歌王子|うたプリ|アイナナ|IDOLiSH7|A3!|声优|声優|2\.5次元|歌い手|すとぷり|いれいす|騎士A|実況|实况|VTuber|VShojo|Neo-Porte|あおぎり|のりプロ|ななしいんく|にじ|＝LOVE|アイドル|音乐|バンド/i.test(w + " " + (info.rawJa || "")) },
+          { icon: "美", name: "画师・美少女 (MEN'S馆)", bg: "#FCE7F3", fg: "#BE185D", test: (w, info) => (info.shop && info.shop.includes("MEN") && !info.shop.includes("本館")) || /老师|先生|柚子社|ゆずソフト|KEY|rurudo|时雨羽衣|しぐれうい|カントク|三嶋くろね|珈琲貴族|てぃんくる|Tony|深崎暮人|美少女|抱枕|挂画|同人|Type-Moon|型月|AQUAPLUS|传颂之物|うたわれるもの|あかべぇ|枕|ケロQ|Purple|HOOKSOFT|SMEE|ASa|まどそふと|ぱれっと|ALICESOFT|エルフ|Leaf|Navel|Nitro|フロントウイング|戯画|CIRCUS|みなとそふと|SAGA|ビジュアルアーツ/i.test(w + " " + (info.rawJa || "")) },
+          { icon: "漫", name: "热门动画・漫画", bg: "#FEF3C7", fg: "#B45309", test: (w, info) => /海贼王|ONE PIECE|鬼灭|咒术|排球|ハイキュー|蓝色监狱|ブルーロック|柯南|コナン|芙莉莲|フリーレン|我推|推しの子|吉伊|ちいかわ|间谍过家家|SPY|电锯人|チェンソー|进击的巨人|進撃|我的英雄学院|ヒロアカ|文豪野犬|文スト|银魂|銀魂|死神|BLEACH|火影|NARUTO|龙珠|ドラゴンボール|全职猎人|HUNTER|网球王子|テニプリ|黑子的篮球|黒子|家庭教师|リボーン|东京复仇者|東リベ|孤独摇滚|ぼっち|药屋|薬屋|转生史莱姆|転スラ|无职转生|Re:从零|リゼロ|刀剑神域|SAO|魔禁|超电磁炮|约会大作战|デート|五等分|辉夜|かぐや|地缚少年|花子君|鬼灯|夏目|魔道祖师|天官赐福|排球|灌篮高手|幽游白书|犬夜叉|美少女战士|魔卡少女樱|光之美少女|假面骑士|奥特曼|高达|ガンダム|EVA|新世纪福音战士|鲁路修|银魂|JOJO|ジョジョ|一拳超人|灵能百分百|葬送|坂本|怪兽8号|胆大党|ダンダダン|迷宫饭|ダンジョン飯|防风少年|WIND BREAKER|排球|小排球|三丽鸥|サンリオ|星之卡比|宝可梦/i.test(w + " " + (info.rawJa || "")) },
+          { icon: "全", name: "其他・英文字母 (A–Z)", bg: "#E6F4F5", fg: "#0F4C5C", test: () => true }
+        ];
+        const assigned = new Set();
+        for (const cat of zhCatDefs) {
+          const matched = [];
+          for (const [w, info] of workMap.entries()) {
+            if (assigned.has(w)) continue;
+            if (cat.test(w, info)) {
+              assigned.add(w);
+              matched.push([w, info]);
+            }
           }
-        });
+          matched.sort((a, b) => a[0].localeCompare(b[0], "zh-Hans-CN"));
+          tiles.push({
+            icon: cat.icon, bg: cat.bg, fg: cat.fg,
+            name: cat.name, count: fmtUnit(matched.length, "work"),
+            onClick: () => {
+              if (!matched.length) return;
+              openSheet(cat.name, matched.map(([w, info]) => {
+                const shopTag = info.items.length
+                  ? fmtUnit(info.items.length, "shelf")
+                  : (info.shop && info.shop.includes("MEN")
+                      ? (info.shop.includes("本館") ? "本馆・MEN'S" : "MEN'S馆")
+                      : "本馆");
+                return {
+                  label: w, rawJa: info.rawJa || w, count: shopTag,
+                  onSelect: () => {
+                    if (info.items.length) highlightAndAnnounce(info.items, w);
+                    else { searchInput.value = w; runSearch(true); }
+                  }
+                };
+              }));
+            }
+          });
+        }
+      } else {
+        for (const [label, re] of groups) {
+          const matched = Array.from(workMap.entries()).filter(([w]) => re.test(state.lang === "ja" ? getKanaKey(w) : w));
+          if (state.lang === "en") matched.sort((a, b) => a[0].localeCompare(b[0], "en", { sensitivity: "base" }));
+          tiles.push({
+            icon: label.slice(0, 1), bg: "#E6F4F5", fg: "#0F4C5C",
+            name: label, count: fmtUnit(matched.length, "work"),
+            onClick: () => {
+              if (!matched.length) return;
+              openSheet(label, matched.map(([w, info]) => {
+                const mensTag = state.lang === "en" ? "MEN'S" : "MEN'S館";
+                const bothTag = state.lang === "en" ? "Both" : "本館・MEN'S";
+                const shopTag = info.items.length
+                  ? fmtUnit(info.items.length, "shelf")
+                  : (info.shop && info.shop.includes("MEN")
+                      ? (info.shop.includes("本館") ? bothTag : mensTag)
+                      : (state.lang === "en" ? "Main" : "本館"));
+                return {
+                  label: w,
+                  rawJa: info.rawJa || w,
+                  count: shopTag,
+                  onSelect: () => {
+                    if (info.items.length) highlightAndAnnounce(info.items, w);
+                    else { searchInput.value = w; runSearch(true); }
+                  }
+                };
+              }));
+            }
+          });
+        }
       }
     }
 
@@ -8379,7 +8423,7 @@
             ? `<strong>K-BOOKS 秋叶原本馆・秋叶原MEN'S馆</strong><br>〒101-0021 东京都千代田区外神田1-15-16 <strong>秋叶原无线电会馆 3F</strong><br>JR秋叶原站 电器街口步行约1分钟`
             : `<strong>K-BOOKS 秋葉原本館・秋葉原MEN'S館</strong><br>〒101-0021 東京都千代田区外神田1-15-16 <strong>秋葉原ラジオ会館 3F</strong><br>JR秋葉原駅 電気街口より徒歩約1分`);
       const taxHighlight = (isEn || isZh)
-        ? `<div class="rule-item warn" style="margin-bottom:10px;"><div style="width:100%;"><strong>${isEn ? "Tax-Free Shopping:" : "免税购物提示："}</strong> ${isEn ? "Availability varies by item/period. Please show your physical passport (photos not accepted) and confirm with cashier staff before payment (no post-checkout refunds)." : "免税服务因商品与时期而异，请在结账前出示护照原件（照片不可）并向收银员确认（结账后不可补办退税）。"}<div class="store-tax-grid"><button type="button" id="taxAskStaffBtn" class="spot-btn">${isEn ? "Ask: Tax-Free?" : "出示：可以免税吗？"}</button><button type="button" id="qrAskStaffBtn" class="spot-btn">${isEn ? "Ask: Alipay/WeChat" : "出示：支付宝/微信？"}</button></div></div></div>`
+        ? `<div class="rule-item warn" style="margin-bottom:10px;"><div style="width:100%;"><strong>${isEn ? "Tax-Free Shopping:" : "免税购物提示："}</strong> ${isEn ? "Japan's standard Tax-Free threshold is ¥5,000+ (tax-excluded, same-day; availability varies by item/period). Please show your physical passport (photos not accepted) and confirm with cashier staff before payment (no post-checkout refunds)." : "日本一般免税标准为当日不含税满 5,000 日元起（具体适用商品与时期以店内为准）。请在结账前出示本人护照原件（照片不可）并向收银员确认（结账后不可补办退税）。"}<div class="store-tax-grid"><button type="button" id="taxAskStaffBtn" class="spot-btn">${isEn ? "Ask: Tax-Free?" : "出示：可以免税吗？"}</button><button type="button" id="qrAskStaffBtn" class="spot-btn">${isEn ? "Ask: Alipay/WeChat" : "出示：支付宝/微信？"}</button>${isZh ? `<button type="button" id="unionAskStaffBtn" class="spot-btn">出示：银联卡？</button>` : ""}</div></div></div>`
         : "";
       const zhTopPayHtml = isZh
         ? `<div class="pay-cat-title">中国游客常用支付</div>
@@ -8465,6 +8509,12 @@
         "",
         "すみません、<br>Alipay / WeChatは<br>使えますか？",
         isEn ? '"Excuse me, can I pay with Alipay or WeChat Pay?"' : '“请问可以使用支付宝或微信支付吗？”'
+      );
+      const unionBtn = document.getElementById("unionAskStaffBtn");
+      if (unionBtn) unionBtn.onclick = () => openStaffPhraseModal(
+        "",
+        "すみません、<br>銀聯カード（UnionPay）は<br>使えますか？",
+        '“请问可以使用银联卡吗？”'
       );
     }
   }
