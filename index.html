@@ -2456,12 +2456,23 @@
   @media (max-width: 1023px) {
     .left-overlay-wrap { left: 10px !important; right: 10px !important; width: auto !important; max-width: none !important; }
     .controls-col { width: 100% !important; max-width: none !important; }
+    .app-toast {
+      left: 10px !important;
+      right: 64px !important;
+      max-width: none !important;
+      transform: translateY(8px) !important;
+      text-align: left;
+    }
+    .app-toast.show { transform: translateY(0) !important; }
     .left-tab-btn { min-height: 35px; padding: 5px 7px; }
     .hot-tag { min-height: 30px; padding: 4px 10px; font-size: 11.5px; font-weight: 600; }
     .search-clear { width: 28px; height: 28px; font-size: 14px; }
     .drawer-close { min-height: 34px; padding: 4px 12px; }
     .preset-btn { min-height: 32px; padding: 4px 10px; }
     .seg-btn { min-height: 30px; min-width: 28px; }
+  }
+  @media (min-width: 1024px) {
+    .here-banner { left: calc(50% + 175px); }
   }
   @media (max-height: 460px) and (max-width: 960px) {
     .left-overlay-wrap { max-width: min(300px, calc(50% - 14px)); }
@@ -2756,8 +2767,8 @@
       buyTip: "当日19:00迄戻り・本人確認書類必須（査定無料・ビル入館19:50迄）",
       tourStatus: (n, m, s) => `行きたいリスト ${n}箇所の最短巡回ルート（合計 約${m}m・徒歩${s}秒）`,
       infoTitle: "マップの使い方・店舗案内",
-      infoHtml: `<div class="info-sec" style="background:#FFFBF2;border-color:#F59E0B;"><strong>かんたん3ステップ使い方</strong><br>① 上の<strong>検索窓</strong>または<strong>作品／設備／50音</strong>から作品・レジ・買取を選ぶ<br>② レジ・買取や配置済みの棚は<strong>「行き方を見る」</strong>で道順を表示（棚位置が変動する作品は店員へ聞く画面を表示）<br>③ 気になる作品を<strong>「☆保存」</strong>すると<strong>最短巡回ルート</strong>を自動作成！</div>
-        <div class="info-sec"><strong>右下マップボタンの意味</strong><br>・<strong>◎ 現在地</strong>：今いる近くの棚・柱をタップして出発地に設定<br>・<strong>🧭 方位</strong>：スマホの向きに合わせて方向を表示<br>・<strong>＋ / −</strong>：マップを拡大・縮小 ／ <strong>↻ 全体</strong>：全体表示へリセット<br>・<strong>3D表示</strong>：ドラッグで回転、長押しスワイプで移動<span class="pc-only-hint">（PCは矢印キー回転・+/-拡大縮小・Shift+ドラッグ移動・北コンパスクリックで北向きリセット）</span></div>
+      infoHtml: `<div class="info-sec" style="background:#FFFBF2;border-color:#F59E0B;"><strong>かんたん3ステップ使い方</strong><br>① 上の<strong>検索窓</strong>または<strong>作品／設備／50音</strong>から作品・レジ・買取を選ぶ<br>② レジ・買取や配置済みの棚は<strong>「ルート案内」</strong>で道順を表示（棚位置が変動する作品は店員へ聞く画面を表示）<br>③ 気になる作品を<strong>「行きたいに追加」</strong>すると<strong>最短巡回ルート</strong>を自動作成！</div>
+        <div class="info-sec"><strong>右下マップボタンの意味</strong><br>・<strong>◎ 現在地</strong>：今いる近くの棚・柱をタップして出発地に設定<br>・<strong>方位</strong>：スマホの向きに合わせて方向を表示<br>・<strong>＋ / −</strong>：マップを拡大・縮小 ／ <strong>↻ 全体</strong>：全体表示へリセット<br>・<strong>3D表示</strong>：ドラッグで回転、長押しスワイプで移動<span class="pc-only-hint">（PCは矢印キー回転・+/-拡大縮小・Shift+ドラッグ移動・北コンパスクリックで北向きリセット）</span></div>
         <div class="info-sec"><strong>K-BOOKS 秋葉原本館・秋葉原MEN'S館</strong><br>〒101-0021 東京都千代田区外神田1-15-16 <strong>秋葉原ラジオ会館 3F</strong>（JR秋葉原駅 電気街口より徒歩約1分）<br><strong>営業時間</strong>：平日 12:00〜20:00 ／ 土日祝 11:30〜20:00（ビル入館締切 19:50）</div>
         <div class="info-sec"><strong>お支払い・買い取りのご案内</strong><br>・<strong>決済</strong>：現金・クレカ（銀聯含）・交通系IC・電子マネー・QR決済対応（全ブランド一覧は下部<strong>「店舗・決済」</strong>タブへ）。<br>・<strong>買取</strong>：1点から査定無料（要本人確認書類／<strong>当日19:00迄</strong>戻り・詳細は下部<strong>「買取」</strong>タブへ）。</div>
         <div class="info-sec" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"><a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" style="color:#111827;font-weight:800;">秋葉原本館 公式</a><a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener" style="color:#E11D48;font-weight:800;">MEN'S館 公式</a></div>`,
@@ -2805,18 +2816,18 @@
       wishTitle: "Saved Checklist", wishEmpty: "Tap 'Save' on any spot or title to build your store checklist.",
       wishShowAll: "Show All on Map", wishTourBtn: "Best Tour Route", wishClear: "Clear", histLbl: "Recent:",
       shopAll: "All", shopHonkan: "Honkan", shopMens: "MEN'S",
-      demoBtnOff: "Sample Layout (16 Titles)", demoBtnOn: "Sample ON (Restore Live)",
-      demoNotice: "[Demo Mode] Showing sample layout of 16 popular titles. Open '?' at top-right to switch back.",
+      demoBtnOff: "Example Shelf Map (16 Titles)", demoBtnOn: "Example Map ON (Restore Live)",
+      demoNotice: "[Demo Mode] Showing example shelf layout of 16 popular titles. Open '?' at top-right to switch back.",
       payTip: "Cash, Cards (incl. UnionPay), Suica/IC & QR Pay accepted. Tax-Free: show original passport before payment. Line up along the red Cashier Line arrows (QR may not work at MEN'S).",
       queueLbl: "Cashier Line", queueShort: "Overflow Line",
       buyTip: "Free appraisal (ID required). Please return to the store by 19:00 if holding a call ticket (Building entry until 19:50).",
       tourStatus: (n, m, s) => `Best tour route for ${n} spots (Total ~${m}m, ${s}s walk)`,
       infoTitle: "How to Use & Store Guide",
       infoHtml: `<div class="info-sec" style="background:#FFFBF2;border-color:#F59E0B;"><strong>Quick 3-Step Guide</strong><br>1. Search a title, cashier, or facility from the top bar or <strong>A–Z</strong>.<br>2. Tap <strong>Show Route</strong> on facilities &amp; pinned shelves for walking directions (rotating titles show a Japanese staff-ask card).<br>3. Tap <strong>☆ Save</strong> on multiple spots to build the <strong>Best Tour Route</strong>.</div>
-        <div class="info-sec"><strong>Map Buttons (Bottom-Right)</strong><br>• <strong>◎ Here</strong>: Tap a nearby shelf/pillar to set your current location.<br>• <strong>🧭 Compass</strong>: Show phone compass heading. • <strong>＋ / −</strong>: Zoom. • <strong>↻ Fit</strong>: Full map.<br>• <strong>3D View</strong>: Drag to rotate 360°, hold & swipe to pan.</div>
+        <div class="info-sec"><strong>Map Buttons (Bottom-Right)</strong><br>• <strong>◎ Here</strong>: Tap a nearby shelf/pillar to set your current location.<br>• <strong>Compass</strong>: Show phone compass heading. • <strong>＋ / −</strong>: Zoom. • <strong>↻ Fit</strong>: Full map.<br>• <strong>3D View</strong>: Drag to rotate 360°, hold & swipe to pan.</div>
         <div class="info-sec"><strong>K-BOOKS Akihabara Honkan & MEN'S</strong><br><strong>Akihabara Radio Kaikan 3F</strong> (1 min walk from JR Akihabara Sta. Electric Town Exit)<br>• <strong>Honkan</strong>: Main Anime, VTuber &amp; Game Goods Store &nbsp;/&nbsp; <strong>MEN'S</strong>: Visual Novels, Illustrators &amp; 18+ Area (same 3F floor)<br><strong>Hours</strong>: Weekdays 12:00–20:00 / Weekends & Holidays 11:30–20:00 (Last entry 19:50)</div>
         <div class="info-sec"><strong>Payment & Tax-Free Info</strong><br>• <strong>Payment</strong>: Cash, VISA / Mastercard / JCB / AMEX / Diners / Discover / UnionPay, Suica/PASMO, QUICPay / iD / Edy / WAON / nanaco, Apple/Google Pay, PayPay / d-barai / au PAY / merpay / Rakuten Pay / Alipay / WeChat Pay.<br>• <strong>Tax-Free</strong>: Availability varies; please show your physical passport (no photos) & confirm with cashier before payment (no post-checkout refunds).</div>
-        <div class="info-sec" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"><a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener noreferrer" style="color:#111827;font-weight:800;">Honkan Official</a><a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener noreferrer" style="color:#E11D48;font-weight:800;">MEN'S Official</a></div>`,
+        <div class="info-sec" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"><a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener noreferrer" style="color:#111827;font-weight:800;">Main Store Official</a><a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener noreferrer" style="color:#E11D48;font-weight:800;">MEN'S Official</a></div>`,
       kinds: { "棚": "Shelf", "柱": "Pillar", "レジ・カウンター": "Cashier", "買い取りカウンター": "Buyback", "作業カウンター": "Counter", "エスカレーター": "Escalator", "階段": "Stairs", "エレベーター": "Elevator" },
       shortKinds: { "レジ・カウンター": "Pay", "買い取りカウンター": "Sell", "階段": "Stairs" },
       flows: { "上階へ": "To 4F", "下階へ": "To 2F", "下から到着": "From 2F", "上から到着": "From 4F", "上下共用": "Up/Down" },
@@ -3954,13 +3965,14 @@
     const pts = getRoutePoints();
     const sp = state.activeSpot;
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    if (pts && pts.length) {
+    const hasRoute = Boolean(pts && pts.length >= 2);
+    if (hasRoute) {
       for (const p of pts) {
         minX = Math.min(minX, p.x); minY = Math.min(minY, p.y);
         maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y);
       }
     }
-    if (sp && sp.items && sp.items.length) {
+    if (sp && sp.items && sp.items.length && (!hasRoute || sp.items.length <= 4)) {
       for (const it of sp.items) {
         minX = Math.min(minX, it.x); minY = Math.min(minY, it.y);
         maxX = Math.max(maxX, it.x + it.w); maxY = Math.max(maxY, it.y + it.h);
@@ -3968,10 +3980,18 @@
     }
     if (!Number.isFinite(minX)) return;
     const cardH = (window.innerWidth < 1024 && spotCard && spotCard.classList.contains("show"))
-      ? Math.min(320, Math.max(180, spotCard.getBoundingClientRect().height + 24))
+      ? Math.min(280, Math.max(160, spotCard.getBoundingClientRect().height + 16))
       : 0;
-    const pad = (state.tourStops && state.tourStops.length >= 2) ? 1400 : 2200;
+    const pad = (state.tourStops && state.tourStops.length >= 2) ? 1400 : 1800;
     fitBounds(minX, minY, maxX, maxY, pad, cardH);
+    const maxW = CANVAS_W * 1.24;
+    if (state.vb.w > maxW) {
+      const ratio = maxW / state.vb.w;
+      const cx = state.vb.x + state.vb.w / 2;
+      const cy = state.vb.y + state.vb.h / 2;
+      state.vb = { x: cx - maxW / 2, y: cy - (state.vb.h * ratio) / 2, w: maxW, h: state.vb.h * ratio };
+      renderMap();
+    }
   }
 
   function fitView(isPrint = false) {
@@ -5159,9 +5179,15 @@
       }
     }
     const staSideLbl = state.lang === "en" ? "▼ JR Akihabara Sta. (Electric Town Exit) Side" : (state.lang === "zh" ? "▼ JR秋叶原站（电器街口）方向" : "▼ JR秋葉原駅 電気街口側");
-    const floorStoreHint = state.lang === "en" ? "3F: Main Store (Honkan) & MEN'S (18+ Area) — Same Floor" : (state.lang === "zh" ? "3F：秋叶原本馆・MEN'S馆（18+区）同层" : "3F：秋葉原本館・MEN'S館（同フロア）");
-    zoneLayer += `<text x="${Math.round(CANVAS_W * 0.5)}" y="880" font-size="340" font-weight="800" text-anchor="middle" fill="#64748B" opacity="0.68" pointer-events="none">${escHtml(floorStoreHint)}</text>`;
-    zoneLayer += `<text x="${Math.round(CANVAS_W * 0.5)}" y="${CANVAS_H - 420}" font-size="360" font-weight="800" text-anchor="middle" fill="#475569" opacity="0.72" pointer-events="none">${escHtml(staSideLbl)}</text>`;
+    const floorStoreHint = state.lang === "en" ? "Radio Kaikan 3F · Main Store (Honkan) & MEN'S (18+)" : (state.lang === "zh" ? "无线电会馆3F · 秋叶原本馆・MEN'S馆（18+区）" : "ラジオ会館3F：秋葉原本館・MEN'S館（同フロア）");
+    const topPillW = state.lang === "en" ? 16800 : 14800;
+    const botPillW = state.lang === "en" ? 15200 : 10800;
+    const edgeFs = state.lang === "en" ? 510 : 560;
+    const midX = Math.round(CANVAS_W * 0.5);
+    zoneLayer += `<rect x="${midX - topPillW / 2}" y="260" width="${topPillW}" height="960" rx="480" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="50" opacity="0.96" pointer-events="none"/>`;
+    zoneLayer += `<text x="${midX}" y="910" font-size="${edgeFs}" font-weight="800" text-anchor="middle" fill="#1E293B" opacity="0.96" pointer-events="none">${escHtml(floorStoreHint)}</text>`;
+    zoneLayer += `<rect x="${midX - botPillW / 2}" y="${CANVAS_H - 1180}" width="${botPillW}" height="960" rx="480" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="50" opacity="0.96" pointer-events="none"/>`;
+    zoneLayer += `<text x="${midX}" y="${CANVAS_H - 530}" font-size="${edgeFs}" font-weight="800" text-anchor="middle" fill="#0F172A" opacity="0.96" pointer-events="none">${escHtml(staSideLbl)}</text>`;
     let out = `
       <rect x="440" y="440" width="${CANVAS_W}" height="${CANVAS_H}" rx="420" fill="#0F172A" opacity="0.10" pointer-events="none"/>
       <rect x="0" y="0" width="${CANVAS_W}" height="${CANVAS_H}" rx="420" fill="#FFFFFF" stroke="#334155" stroke-width="${sw * 2.0}"/>
