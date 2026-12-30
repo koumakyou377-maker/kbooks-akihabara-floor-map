@@ -2576,15 +2576,24 @@
     padding: 0 2px;
     border-radius: 3px;
   }
-  .staff-phrase-modal {
-    border: 1px solid #E2E8F0 !important;
+  .staff-phrase-card {
+    border: 1px solid #CBD5E1 !important;
     box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22) !important;
+  }
+  .controls-drawer {
+    border: 1px solid #CBD5E1 !important;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16) !important;
   }
   .info-modal-actions {
     box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.06);
   }
-  #spotCard:focus:not(:focus-visible) {
+  #spotCard:focus,
+  #spotCard:focus-visible {
     outline: none !important;
+  }
+  .map-viewport:has(.controls-drawer.open) .back-portal-pill {
+    opacity: 0;
+    pointer-events: none;
   }
   @media (max-width: 1023px) {
     .preset-3d-bar {
@@ -2795,7 +2804,7 @@
       </div>
 
       <div id="firstHintPill" class="first-hint-pill">レジ・買取をタップ、または上から作品・設備をさがせます</div>
-      <button id="backPortalPill" class="back-portal-pill" type="button"></button>
+      <button id="backPortalPill" class="back-portal-pill" type="button" aria-label="元の画面に戻る"></button>
       <svg id="svg" role="img" aria-label="店内フロアマップ"></svg>
       <canvas id="isoCanvas" aria-label="3D店内フロアマップ"></canvas>
       <div id="preset3dBar" class="preset-3d-bar" aria-label="3D視点プリセット">
@@ -4395,7 +4404,7 @@
 
     const hasHi = state.highlightIds.size > 0;
     const hiSig = hasHi ? Array.from(state.highlightIds).join(",") : "";
-    const cacheKey = `${pw}x${ph}|${state.yaw3d.toFixed(2)}|${state.pitch3d.toFixed(2)}|${state.zoom3d.toFixed(3)}|${Math.round(state.panX3d)}|${Math.round(state.panY3d)}|${hiSig}`;
+    const cacheKey = `${pw}x${ph}|${state.yaw3d.toFixed(2)}|${state.pitch3d.toFixed(2)}|${state.zoom3d.toFixed(3)}|${Math.round(state.panX3d)}|${Math.round(state.panY3d)}|${spotCardOpenMob3d ? 1 : 0}|${hiSig}`;
 
     const drawFloorAndShadows = () => {
       ctx.globalAlpha = 1;
@@ -5250,7 +5259,7 @@
       for (const [disp, g] of wg3d.entries()) {
         candidates.push({
           id: g.id,
-          priority: g.hi ? 1 : 3,
+          priority: g.hi ? 1 : (state.demoMode ? 1.5 : 3),
           x: g.sx / g.cnt, y: g.sy / g.cnt, z: g.hi ? 2450 : 1950,
           text: disp.length > 11 ? disp.slice(0, 10) + "…" : disp,
           col: g.col, bg: g.hi ? "#FFF8D6" : "rgba(255,255,255,0.93)", border: g.hi ? "#E61E4D" : "#111318"
@@ -6685,18 +6694,6 @@
                 { label: t.allShow, count: `${list.length}${t.unitLane}`, onSelect: () => highlightAndAnnounce(list, label, kind) },
                 ...list.map(e => ({ label: e.flow ? trFlow(e.flow) : label, count: `1${t.unitLane}`, onSelect: () => highlightAndAnnounce([e], `${label} (${e.flow ? trFlow(e.flow) : ""})`) }))
               ]);
-            } else if ((kind === "買い取りカウンター" || kind === "レジ・カウンター") && list.length > 1) {
-              const sortedCounters = list.slice().sort((a, b) => (a.autoNo || 999) - (b.autoNo || 999));
-              const groupedC = new Map();
-              for (const c of sortedCounters) {
-                const nm = getFacilityDisplayName(c, false);
-                if (!groupedC.has(nm)) groupedC.set(nm, []);
-                groupedC.get(nm).push(c);
-              }
-              openSheet(label, [
-                { label: t.allShow, count: fmtUnit(sortedCounters.length, "spot"), onSelect: () => highlightAndAnnounce(sortedCounters, label, kind) },
-                ...Array.from(groupedC.entries()).map(([nm, arr]) => ({ label: nm, count: fmtUnit(arr.length, "spot"), onSelect: () => highlightAndAnnounce(arr, nm) }))
-              ]);
             } else if (list.length > 0) {
               highlightAndAnnounce(list, label, kind);
             }
@@ -7083,7 +7080,7 @@
         : (isCheki
             ? `<div style="margin-top:6px;padding:8px 10px;background:#FFF1F2;border:1.5px solid #E61E4D;border-radius:8px;font-size:12px;color:#111318;">${state.lang === "en" ? "Note: <strong>Cheki (polaroid) buyback is NOT available</strong> at K-BOOKS Akihabara Main Store (Honkan). (VTuber Cheki goods are sold in each title's section.)" : (state.lang === "zh" ? "提示：<strong>秋叶原本馆不受理拍立得（Cheki）回收</strong>。（VTuber拍立得商品请在各作品专区查找）" : "ご案内：<strong>秋葉原本館ではチェキの買取は行っておりません。</strong>（販売品は各作品コーナーにございます）")}<div style="margin-top:6px;"><button type="button" id="searchBuyRuleBtn" class="spot-btn" style="font-size:11.5px;padding:4px 10px;">${escHtml(buyRuleBtnLbl)}</button></div></div>`
             : (isBuyIdRule
-                ? `<div style="margin-top:6px;padding:8px 10px;background:#FFF8D6;border:1.5px solid #F59E0B;border-radius:8px;font-size:12px;color:#111318;">${state.lang === "en" ? "Looking for <strong>Buyback ID / Passport / Minor rules</strong>? Original valid Japanese residential ID is required for buyback. For <strong>Tax-Free shopping</strong>, show your physical passport (no photos) before checkout." : (state.lang === "zh" ? "查找<strong>回收身份证件・护照・未成年人规则</strong>？回收须出示有效期内含日本现住址的证件原件。<strong>免税结账</strong>亦请出示本人实体护照原件（照片无效）。" : "<strong>買取の本人確認書類・パスポート補完・18歳未満（保護者同意書）ルール</strong>は「買取案内」タブでご確認いただけます。" + (isPassportQ ? "免税（Tax-Free）利用時はお会計前に原本をご提示ください。" : ""))}<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;"><button type="button" id="searchBuyIdBtn" class="spot-btn" style="font-size:11.5px;padding:4px 10px;">${escHtml(buyIdBtnLbl)}</button>${(isPassportQ || state.lang !== "ja") ? `<button type="button" id="searchTaxStoreBtn" class="spot-btn" style="font-size:11.5px;padding:4px 10px;">${escHtml(taxStoreBtnLbl)}</button>` : ""}</div></div>`
+                ? `<div style="margin-top:6px;padding:8px 10px;background:#FFF8D6;border:1.5px solid #F59E0B;border-radius:8px;font-size:12px;color:#111318;">${state.lang === "en" ? "Looking for <strong>Buyback ID / Passport / Minor rules</strong>? Original valid Japanese residential ID is required for buyback. For <strong>Tax-Free shopping</strong>, show your physical passport (no photos) before checkout." : (state.lang === "zh" ? "查找<strong>回收身份证件・护照・未成年人规则</strong>？回收须出示有效期内含日本现住址的证件原件。<strong>免税结账</strong>亦请出示本人实体护照原件（照片无效）。" : "<strong>買取の本人確認書類・パスポート補完・18歳未満（保護者同意書）ルール</strong>は「買取」タブでご確認いただけます。" + (isPassportQ ? "免税（Tax-Free）利用時はお会計前に原本をご提示ください。" : ""))}<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;"><button type="button" id="searchBuyIdBtn" class="spot-btn" style="font-size:11.5px;padding:4px 10px;">${escHtml(buyIdBtnLbl)}</button>${(isPassportQ || state.lang !== "ja") ? `<button type="button" id="searchTaxStoreBtn" class="spot-btn" style="font-size:11.5px;padding:4px 10px;">${escHtml(taxStoreBtnLbl)}</button>` : ""}</div></div>`
                 : (isGoodsType
                     ? `<div style="margin-top:6px;padding:8px 10px;background:#F0F9FF;border:1.5px solid #0284C7;border-radius:8px;font-size:12px;color:#0F172A;">${state.lang === "en" ? "Tip: Items are organized by title/franchise rather than item type. Try searching a series name:" : (state.lang === "zh" ? "提示：店内按作品分类陈列而非按周边种类，点击下方热门作品试试：" : "ヒント：グッズは種類別ではなく「作品別」に並んでいます。作品名で検索してみてください：")}${goodsChipsHtml}</div>`
                     : `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;"><button type="button" id="noMatchAskStaffBtn" class="spot-btn" style="font-size:11.5px;padding:5px 11px;background:#FFFBF2;">${escHtml(askZeroLbl)}</button><button type="button" id="noMatchWishBtn" class="spot-btn" style="font-size:11.5px;padding:5px 11px;">${escHtml(saveZeroLbl)}</button></div>`))));
@@ -7101,7 +7098,7 @@
             if (cf.includes(fzQ.slice(i, i + 2))) matchBigrams++;
           }
           const ratio = matchBigrams / Math.max(1, fzQ.length - 1);
-          return ratio >= 0.55 ? Math.round(ratio * 70) : 0;
+          return ratio >= 0.62 ? Math.round(ratio * 70) : 0;
         };
         for (const kb of KBOOKS_AKIHABARA_TITLES) {
           const d = lookupOfficialTitle(kb.t);
@@ -7372,7 +7369,7 @@
         const s = String(entry.key || "");
         const qClean = String(rawQ || "").normalize("NFKC").trim();
         if (!qClean || qClean.length < 1) return escHtml(s);
-        const normChar = ch => ch.normalize("NFKC").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+        const normChar = ch => ch.normalize("NFKC").normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
         const qMapped = Array.from(qClean).map(normChar).join("");
         const chars = Array.from(s);
         const sMapped = chars.map(normChar).join("");
@@ -8391,6 +8388,16 @@
     const prevTab = state.portalTab !== "map" ? state.portalTab : "";
     returnPortalTab = prevTab;
     switchPortalTab("map", Boolean(prevTab));
+    const normW = normalizeSearchText(workName);
+    const pinned = state.items.filter(it => it.kind === "棚" && it.work && (it.work === workName || normalizeSearchText(it.work) === normW));
+    if (pinned.length) {
+      const dispLbl = getLocalizedWork(pinned[0]) || workName;
+      state.showRoute = true;
+      highlightAndAnnounce(pinned, dispLbl);
+      if (!state.isoMode) fitRouteInSafeArea();
+      if (window.innerWidth < 1024) setDrawerOpen(false);
+      return;
+    }
     const d = lookupOfficialTitle(workName);
     const locQ = (state.lang === "en" && d?.en) ? d.en : ((state.lang === "zh" && d?.zh) ? d.zh : workName);
     searchInput.value = locQ;
