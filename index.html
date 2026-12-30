@@ -1458,7 +1458,9 @@
     background: #FFFBF2;
     margin-bottom: 6px;
   }
-  .wish-item-wrap.done { opacity: 0.65; background: #F1F5F9; }
+  .wish-item-wrap.done { background: #F1F5F9; border-color: #CBD5E1; }
+  .wish-item-wrap.done .wish-name { opacity: 0.68; }
+  .wish-item-wrap.done .wish-memo-add { color: #334155; border-color: #94A3B8; }
   .wish-item-wrap .wish-item { border: none; padding: 0; margin: 0; background: transparent; }
   .wish-item-wrap input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
   .wish-item-wrap [data-wdel] { min-width: 30px; min-height: 30px; display: inline-flex; align-items: center; justify-content: center; }
@@ -2362,12 +2364,12 @@
   .wish-memo-add {
     align-self: flex-start;
     margin-top: 2px;
-    padding: 3px 10px;
-    min-height: 28px;
+    padding: 4px 11px;
+    min-height: 32px;
     border-radius: 999px;
-    border: 1px dashed #CBD5E1;
+    border: 1px dashed #94A3B8;
     background: transparent;
-    color: #64748B;
+    color: #475569;
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
@@ -2595,12 +2597,23 @@
   }
   .wish-sticky-actions {
     position: sticky;
-    top: 38px;
+    top: 28px;
     z-index: 4;
     background: #FFFFFF;
-    padding: 4px 0 8px;
-    margin-bottom: 6px;
-    border-bottom: 1px solid #F1F5F9;
+    margin: 0 -11px 8px;
+    padding: 8px 11px 8px;
+    border-bottom: 1px solid #E2E8F0;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05);
+  }
+  @media (max-width: 768px) {
+    .wish-sticky-actions .spot-btn { min-height: 40px; }
+  }
+  @media (max-width: 440px) {
+    #portalNewsView .news-arrival .spot-btn {
+      padding: 6px 8px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
   }
   #infoHelpBtn {
     border: 1px solid #CBD5E1 !important;
@@ -3637,6 +3650,8 @@
       state.showRoute = true;
       highlightAndAnnounce(nodes[0].items, nodes[0].label, nodes[0].wish.facilityKind || "", { unplacedWishes });
       if (!state.isoMode) fitRouteInSafeArea();
+      if (typeof setDrawerOpen === "function") setDrawerOpen(false);
+      setTimeout(() => { if (typeof setDrawerOpen === "function") setDrawerOpen(false); }, 0);
       return;
     }
     // 最近傍法で最短巡回順序を算出
@@ -3734,7 +3749,8 @@
     [["鬼滅の刃", "鬼滅", "きめつ", "kny"], "Demon Slayer: Kimetsu no Yaiba", "鬼灭之刃"],
     [["ホロライブ", "hololive", "vtuber"], "hololive", "hololive"],
     [["にじさんじ", "2434", "虹社", "vtuber"], "NIJISANJI", "彩虹社"],
-    [["プロジェクトセカイ", "プロセカ", "初音ミク", "はつねみく", "miku", "hatsune miku", "vocaloid", "ボカロ", "初音未来"], "Project SEKAI: Colorful Stage! (Hatsune Miku)", "世界计划 缤纷舞台（初音未来）"],
+    [["プロジェクトセカイ", "プロセカ", "proseka", "pjsekai", "project sekai", "世界计划"], "Project SEKAI: Colorful Stage! (Hatsune Miku)", "世界计划 缤纷舞台（初音未来）"],
+    [["VOCALOID", "ボカロ", "ボーカロイド", "ピアプロキャラクターズ", "初音ミク", "はつねみく", "miku", "hatsune miku", "初音未来"], "VOCALOID (Piapro Characters / Hatsune Miku)", "VOCALOID（初音未来等）"],
     [["アイドルマスター", "アイマス", "あいます", "デレマス", "シャニマス", "ミリマス"], "THE IDOLM@STER", "偶像大师"],
     [["ラブライブ", "ラブライブ!"], "Love Live!", "Love Live!"],
     [["Fate/Grand Order", "FGO", "Fate"], "Fate/Grand Order", "命运-冠位指定"],
@@ -5257,6 +5273,22 @@
     // 5c. 3D浮遊ラベル（エスカレーター最優先→選択中→主要設備→作品コーナーの順で衝突回避＋ヒット矩形登録）
     if (!fastMode) {
       last3dLabelHitBoxes = [];
+      // EV天面も3Dヒット対象として先に登録（ラベルが重なる場合は後勝ちでラベル優先）
+      for (const it of state.items) {
+        if (it.kind !== "エレベーター") continue;
+        const eh = 2650;
+        const rPts = [
+          project(it.x, it.y, eh),
+          project(it.x + it.w, it.y, eh),
+          project(it.x + it.w, it.y + it.h, eh),
+          project(it.x, it.y + it.h, eh)
+        ];
+        const minX = Math.min(...rPts.map(p => p[0])) - 6;
+        const maxX = Math.max(...rPts.map(p => p[0])) + 6;
+        const minY = Math.min(...rPts.map(p => p[1])) - 6;
+        const maxY = Math.max(...rPts.map(p => p[1])) + 6;
+        last3dLabelHitBoxes.push({ id: it.id, minX, maxX, minY, maxY });
+      }
       const candidates = [];
       const isTourActive3d = Boolean(state.tourStops && state.tourStops.length >= 2);
       const tourStopItemIds = new Set();
@@ -5278,12 +5310,14 @@
           }
         }
       }
+      const isSpDemo3d = Boolean(state.demoMode && !hasHi && cw < 640);
+      const maxWorkLen3d = isSpDemo3d ? 7 : 11;
       for (const [disp, g] of wg3d.entries()) {
         candidates.push({
           id: g.id,
           priority: g.hi ? 1 : (state.demoMode ? 1.5 : 3),
           x: g.sx / g.cnt, y: g.sy / g.cnt, z: g.hi ? 2450 : 1950,
-          text: disp.length > 11 ? disp.slice(0, 10) + "…" : disp,
+          text: disp.length > maxWorkLen3d ? disp.slice(0, maxWorkLen3d - 1) + "…" : disp,
           col: g.col, bg: g.hi ? "#FFF8D6" : "rgba(255,255,255,0.93)", border: g.hi ? "#E61E4D" : "#111318"
         });
       }
@@ -5323,29 +5357,33 @@
         });
       }
       candidates.sort((a, b) => (a.priority - b.priority) || ((a.order || 99) - (b.order || 99)));
-      const fs3d = Math.max(9.5, Math.min(12.5, Math.round(280 * fit)));
+      const fs3d = isSpDemo3d ? 9 : Math.max(9.5, Math.min(12.5, Math.round(280 * fit)));
       ctx.font = `900 ${fs3d}px "Noto Sans JP", system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       const hitPad3d = cw < 1024 ? 10 : 6;
       for (const c of candidates) {
         const p3 = project(c.x, c.y, c.z);
-        const tw = ctx.measureText(c.text).width + 10;
-        const th = fs3d + 6;
+        const tw = ctx.measureText(c.text).width + (isSpDemo3d ? 8 : 10);
+        const th = fs3d + (isSpDemo3d ? 5 : 6);
         let lx = p3[0], ly = p3[1];
-        // 画面外・右端ギリギリはスキップまたは内側へクランプ
-        if (lx < leftInset3d + tw / 2 + 6 || lx > cw - tw / 2 - 10 || ly < 48 || ly > ch - 20) {
-          if (c.priority <= 2 && lx > cw - tw / 2 - 10 && lx <= cw + 20 && ly >= 48 && ly <= ch - 20) {
-            lx = cw - tw / 2 - 10;
+        // 画面外・左右端ギリギリはスキップまたは内側へクランプ
+        if (lx < leftInset3d + tw / 2 + 4 || lx > cw - tw / 2 - 8 || ly < 48 || ly > ch - 20) {
+          if (c.priority <= 2 && ly >= 48 && ly <= ch - 20) {
+            if (lx > cw - tw / 2 - 8 && lx <= cw + 28) lx = cw - tw / 2 - 8;
+            else if (lx < leftInset3d + tw / 2 + 4 && lx >= leftInset3d - 24) lx = leftInset3d + tw / 2 + 4;
+            else continue;
           } else {
             continue;
           }
         }
-        // 優先度0（エスカレーター）は常時表示、優先度1（選択中）は複数スロットで重なりゼロを保証
+        // 優先度0（エスカレーター）は常時表示、優先度1・1.5は複数スロットで重なりゼロを保証
         if (c.priority === 0) {
           // エスカレーターは衝突間引きせず最優先で配置
-        } else if (c.priority === 1) {
-          const offsets = [0, -(th + 5), (th + 5), -(th + 5) * 2, (th + 5) * 2];
+        } else if (c.priority === 1 || c.priority === 1.5) {
+          const offsets = c.priority === 1
+            ? [0, -(th + 5), (th + 5), -(th + 5) * 2, (th + 5) * 2]
+            : [0, -(th + 3), (th + 3), -(th + 3) * 2, (th + 3) * 2];
           let placed = false;
           for (const dy of offsets) {
             if (ly + dy < 44 || ly + dy > ch - 18) continue;
@@ -6044,9 +6082,14 @@
           const askRemCta = state.lang === "en"
             ? `Ask Staff for Remaining (${remUnplaced.length}) →`
             : (state.lang === "zh" ? `向店员出示剩余 ${remUnplaced.length} 件 →` : `残り${remUnplaced.length}件を店員に聞く →`);
-          const progTxt = state.lang === "en"
-            ? `${wishlist.length}/${wishlist.length} Done (100%)`
-            : (state.lang === "zh" ? `已完成 ${wishlist.length}/${wishlist.length} (100%)` : `巡回進捗 ${wishlist.length}/${wishlist.length} 完了`);
+          const placedTotal = wishlist.filter(x => resolveWishItems(x).length > 0).length;
+          const progTxt = hasUnp
+            ? (state.lang === "en"
+                ? `Pinned ${placedTotal}/${placedTotal} Done`
+                : (state.lang === "zh" ? `已定位 ${placedTotal}/${placedTotal} 完成` : `配置済 ${placedTotal}/${placedTotal} 完了`))
+            : (state.lang === "en"
+                ? `${wishlist.length}/${wishlist.length} Done (100%)`
+                : (state.lang === "zh" ? `已完成 ${wishlist.length}/${wishlist.length} (100%)` : `巡回進捗 ${wishlist.length}/${wishlist.length} 完了`));
           spotCard.innerHTML = `
             <div class="spot-card-head">
               <div>
@@ -6095,7 +6138,7 @@
             );
           };
           statusMsg.innerHTML = `<span>🎉</span><span>${escHtml(doneTitle)}</span>`;
-          showToast(doneTitle, 2400);
+          hideToast();
           if (!state.isoMode) fitView();
           else renderMap();
         }
@@ -6429,7 +6472,9 @@
     const rem = wishlist.filter(w => !w.done).length;
     const countTxt = rem === wishlist.length
       ? `(${wishlist.length})`
-      : (state.lang === "en" ? `(${rem}/${wishlist.length})` : (state.lang === "zh" ? `(剩${rem}/${wishlist.length})` : `(残${rem}/${wishlist.length})`));
+      : (state.lang === "en"
+          ? (rem === 0 ? "(All done!)" : `(${rem} left)`)
+          : (state.lang === "zh" ? `(剩${rem}/${wishlist.length})` : `(残${rem}/${wishlist.length})`));
     return `${t.wishTitle} ${countTxt}`;
   }
 
@@ -7186,7 +7231,8 @@
             if (cf.includes(fzQ.slice(i, i + 2))) matchBigrams++;
           }
           const ratio = matchBigrams / Math.max(1, fzQ.length - 1);
-          return ratio >= 0.62 ? Math.round(ratio * 70) : 0;
+          const minRatio = fzQ.length <= 4 ? 0.75 : 0.62;
+          return ratio >= minRatio ? Math.round(ratio * 70) : 0;
         };
         for (const kb of KBOOKS_AKIHABARA_TITLES) {
           const d = lookupOfficialTitle(kb.t);
@@ -8399,7 +8445,9 @@
     }
     const t = tr();
     const tabLbl = returnPortalTab === "news" ? t.ptabNews : (returnPortalTab === "buy" ? t.ptabBuy : t.ptabStore);
-    backPortalPill.textContent = state.lang === "en" ? `← Back to ${tabLbl}` : (state.lang === "zh" ? `← 返回${tabLbl}` : `← ${tabLbl}へ戻る`);
+    backPortalPill.textContent = state.lang === "en"
+      ? (window.innerWidth <= 768 ? `← ${tabLbl}` : `← Back to ${tabLbl}`)
+      : (state.lang === "zh" ? `← 返回${tabLbl}` : `← ${tabLbl}へ戻る`);
     backPortalPill.classList.add("show");
   }
   if (backPortalPill) {
