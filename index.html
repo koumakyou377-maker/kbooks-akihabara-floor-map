@@ -2570,13 +2570,27 @@
       padding-right: 20px;
     }
   }
+  @media (max-width: 1023px) {
+    .preset-3d-bar {
+      top: 96px !important;
+      right: 10px !important;
+    }
+  }
   @media (max-height: 450px) and (max-width: 960px) {
     #firstHintPill { display: none !important; }
     .float-search-bar { padding: 3px 6px; }
     .left-tab-btn { min-height: 30px; padding: 3px 6px; font-size: 11px; }
+    .preset-3d-bar { top: 78px !important; right: 10px !important; }
+    .controls-drawer .drawer-head { display: none !important; }
+    .controls-drawer .panel-card:has(#hotTags) { display: none !important; }
+    .controls-drawer .search-history { display: none !important; }
+  }
+  @media print {
+    .rule-map-link { display: none !important; }
   }
   .buy-quick-wrap .buy-num-chip { min-height: 38px; }
   @media (min-width: 768px) {
+    #payJumpMapBtn { max-width: 360px; }
     #portalNewsView .pv-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
@@ -2957,7 +2971,7 @@
       allShow: "Show All", defaultGenre: "Featured Titles", defaultShelf: "Shelf",
       shelfCodeLbl: "Shelf:", noteLbl: "Note:",
       escSheetTitle: "Escalator (Direction)",
-      kbOfficialPill: "Available", kbOfficialSub: s => s === "秋葉原本館" ? "Akihabara Honkan" : (s === "秋葉原MEN'S館" ? "Akihabara MEN'S" : "Honkan & MEN'S"),
+      kbOfficialPill: "Available", kbOfficialSub: s => s === "秋葉原本館" ? "Main Store" : (s === "秋葉原MEN'S館" ? "Akihabara MEN'S" : "Main Store & MEN'S"),
       kbOfficialStatus: (t, s) => `<strong>${t}</strong> is handled at ${s === "秋葉原本館" ? "Akihabara Honkan" : (s === "秋葉原MEN'S館" ? "Akihabara MEN'S" : "Akihabara Honkan & MEN'S")} (Ask staff for shelf)`,
       presetIso: "Iso", presetTop: "Top", presetFront: "Front",
       routeOn: "Show Route", routeOff: "Hide Route", zoomHere: "Zoom In", startLbl: "Escalator",
@@ -3099,7 +3113,7 @@
     { id: "da2", type: "買取強化", deptId: "char1", title: "ブルーアーカイブ・原神・スターレイル 公式グッズ高価買取中", titleEn: "High buyback rates for Blue Archive, Genshin Impact & Star Rail goods", titleZh: "蔚蓝档案・原神・星穹铁道 官方周边高价回收中", work: "ブルーアーカイブ", url: "https://x.com/KBOOKS643496", date: "強化中", dateEn: "Boost", dateZh: "强化中" },
     { id: "da3", type: "入荷", deptId: "mens", title: "東方Project・ゆずソフト・人気絵師作品 続々入荷！", titleEn: "New arrivals: Touhou Project, Yuzusoft & popular illustrator goods!", titleZh: "东方Project・柚子社・人气画师周边陆续到货！", work: "東方Project", url: "https://x.com/kbooks_akmens", date: "今週の注目", dateEn: "Featured", dateZh: "本周推荐" },
     { id: "da4", type: "フェア", deptId: "char2", title: "葬送のフリーレン・推しの子・ウマ娘 関連グッズ特設展開", titleEn: "Special corner: Frieren, Oshi no Ko & Uma Musume merchandise", titleZh: "葬送的芙莉莲・我推的孩子・赛马娘 周边特设专区", work: "葬送のフリーレン", url: "https://x.com/kb_akb_ag", date: "展開中", dateEn: "Now Open", dateZh: "热卖中" },
-    { id: "da5", type: "入荷", deptId: "jump", title: "ONE PIECE・鬼滅の刃・呪術廻戦・ハイキュー!! 缶バッジ・アクスタ充実！", titleEn: "ONE PIECE, Demon Slayer, Jujutsu Kaisen & Haikyu!! badges & stands in stock!", titleZh: "海贼王・鬼灭之刃・咒术回战・排球少年 徽章与立牌热卖中！", work: "鬼滅の刃", url: "https://x.com/kbakb_mgirl", date: "今週の注目", dateEn: "Featured", dateZh: "本周推荐" },
+    { id: "da5", type: "入荷", deptId: "jump", title: "ONE PIECE・鬼滅・呪術・ハイキュー!! 缶バッジ・アクスタ充実！", titleEn: "ONE PIECE, Demon Slayer, Jujutsu Kaisen & Haikyu!! badges & stands in stock!", titleZh: "海贼王・鬼灭之刃・咒术回战・排球少年 徽章与立牌热卖中！", work: "鬼滅の刃", url: "https://x.com/kbakb_mgirl", date: "今週の注目", dateEn: "Featured", dateZh: "本周推荐" },
     { id: "da6", type: "入荷", deptId: "live1", title: "ラブライブ！シリーズ・=LOVE ライブグッズ・アクスタ大量展開中", titleEn: "Love Live! Series & =LOVE concert goods and acrylic stands available!", titleZh: "Love Live!系列・=LOVE 演唱会周边与立牌丰富现货！", work: "ラブライブシリーズ", url: "https://x.com/kb_akb_live", date: "展開中", dateEn: "Now Open", dateZh: "热卖中" },
     { id: "da7", type: "入荷", deptId: "live_g", title: "プロセカ・初音ミク・あんスタ ぬいぐるみ・缶バッジ続々入荷！", titleEn: "Project SEKAI, Hatsune Miku & Ensemble Stars!! plushies & badges restocked!", titleZh: "世界计划・初音未来・偶像梦幻祭 玩偶与徽章陆续补货！", work: "プロジェクトセカイ", url: "https://x.com/akb_live_girls", date: "今週の注目", dateEn: "Featured", dateZh: "本周推荐" },
     { id: "da8", type: "入荷", deptId: "live2", title: "学園アイドルマスター・アイマス・バンドリ！最新作続々入荷中", titleEn: "Gakuen iDOLM@STER, IDOLM@STER & BanG Dream! latest merch corner!", titleZh: "学园偶像大师・偶像大师・BanG Dream! 最新周边专区！", work: "学園アイドルマスター", url: "https://x.com/kb_akb_live_v", date: "展開中", dateEn: "Now Open", dateZh: "热卖中" }
@@ -4096,7 +4110,7 @@
     const r = getSvgRectSafe();
     const leftInset = (!isPrint && window.innerWidth >= 1024) ? 372 : 0;
     const rightInset = (!isPrint && window.innerWidth < 1024) ? 46 : 0;
-    const topSafePx = isPrint ? 12 : (window.innerWidth < 1024 ? 102 : 20);
+    const topSafePx = isPrint ? 12 : (window.innerWidth < 1024 ? (window.innerWidth >= 640 && window.innerHeight > 500 ? 136 : 102) : 20);
     const availW = Math.max(220, r.width - leftInset - rightInset);
     const availH = Math.max(180, r.height - topSafePx - bottomSafePx);
     const aspect = availW / availH;
@@ -7499,6 +7513,7 @@
   searchInput.addEventListener("keydown", e => { if (e.key === "Enter") runSearch(true); });
 
   function defaultZoom3d() {
+    if (window.innerHeight <= 450 && window.innerWidth > window.innerHeight) return 1.04;
     return window.innerWidth >= 1800 ? 1.30 : (window.innerWidth >= 1100 ? 1.24 : 0.76);
   }
   preset3dBar.querySelectorAll(".preset-btn").forEach(btn => {
@@ -7516,6 +7531,14 @@
     resetToTop();
     setDrawerOpen(true, "search");
     searchInput.focus();
+    try {
+      const sp = new URLSearchParams(location.search);
+      if (sp.has("q")) {
+        sp.delete("q");
+        const qs = sp.toString();
+        history.replaceState(null, "", `${location.pathname}${qs ? `?${qs}` : ""}${location.hash}`);
+      }
+    } catch (_) {}
   };
   document.getElementById("resetViewBtn").onclick = resetToTop;
   document.getElementById("backToCatBtn").onclick = resetToTop;
@@ -8756,6 +8779,13 @@
           if (wishPanel) wishPanel.style.display = "block";
           renderWishlistPanel();
           setDrawerOpen(true, "wish");
+          try {
+            const sp = new URLSearchParams(location.search);
+            sp.delete("wish");
+            const qs = sp.toString();
+            history.replaceState(null, "", `${location.pathname}${qs ? `?${qs}` : ""}${location.hash}`);
+          } catch (_) {}
+          showToast(state.lang === "en" ? `Loaded shared list (${nextW.length})` : (state.lang === "zh" ? `已加载分享清单（${nextW.length}项）` : `共有リスト（${nextW.length}件）を読み込みました`), 2800);
         }
       }
     } catch (_) {}
