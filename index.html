@@ -2570,6 +2570,22 @@
       padding-right: 20px;
     }
   }
+  .sr-hl {
+    background: #FEF08A;
+    color: inherit;
+    padding: 0 2px;
+    border-radius: 3px;
+  }
+  .staff-phrase-modal {
+    border: 1px solid #E2E8F0 !important;
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22) !important;
+  }
+  .info-modal-actions {
+    box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.06);
+  }
+  #spotCard:focus:not(:focus-visible) {
+    outline: none !important;
+  }
   @media (max-width: 1023px) {
     .preset-3d-bar {
       top: 96px !important;
@@ -2939,7 +2955,7 @@
       tourStatus: (n, m, s) => `行きたいリスト ${n}箇所の最短巡回ルート（合計 約${m}m・徒歩${s}秒）`,
       infoTitle: "マップの使い方・店舗案内",
       infoHtml: `<div class="info-sec" style="background:#FFFBF2;border-color:#F59E0B;"><strong>かんたん3ステップ使い方</strong><br>① 上の<strong>検索窓</strong>または<strong>作品／設備／50音</strong>から作品・レジ・買取を選ぶ<br>② レジ・買取や配置済みの棚は<strong>「ルート案内」</strong>で道順を表示（棚位置が変動する作品は店員へ聞く画面を表示）<br>③ 気になる作品を<strong>「行きたいに追加」</strong>すると<strong>最短巡回ルート</strong>を自動作成！</div>
-        <div class="info-sec"><strong>右下マップボタンの意味</strong><br>・<strong>◎ 現在地</strong>：今いる近くの棚・柱をタップして出発地に設定<br>・<strong>方位</strong>：スマホの向きに合わせて方向を表示<br>・<strong>＋ / −</strong>：マップを拡大・縮小 ／ <strong>↻ 全体</strong>：全体表示へリセット<br>・<strong>3D表示</strong>：ドラッグで回転、長押しスワイプで移動<span class="pc-only-hint">（PCは矢印キー回転・+/-拡大縮小・Shift+ドラッグ移動・北コンパスクリックで北向きリセット）</span></div>
+        <div class="info-sec"><strong>右下マップボタンの意味</strong><br>・<strong>◎ 現在地</strong>：今いる近くの棚・柱をタップして出発地に設定<br>・<strong>向き連動</strong>：スマホの向きに合わせて方向を表示<br>・<strong>＋ / −</strong>：マップを拡大・縮小 ／ <strong>↻ 全体</strong>：全体表示へリセット<br>・<strong>3D表示</strong>：ドラッグで回転、長押しスワイプで移動<span class="pc-only-hint">（PCは矢印キー回転・+/-拡大縮小・Shift+ドラッグ移動・北コンパスクリックで北向きリセット）</span></div>
         <div class="info-sec"><strong>K-BOOKS 秋葉原本館・秋葉原MEN'S館</strong><br>〒101-0021 東京都千代田区外神田1-15-16 <strong>秋葉原ラジオ会館 3F</strong>（JR秋葉原駅 電気街口より徒歩約1分）<br><strong>営業時間</strong>：平日 12:00〜20:00 ／ 土日祝 11:30〜20:00（ビル入館締切 19:50）</div>
         <div class="info-sec"><strong>お支払い・買い取りのご案内</strong><br>・<strong>決済</strong>：現金・クレカ（銀聯含）・交通系IC・電子マネー・QR決済対応（全ブランド一覧は下部<strong>「店舗・決済」</strong>タブへ）。<br>・<strong>買取</strong>：1点から査定無料（要本人確認書類／<strong>当日19:00迄</strong>戻り・詳細は下部<strong>「買取」</strong>タブへ）。</div>
         <div class="info-sec" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"><a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" style="color:#111827;font-weight:800;">秋葉原本館 公式</a><a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener" style="color:#E11D48;font-weight:800;">MEN'S館 公式</a></div>`,
@@ -2995,9 +3011,9 @@
       tourStatus: (n, m, s) => `Best tour route for ${n} spots (Total ~${m}m, ${s}s walk)`,
       infoTitle: "How to Use & Store Guide",
       infoHtml: `<div class="info-sec" style="background:#FFFBF2;border-color:#F59E0B;"><strong>Quick 3-Step Guide</strong><br>1. Search a title, cashier, or facility from the top bar or <strong>A–Z</strong>.<br>2. Tap <strong>Show Route</strong> on facilities &amp; pinned shelves for walking directions (rotating titles show a Japanese staff-ask card).<br>3. Tap <strong>☆ Save</strong> on multiple spots to build the <strong>Best Tour Route</strong>.</div>
-        <div class="info-sec"><strong>Map Buttons (Bottom-Right)</strong><br>• <strong>◎ Here</strong>: Tap a nearby shelf/pillar to set your current location.<br>• <strong>Compass</strong>: Show phone compass heading. • <strong>＋ / −</strong>: Zoom. • <strong>↻ Fit</strong>: Full map.<br>• <strong>3D View</strong>: Drag to rotate 360°, hold & swipe to pan.</div>
-        <div class="info-sec"><strong>K-BOOKS Akihabara Honkan & MEN'S</strong><br><strong>Akihabara Radio Kaikan 3F</strong> (1 min walk from JR Akihabara Sta. Electric Town Exit)<br>• <strong>Honkan</strong>: Main Anime, VTuber &amp; Game Goods Store &nbsp;/&nbsp; <strong>MEN'S</strong>: Visual Novels, Illustrators &amp; 18+ Area (same 3F floor)<br><strong>Hours</strong>: Weekdays 12:00–20:00 / Weekends & Holidays 11:30–20:00 (Last entry 19:50)</div>
-        <div class="info-sec"><strong>Payment & Tax-Free Info</strong><br>• <strong>Payment</strong>: Cash, VISA / Mastercard / JCB / AMEX / Diners / Discover / UnionPay, Suica/PASMO, QUICPay / iD / Edy / WAON / nanaco, Apple/Google Pay, PayPay / d-barai / au PAY / merpay / Rakuten Pay / Alipay / WeChat Pay.<br>• <strong>Tax-Free</strong>: Availability varies; please show your physical passport (no photos) & confirm with cashier before payment (no post-checkout refunds).</div>
+        <div class="info-sec"><strong>Map Buttons (Bottom-Right)</strong><br>• <strong>◎ Here</strong>: Tap a nearby shelf/pillar to set your current location.<br>• <strong>Heading</strong>: Show phone heading direction. • <strong>＋ / −</strong>: Zoom. • <strong>↻ Fit</strong>: Full map.<br>• <strong>3D View</strong>: Drag to rotate 360°, hold &amp; swipe to pan.</div>
+        <div class="info-sec"><strong>K-BOOKS Akihabara Honkan &amp; MEN'S</strong><br><strong>Akihabara Radio Kaikan 3F</strong> (1 min walk from JR Akihabara Sta. Electric Town Exit)<br>• <strong>Honkan</strong>: Main Anime, VTuber &amp; Game Goods Store &nbsp;/&nbsp; <strong>MEN'S</strong>: Visual Novels, Illustrators &amp; 18+ Area (same 3F floor)<br><strong>Hours</strong>: Weekdays 12:00–20:00 / Weekends &amp; Holidays 11:30–20:00 (Last entry 19:50)</div>
+        <div class="info-sec"><strong>Payment &amp; Tax-Free Info</strong><br>• <strong>Payment</strong>: Cash, VISA / Mastercard / JCB / AMEX / Diners / Discover / UnionPay, Suica/PASMO, QUICPay / iD / Edy / WAON / nanaco, Apple/Google Pay, PayPay / d-Barai / au PAY / merpay / Rakuten Pay / Alipay / WeChat Pay.<br>• <strong>Tax-Free</strong>: Standard threshold ¥5,000+ (tax-excluded, same-day; availability varies). Show your physical passport (no photos) &amp; confirm with cashier before payment (no post-checkout refunds).</div>
         <div class="info-sec" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"><a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener noreferrer" style="color:#111827;font-weight:800;">Main Store Official</a><a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener noreferrer" style="color:#E11D48;font-weight:800;">MEN'S Official</a></div>`,
       kinds: { "棚": "Shelf", "柱": "Pillar", "レジ・カウンター": "Cashier", "買い取りカウンター": "Buyback", "作業カウンター": "Counter", "エスカレーター": "Escalator", "階段": "Stairs", "エレベーター": "Elevator" },
       shortKinds: { "レジ・カウンター": "Pay", "買い取りカウンター": "Sell", "階段": "Stairs" },
@@ -3050,10 +3066,10 @@
       buyTip: "免费估价（需出示证件）。持有叫号单的顾客请于当日19:00前返回店内（大楼入馆截止19:50）",
       tourStatus: (n, m, s) => `心愿清单 ${n}处最短巡游路线（合计 约${m}米・步行${s}秒）`,
       infoTitle: "地图用法与店铺指南",
-      infoHtml: `<div class="info-sec" style="background:#FFFBF2;border-color:#F59E0B;"><strong>简单3步上手</strong><br>① 在上方<strong>搜索栏</strong>或<strong>列表</strong>中选择作品、收银台或设施<br>② 点击底部卡片的<strong>「显示路线」</strong>查看从扶梯或当前位置出发的路线<br>③ 收藏多个作品即可一键生成<strong>最短巡游路线</strong>！</div>
-        <div class="info-sec"><strong>右下角按钮说明</strong><br>・<strong>◎ 定位</strong>：点击附近货架/柱子设置当前位置<br>・<strong>🧭 方向</strong>：开启手机指南针朝向 ／ <strong>＋ / −</strong>：缩放<br>・<strong>↻ 重置</strong>：回到全图 ／ <strong>3D立体</strong>：拖动旋转360°、长按平移</div>
+      infoHtml: `<div class="info-sec" style="background:#FFFBF2;border-color:#F59E0B;"><strong>简单3步上手</strong><br>① 在上方<strong>搜索栏</strong>或<strong>列表</strong>中选择作品、收银台或设施<br>② 设施与固定区域可点<strong>「显示路线」</strong>导航；作品货架随时变动，可直接点<strong>「向店员出示」</strong>询问（开启下方「货架布局参考」可预览模拟路线）<br>③ 收藏多个目标即可生成<strong>心愿清单</strong>与<strong>最短巡游路线</strong>！</div>
+        <div class="info-sec"><strong>右下角按钮说明</strong><br>・<strong>◎ 定位</strong>：点击附近货架/柱子设置当前位置<br>・<strong>朝向</strong>：开启手机朝向联动 ／ <strong>＋ / −</strong>：缩放<br>・<strong>↻ 全览</strong>：回到全图 ／ <strong>3D立体</strong>：拖动旋转360°、长按平移</div>
         <div class="info-sec"><strong>K-BOOKS 秋叶原本馆・秋叶原MEN'S馆</strong><br><strong>秋叶原无线电会馆 3F</strong>（JR秋叶原站 电器街口步行约1分钟）<br><strong>营业时间</strong>：平日 12:00–20:00 ／ 周末及节假日 11:30–20:00（19:50停止入馆）</div>
-        <div class="info-sec"><strong>支付与免税说明</strong><br>・<strong>支付方式</strong>：现金、VISA / Mastercard / JCB / AMEX / Diners / Discover / 银联、Suica等交通卡、电子货币、Apple/Google Pay、支付宝(Alipay)、微信支付(WeChat Pay)、PayPay、d支付 (d払い)、au PAY、merpay、乐天Pay等。<br>・<strong>免税</strong>：因商品与时期而异，请结账前出示护照原件并向店员确认。</div>
+        <div class="info-sec"><strong>支付与免税说明</strong><br>・<strong>支付方式</strong>：现金、VISA / Mastercard / JCB / AMEX / Diners / Discover / 银联、Suica等交通卡、电子货币、Apple/Google Pay、支付宝(Alipay)、微信支付(WeChat Pay)、PayPay、d支付、au PAY、merpay、乐天Pay等。<br>・<strong>免税</strong>：日本一般免税标准为当日不含税满 5,000 日元起（因商品与时期而异），结账前请出示本人护照原件（照片不可）确认，结账后不可补办退税。</div>
         <div class="info-sec" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"><a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" style="color:#111827;font-weight:800;">秋叶原本馆官网</a><a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener" style="color:#E11D48;font-weight:800;">MEN'S馆官网</a></div>`,
       kinds: { "棚": "货架", "柱": "柱子", "レジ・カウンター": "收银台", "買い取りカウンター": "回收柜台", "作業カウンター": "工作台", "エスカレーター": "扶梯", "階段": "楼梯", "エレベーター": "电梯" },
       shortKinds: { "レジ・カウンター": "收银", "買い取りカウンター": "回收", "階段": "楼梯" },
@@ -3173,6 +3189,9 @@
   function normalizeSearchText(s) {
     return String(s || "")
       .normalize("NFKC")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .normalize("NFC")
       .toLowerCase()
       .replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60))
       .replace(/ゔ/g, "ぶ")
@@ -3183,9 +3202,10 @@
   }
 
   function matchesSearchQuery(targetStr, rawQ) {
-    const lowQ = String(rawQ || "").normalize("NFKC").trim().toLowerCase();
+    const stripDia = s => String(s || "").normalize("NFKC").normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").toLowerCase();
+    const lowQ = stripDia(rawQ).trim();
     if (!lowQ) return true;
-    const lowT = String(targetStr || "").normalize("NFKC").toLowerCase();
+    const lowT = stripDia(targetStr);
     if (/^[a-z]{1,2}$/.test(lowQ)) {
       const re = new RegExp(`(^|[^a-z0-9])${lowQ}([^a-z0-9]|$)`, "i");
       return re.test(lowT);
@@ -3674,32 +3694,32 @@
   ];
 
   const OFFICIAL_TITLE_DICT = [
-    [["東方Project", "東方", "とうほう"], "Touhou Project", "东方Project"],
+    [["東方Project", "東方", "とうほう", "とうほうぷろじぇくと"], "Touhou Project", "东方Project"],
     [["ブルーアーカイブ", "ブルアカ", "碧蓝", "碧蓝档案", "蓝档", "ba"], "Blue Archive", "蔚蓝档案"],
     [["原神", "げんしん"], "Genshin Impact", "原神"],
-    [["崩壊：スターレイル", "崩壊スターレイル", "スターレイル", "スタレ", "崩铁", "星铁", "hsr"], "Honkai: Star Rail", "崩坏：星穹铁道"],
+    [["崩壊：スターレイル", "崩壊スターレイル", "崩壊3rd", "ほうかい", "スターレイル", "スタレ", "崩铁", "星铁", "hsr"], "Honkai: Star Rail", "崩坏：星穹铁道"],
     [["ゼンレスゾーンゼロ", "ゼンゼロ", "ZZZ"], "Zenless Zone Zero", "绝区零"],
     [["呪術廻戦", "じゅじゅつ", "jjk"], "Jujutsu Kaisen", "咒术回战"],
-    [["鬼滅の刃", "鬼滅", "kny"], "Demon Slayer: Kimetsu no Yaiba", "鬼灭之刃"],
-    [["ホロライブ", "hololive"], "hololive", "hololive"],
-    [["にじさんじ", "2434", "虹社"], "NIJISANJI", "彩虹社"],
-    [["プロジェクトセカイ", "プロセカ", "初音ミク", "miku", "hatsune miku", "vocaloid", "ボカロ", "初音未来"], "Project SEKAI: Colorful Stage! (Hatsune Miku)", "世界计划 缤纷舞台（初音未来）"],
-    [["アイドルマスター", "アイマス", "デレマス", "シャニマス", "ミリマス"], "THE IDOLM@STER", "偶像大师"],
+    [["鬼滅の刃", "鬼滅", "きめつ", "kny"], "Demon Slayer: Kimetsu no Yaiba", "鬼灭之刃"],
+    [["ホロライブ", "hololive", "vtuber"], "hololive", "hololive"],
+    [["にじさんじ", "2434", "虹社", "vtuber"], "NIJISANJI", "彩虹社"],
+    [["プロジェクトセカイ", "プロセカ", "初音ミク", "はつねみく", "miku", "hatsune miku", "vocaloid", "ボカロ", "初音未来"], "Project SEKAI: Colorful Stage! (Hatsune Miku)", "世界计划 缤纷舞台（初音未来）"],
+    [["アイドルマスター", "アイマス", "あいます", "デレマス", "シャニマス", "ミリマス"], "THE IDOLM@STER", "偶像大师"],
     [["ラブライブ", "ラブライブ!"], "Love Live!", "Love Live!"],
     [["Fate/Grand Order", "FGO", "Fate"], "Fate/Grand Order", "命运-冠位指定"],
     [["あんさんぶるスターズ", "あんスタ"], "Ensemble Stars!!", "偶像梦幻祭"],
     [["ちいかわ", "乌萨奇", "小八", "吉伊"], "Chiikawa", "吉伊卡哇"],
-    [["ポケモン", "ポケットモンスター"], "Pokémon", "宝可梦"],
+    [["ポケモン", "ポケットモンスター", "pokemon"], "Pokémon", "宝可梦"],
     [["ワンピース", "ONE PIECE", "op"], "ONE PIECE", "海贼王"],
-    [["進撃の巨人", "aot"], "Attack on Titan", "进击的巨人"],
-    [["推しの子", "【推しの子】"], "Oshi no Ko", "我推的孩子"],
-    [["葬送のフリーレン", "フリーレン"], "Frieren: Beyond Journey's End", "葬送的芙莉莲"],
-    [["初音ミク", "ボーカロイド", "ボカロ"], "Hatsune Miku", "初音未来"],
+    [["進撃の巨人", "しんげき", "aot"], "Attack on Titan", "进击的巨人"],
+    [["推しの子", "【推しの子】", "おしのこ"], "Oshi no Ko", "我推的孩子"],
+    [["葬送のフリーレン", "フリーレン", "そうそう"], "Frieren: Beyond Journey's End", "葬送的芙莉莲"],
+    [["初音ミク", "はつねみく", "ボーカロイド", "ボカロ"], "Hatsune Miku", "初音未来"],
     [["ウマ娘", "ウマ娘 プリティーダービー"], "Umamusume: Pretty Derby", "赛马娘"],
     [["アズールレーン", "アズレン"], "Azur Lane", "碧蓝航线"],
     [["アークナイツ"], "Arknights", "明日方舟"],
     [["勝利の女神：NIKKE", "NIKKE", "ニケ"], "GODDESS OF VICTORY: NIKKE", "胜利女神：妮姬"],
-    [["名探偵コナン", "コナン"], "Detective Conan", "名侦探柯南"],
+    [["名探偵コナン", "コナン", "めいたんてい"], "Detective Conan", "名侦探柯南"],
     [["ハイキュー", "ハイキュー!!", "小排球", "排球少年"], "Haikyu!!", "排球少年!!"],
     [["ブルーロック", "ブルロ", "蓝锁"], "BLUELOCK", "蓝色监狱"],
     [["僕のヒーローアカデミア", "ヒロアカ", "mha"], "My Hero Academia", "我的英雄学院"],
@@ -3713,10 +3733,10 @@
     [["タペストリー"], "Tapestries / Wall Scrolls", "挂画"],
     [["美少女ゲーム"], "Bishoujo / Visual Novels", "美少女游戏"],
     [["同人誌", "同人"], "Doujinshi / Doujin Works", "同人志"],
-    [["五等分の花嫁"], "The Quintessential Quintuplets", "五等分的花嫁"],
+    [["五等分の花嫁", "ごとうぶん"], "The Quintessential Quintuplets", "五等分的花嫁"],
     [["Re:ゼロから始める異世界生活", "リゼロ"], "Re:ZERO -Starting Life in Another World-", "Re：从零开始的异世界生活"],
     [["ソードアート・オンライン", "SAO"], "Sword Art Online", "刀剑神域"],
-    [["新世紀エヴァンゲリオン", "エヴァンゲリオン", "エヴァ"], "Neon Genesis Evangelion", "新世纪福音战士"],
+    [["新世紀エヴァンゲリオン", "エヴァンゲリオン", "エヴァ", "eva"], "Neon Genesis Evangelion", "新世纪福音战士"],
     [["機動戦士ガンダム", "ガンダム"], "Mobile Suit Gundam", "机动战士高达"],
     [["ペルソナ"], "Persona", "女神异闻录"],
     [["ゼルダの伝説"], "The Legend of Zelda", "塞尔达传说"],
@@ -3724,26 +3744,26 @@
     [["スプラトゥーン"], "Splatoon", "斯普拉遁"],
     [["東京リベンジャーズ", "東リベ"], "Tokyo Revengers", "东京复仇者"],
     [["文豪ストレイドッグス", "文スト"], "Bungo Stray Dogs", "文豪野犬"],
-    [["銀魂"], "Gintama", "银魂"],
+    [["銀魂", "ぎんたま"], "Gintama", "银魂"],
     [["ドラゴンボール"], "Dragon Ball", "龙珠"],
     [["NARUTO", "ナルト"], "Naruto", "火影忍者"],
     [["BLEACH", "ブリーチ"], "Bleach", "死神"],
     [["HUNTER×HUNTER", "ハンターハンター"], "Hunter x Hunter", "全职猎人"],
     [["ジョジョの奇妙な冒険", "ジョジョ"], "JoJo's Bizarre Adventure", "JOJO的奇妙冒险"],
     [["サンリオ"], "Sanrio", "三丽鸥"],
-    [["鳴潮"], "Wuthering Waves", "鸣潮"],
+    [["鳴潮", "めいちょう"], "Wuthering Waves", "鸣潮"],
     [["BanG Dream", "バンドリ"], "BanG Dream!", "BanG Dream! 邦邦"],
     [["ぶいすぽっ", "ぶいすぽ"], "VSPO!", "VSPO! 虚拟电竞"],
     [["ガールズバンドクライ", "ガルクラ"], "Girls Band Cry", "哭泣少女乐队"],
-    [["学園アイドルマスター", "学マス"], "Gakuen Idolmaster", "学园偶像大师"],
+    [["学園アイドルマスター", "学マス", "がくます", "あいます"], "Gakuen Idolmaster", "学园偶像大师"],
     [["ご注文はうさぎですか", "ごちうさ"], "Is the Order a Rabbit?", "请问您今天要来点兔子吗？"],
     [["魔法少女まどか☆マギカ", "まどマギ"], "Puella Magi Madoka Magica", "魔法少女小圆"],
-    [["薬屋のひとりごと"], "The Apothecary Diaries", "药屋少女的呢喃"],
+    [["薬屋のひとりごと", "くすりや", "やくや"], "The Apothecary Diaries", "药屋少女的呢喃"],
     [["その着せ替え人形は恋をする", "着せ恋"], "My Dress-Up Darling", "更衣人偶坠入爱河"],
     [["負けヒロインが多すぎる", "マケイン"], "Too Many Losing Heroines!", "败犬女主太多了！"],
     [["SAKAMOTO DAYS", "サカモトデイズ"], "SAKAMOTO DAYS", "坂本日常"],
     [["カグラバチ"], "Kagurabachi", "神乐鉢"],
-    [["艦隊これくしょん", "艦これ"], "Kantai Collection (KanColle)", "舰队Collection"],
+    [["艦隊これくしょん", "艦これ", "かんこれ"], "Kantai Collection (KanColle)", "舰队Collection"],
     [["グランブルーファンタジー", "グラブル"], "Granblue Fantasy", "碧蓝幻想"],
     [["第五人格", "Identity"], "Identity V", "第五人格"],
     [["ダンガンロンパ"], "Danganronpa", "弹丸论破"],
@@ -3757,8 +3777,8 @@
     [["アイカツ"], "Aikatsu!", "偶像活动"],
     [["プリティーシリーズ", "アイプリ"], "Pretty Series", "美妙系列"],
     [["けいおん"], "K-ON!", "轻音少女"],
-    [["青春ブタ野郎", "青ブタ"], "Rascal Does Not Dream of Bunny Girl Senpai", "青春猪头少年"],
-    [["やはり俺の青春ラブコメはまちがっている", "俺ガイル"], "My Teen Romantic Comedy SNAFU", "我的青春恋爱物语果然有问题"],
+    [["青春ブタ野郎", "青ブタ", "あおぶた"], "Rascal Does Not Dream of Bunny Girl Senpai", "青春猪头少年"],
+    [["やはり俺の青春ラブコメはまちがっている", "俺ガイル", "おれがいる"], "My Teen Romantic Comedy SNAFU", "我的青春恋爱物语果然有问题"],
     [["とある魔術の禁書目録", "とある"], "A Certain Magical Index", "魔法禁书目录"],
     [["デート・ア・ライブ"], "Date A Live", "约会大作战"],
     [["ヘブンバーンズレッド", "ヘブバン"], "Heaven Burns Red", "炽焰天穹"],
@@ -6972,7 +6992,7 @@
       const facAliasJa = it.kind === "買い取りカウンター"
         ? `${it.autoNo ? it.autoNo + "番買取カウンター " + it.autoNo + "番買い取り " : ""}買取 買い取り 買取カウンター 買い取りカウンター buyback sell appraisal 回收 估价`
         : (it.kind === "レジ・カウンター"
-            ? `${it.autoNo ? it.autoNo + "番レジ " : ""}レジ お会計 お会計レジ 会計 レジ待ち列 レジ列 支払い 決済 免税 クレカ くれか クレジットカード カード 交通系IC 電子マネー でんしマネー QR QR決済 PayPay Suica PASMO QUICPay iD Edy WAON nanaco 銀聯 cashier checkout pay payment credit card creditcard visa mastercard ic card queue line cashierline tax taxfree dutyfree alipay wechat unionpay 收银 收银台 结账 排队 收银排队 支付宝 微信 银联 免税 支付 信用卡`
+            ? `${it.autoNo ? it.autoNo + "番レジ " : ""}レジ お会計 お会計レジ 会計 レジ待ち列 レジ列 支払い 決済 免税 クレカ くれか クレジットカード カード 交通系IC 電子マネー でんしマネー QR QR決済 PayPay Suica PASMO QUICPay iD Edy WAON nanaco 銀聯 cashier checkout pay payment credit card creditcard visa mastercard ic card queue line cashierline tax taxfree dutyfree alipay wechat unionpay 收银 收银台 结账 排队 收银排队 支付宝 微信 银联 免税 退税 支付 信用卡`
             : "");
       const targetStr = [
         it.work, it.workEn, it.workZh, dict?.en, dict?.zh, it.category, it.shelfCode, it.name, facDisp, facAliasJa, numAlias, it.kind, it.flow,
@@ -7016,7 +7036,19 @@
     searchResultsCard.style.display = "block";
     searchResultsTitle.textContent = t.resultsTitle(grouped.size);
 
+    const scoreEntry = (e) => {
+      const kn = normalizeSearchText(e.key || "");
+      const jn = normalizeSearchText(e.jaTitle || "");
+      if (qNorm && (kn === qNorm || jn === qNorm)) return 100;
+      if (qNorm && (kn.startsWith(qNorm) || jn.startsWith(qNorm))) return 88;
+      if (qNorm && (kn.includes(qNorm) || jn.includes(qNorm))) return 74;
+      const d = lookupOfficialTitle(e.jaTitle || e.key);
+      if (d && d.aliases && d.aliases.some(al => normalizeSearchText(al) === qNorm)) return 68;
+      return 45;
+    };
     const list = Array.from(grouped.values()).sort((a, b) => {
+      const sa = scoreEntry(a), sb = scoreEntry(b);
+      if (sa !== sb) return sb - sa;
       const aNo = a.items[0]?.autoNo || 9999;
       const bNo = b.items[0]?.autoNo || 9999;
       if (aNo !== bNo) return aNo - bNo;
@@ -7030,6 +7062,7 @@
       const isBuyIdRule = /身分証|本人確認|パスポート|同意書|未成年|高校生|保険証|免許証|マイナンバー|passport|id card|minor|consent|证件|护照|身份证/i.test(qCheck);
       const isGoodsType = /手办|立牌|徽章|玩偶|挂画|谷子|吧唧|挂件|周边|フィギュア|アクスタ|缶バッジ|ぬいぐるみ|タペストリー|ガチャ|カプセル|キーホルダー|figure|acrylic|plush|badge|gacha|gachapon|capsule|keychain/i.test(qCheck);
       const exitBtnLbl = state.lang === "en" ? "Show Escalator / Elevator" : (state.lang === "zh" ? "查看扶梯・电梯位置" : "エスカレーター・EVを見る");
+      const toiletAskLbl = state.lang === "en" ? "Ask: Restroom?" : (state.lang === "zh" ? "出示：洗手间在哪里？" : "店員に聞く");
       const buyRuleBtnLbl = state.lang === "en" ? "View Buyback Rules" : (state.lang === "zh" ? "查看回收规则" : "買取ルールを見る");
       const buyIdBtnLbl = state.lang === "en" ? "View Accepted IDs" : (state.lang === "zh" ? "查看可用证件列表" : "対象書類一覧を見る");
       const taxStoreBtnLbl = state.lang === "en" ? "Tax-Free & Pay Info" : (state.lang === "zh" ? "查看免税・支付" : "免税・決済案内を見る");
@@ -7038,12 +7071,13 @@
         ? ["Hololive", "Genshin", "Demon Slayer"]
         : (state.lang === "zh" ? ["原神", "蔚蓝档案", "鬼灭"] : ["ホロライブ", "原神", "鬼滅の刃"]);
       const goodsChipsHtml = `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">${goodsSamples.map(s => `<button type="button" class="spot-btn" data-tryq="${escHtml(s)}" style="font-size:11px;padding:3px 9px;">${escHtml(s)}</button>`).join("")}</div>`;
+      const rawQShort = rawQ.length > 24 ? `${rawQ.slice(0, 24)}…` : rawQ;
       const askZeroLbl = state.lang === "en"
-        ? `Show to Staff: "${rawQ}"?`
-        : (state.lang === "zh" ? `向店员出示询问：「${rawQ}」` : `店員に画面で見せて聞く：「${rawQ}」`);
+        ? `Show to Staff: "${rawQShort}"?`
+        : (state.lang === "zh" ? `向店员出示询问：「${rawQShort}」` : `店員に画面で見せて聞く：「${rawQShort}」`);
       const saveZeroLbl = state.lang === "en" ? "☆ Save to List" : (state.lang === "zh" ? "☆ 加入清单" : "☆ リストにメモ追加");
       const extraHint = isToilet
-        ? `<div style="margin-top:6px;padding:8px 10px;background:#FFF8D6;border:1.5px solid #F59E0B;border-radius:8px;font-size:12px;color:#111318;">${state.lang === "en" ? "Restrooms are located in the Radio Kaikan building common area (outside the 3F store). Please check building signs or ask staff." : (state.lang === "zh" ? "洗手间位于无线电会馆大楼公共区域（3F店铺外），请查看大楼指示牌或咨询店员。" : "お手洗いは秋葉原ラジオ会館内の共用エリア（3F店外）にございます。館内案内表示またはスタッフへお尋ねください。")}<div style="margin-top:6px;"><button type="button" id="toiletExitJumpBtn" class="spot-btn" style="font-size:11.5px;padding:4px 10px;">${escHtml(exitBtnLbl)}</button></div></div>`
+        ? `<div style="margin-top:6px;padding:8px 10px;background:#FFF8D6;border:1.5px solid #F59E0B;border-radius:8px;font-size:12px;color:#111318;">${state.lang === "en" ? "Restrooms are located in the Radio Kaikan building common area (outside the 3F store). Please check building signs or ask staff." : (state.lang === "zh" ? "洗手间位于无线电会馆大楼公共区域（3F店铺外），请查看大楼指示牌或咨询店员。" : "お手洗いは秋葉原ラジオ会館内の共用エリア（3F店外）にございます。館内案内表示またはスタッフへお尋ねください。")}<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;"><button type="button" id="toiletExitJumpBtn" class="spot-btn" style="font-size:11.5px;padding:4px 10px;">${escHtml(exitBtnLbl)}</button><button type="button" id="toiletAskStaffBtn" class="spot-btn" style="font-size:11.5px;padding:4px 10px;">${escHtml(toiletAskLbl)}</button></div></div>`
         : (isLockerAtm
             ? `<div style="margin-top:6px;padding:8px 10px;background:#F0F9FF;border:1.5px solid #0284C7;border-radius:8px;font-size:12px;color:#0F172A;">${state.lang === "en" ? "Coin lockers, ATMs, and smoking areas are not inside the 3F store. Please use Radio Kaikan building common facilities or JR Akihabara Station (1 min walk)." : (state.lang === "zh" ? "3F店内不设寄存柜、ATM或吸烟区，请使用无线电会馆大楼公共设施或JR秋叶原站周边设施（步行1分钟）。" : "コインロッカー・ATM・喫煙所は3F店内にはございません。秋葉原ラジオ会館の共用設備またはJR秋葉原駅周辺（徒歩1分）をご利用ください。")}<div style="margin-top:6px;"><button type="button" id="toiletExitJumpBtn" class="spot-btn" style="font-size:11.5px;padding:4px 10px;">${escHtml(exitBtnLbl)}</button></div></div>`
         : (isCheki
@@ -7067,16 +7101,16 @@
             if (cf.includes(fzQ.slice(i, i + 2))) matchBigrams++;
           }
           const ratio = matchBigrams / Math.max(1, fzQ.length - 1);
-          return ratio >= 0.45 ? Math.round(ratio * 70) : 0;
+          return ratio >= 0.55 ? Math.round(ratio * 70) : 0;
         };
-        for (const [keys, en, zh] of OFFICIAL_TITLE_DICT) {
-          const jaK = keys[0];
-          const pool = [...keys, en || "", zh || ""];
+        for (const kb of KBOOKS_AKIHABARA_TITLES) {
+          const d = lookupOfficialTitle(kb.t);
+          const pool = [kb.t, d?.en || "", d?.zh || "", ...(d?.aliases || [])];
           let best = 0;
           for (const p of pool) best = Math.max(best, scoreCand(p));
-          if (best > 0 && !seenFz.has(jaK)) {
-            seenFz.add(jaK);
-            const disp = state.lang === "en" ? (en || jaK) : (state.lang === "zh" ? (zh || jaK) : jaK);
+          if (best > 0 && !seenFz.has(kb.t)) {
+            seenFz.add(kb.t);
+            const disp = state.lang === "en" ? (d?.en || kb.t) : (state.lang === "zh" ? (d?.zh || kb.t) : kb.t);
             fuzzyHits.push({ disp, q: disp, score: best });
           }
         }
@@ -7122,6 +7156,12 @@
         const exits = state.items.filter(it => it.kind === "エスカレーター" || it.kind === "エレベーター");
         if (exits.length) highlightAndAnnounce(exits, exitBtnLbl);
       };
+      const tAsk = document.getElementById("toiletAskStaffBtn");
+      if (tAsk) tAsk.onclick = () => openStaffPhraseModal(
+        "",
+        "すみません、<br>お手洗い（トイレ）は<br>どこですか？",
+        state.lang === "en" ? '"Excuse me, where is the restroom?"' : (state.lang === "zh" ? '“请问洗手间在哪里？”' : "")
+      );
       if (typeof setDrawerOpen === "function") setDrawerOpen(true, "search");
       if (isToilet) showToast(state.lang === "en" ? "Restrooms: outside 3F store (building common area)" : (state.lang === "zh" ? "洗手间位于3F店外（大楼公共区域）" : "お手洗いは3F店外（館内共用）です"));
       state.highlightIds.clear();
@@ -7328,10 +7368,25 @@
       const wKey = getCardWishKey(entry);
       const isWished = wishlist.some(w => w.key === wKey || w.label === entry.key);
       const wAria = isWished ? t.wishAdded : t.wishAdd;
+      const hlName = (() => {
+        const s = String(entry.key || "");
+        const qClean = String(rawQ || "").normalize("NFKC").trim();
+        if (!qClean || qClean.length < 1) return escHtml(s);
+        const normChar = ch => ch.normalize("NFKC").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+        const qMapped = Array.from(qClean).map(normChar).join("");
+        const chars = Array.from(s);
+        const sMapped = chars.map(normChar).join("");
+        const idx = sMapped.indexOf(qMapped);
+        if (idx < 0) return escHtml(s);
+        const pre = chars.slice(0, idx).join("");
+        const mid = chars.slice(idx, idx + qMapped.length).join("");
+        const post = chars.slice(idx + qMapped.length).join("");
+        return `${escHtml(pre)}<mark class="sr-hl">${escHtml(mid)}</mark>${escHtml(post)}`;
+      })();
       return `
         <div class="result-card ${sel} ${isUnplaced ? "unplaced" : ""}" data-cidx="${idx}" tabindex="0" role="button" style="border-left-color:${isUnplaced ? "#94A3B8" : (sel ? "#F43F5E" : entry.color)};">
           <div style="min-width:0;flex:1;">
-            <div class="result-name">${escHtml(entry.key)}</div>
+            <div class="result-name">${hlName}</div>
             <div class="result-sub">${escHtml(subText)}</div>
           </div>
           <div class="result-card-actions">
