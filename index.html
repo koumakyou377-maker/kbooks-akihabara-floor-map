@@ -2318,13 +2318,15 @@
     flex-shrink: 0;
   }
   .card-wish-btn {
-    width: 30px;
-    height: 30px;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
     border-radius: 999px;
     border: 1.5px solid #CBD5E1;
     background: #FFFFFF;
     color: #64748B;
-    font-size: 14px;
+    font-size: 17px;
     line-height: 1;
     display: inline-flex;
     align-items: center;
@@ -2332,11 +2334,43 @@
     cursor: pointer;
     flex-shrink: 0;
   }
-  .card-wish-btn.on {
+  .card-wish-btn.on,
+  .tile-wish-btn.on {
     background: #FEF3C7;
     border-color: #D97706;
     color: #B45309;
   }
+  .tile-wish-btn {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 999px;
+    border: 1.5px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #64748B;
+    font-size: 16px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .wish-memo-add {
+    align-self: flex-start;
+    margin-top: 2px;
+    padding: 2px 8px;
+    min-height: 24px;
+    border-radius: 999px;
+    border: 1px dashed #CBD5E1;
+    background: transparent;
+    color: #64748B;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .wish-memo-add:hover { border-color: #64748B; color: #1E293B; }
   .wish-status-tag {
     display: inline-flex;
     align-items: center;
@@ -5649,12 +5683,14 @@
     const buyRuleLbl = state.lang === "en" ? "ID & Rules" : (state.lang === "zh" ? "证件与规则" : "買取ルール・書類");
     const showSub = !(sp.isTour && !tourCollapsed);
     const tourSubFullWidth = Boolean(sp.isTour && tourCollapsed);
-    const placedWishes = sp.isTour ? wishlist.filter(w => resolveWishItems(w).length > 0) : [];
-    const tourTotCnt = sp.isTour ? (placedWishes.length || wishlist.length) : 0;
-    const tourDoneCnt = sp.isTour ? (placedWishes.length ? placedWishes.filter(w => w.done).length : wishlist.filter(w => w.done).length) : 0;
+    const placedWishes = wishlist.filter(w => resolveWishItems(w).length > 0);
+    const isLastTourStop = Boolean(!sp.isTour && !sp.isWishAll && savedWish && !savedWish.done && placedWishes.length >= 2 && placedWishes.some(w => w.done));
+    const showTourProg = Boolean(sp.isTour || isLastTourStop);
+    const tourTotCnt = showTourProg ? (placedWishes.length || wishlist.length) : 0;
+    const tourDoneCnt = showTourProg ? (placedWishes.length ? placedWishes.filter(w => w.done).length : wishlist.filter(w => w.done).length) : 0;
     const tourPct = tourTotCnt > 0 ? Math.round((tourDoneCnt / tourTotCnt) * 100) : 0;
     const tourProgLbl = state.lang === "en" ? `${tourDoneCnt}/${tourTotCnt} done` : (state.lang === "zh" ? `已完成 ${tourDoneCnt}/${tourTotCnt}` : `${tourDoneCnt}/${tourTotCnt} 完了`);
-    const tourProgressHtml = (sp.isTour && tourTotCnt > 0)
+    const tourProgressHtml = (showTourProg && tourTotCnt > 0)
       ? `<div class="tour-progress-wrap" aria-label="${escHtml(tourProgLbl)}"><div class="tour-progress-track"><div class="tour-progress-fill" style="width:${tourPct}%;"></div></div><span class="tour-progress-txt">${escHtml(tourProgLbl)}</span></div>`
       : "";
     spotCard.innerHTML = `
@@ -6179,6 +6215,8 @@
         const stLbl = isPlacedRow
           ? (state.lang === "en" ? "Pinned" : (state.lang === "zh" ? "已定位" : "地図あり"))
           : (state.lang === "en" ? "Ask staff" : (state.lang === "zh" ? "问店员" : "現地確認"));
+        const hasMemo = Boolean(w.memo && w.memo.trim());
+        const addMemoLbl = state.lang === "en" ? "+ Note" : (state.lang === "zh" ? "+ 备注" : "＋ メモ");
         return `
         <div class="wish-item-wrap ${w.done ? "done" : ""}">
           <div class="wish-item">
@@ -6189,7 +6227,9 @@
             </label>
             <button type="button" class="drawer-close" data-wdel="${idx}" aria-label="${escHtml(delLbl)}">✕</button>
           </div>
-          <input type="text" class="wish-memo-input" data-wmemo="${idx}" value="${escHtml(w.memo || "")}" placeholder="${escHtml(memoPh)}" />
+          ${hasMemo
+            ? `<input type="text" class="wish-memo-input" data-wmemo="${idx}" value="${escHtml(w.memo || "")}" placeholder="${escHtml(memoPh)}" />`
+            : `<button type="button" class="wish-memo-add" data-wmemo-open="${idx}">${escHtml(addMemoLbl)}</button><input type="text" class="wish-memo-input" data-wmemo="${idx}" value="" placeholder="${escHtml(memoPh)}" style="display:none;" />`}
         </div>
       `;
       }).join("")}
@@ -6300,10 +6340,28 @@
         }
       };
     });
+    panel.querySelectorAll("[data-wmemo-open]").forEach(btn => {
+      btn.onclick = () => {
+        const idx = btn.getAttribute("data-wmemo-open");
+        const inp = panel.querySelector(`[data-wmemo="${idx}"]`);
+        if (inp) {
+          btn.style.display = "none";
+          inp.style.display = "block";
+          inp.focus();
+        }
+      };
+    });
     panel.querySelectorAll("[data-wmemo]").forEach(inp => {
       inp.oninput = () => {
         const idx = Number(inp.getAttribute("data-wmemo"));
         if (wishlist[idx]) { wishlist[idx].memo = inp.value; saveWishlist(); }
+      };
+      inp.onblur = () => {
+        if (!inp.value.trim()) {
+          const idx = inp.getAttribute("data-wmemo");
+          const btn = panel.querySelector(`[data-wmemo-open="${idx}"]`);
+          if (btn) { inp.style.display = "none"; btn.style.display = "inline-flex"; }
+        }
       };
     });
     panel.querySelectorAll("[data-wgo]").forEach(el => {
@@ -6387,6 +6445,7 @@
           tiles.push({
             icon: ic, bg: f.bg, fg: f.fg,
             name: disp, count: t.kbOfficialPill,
+            wishKey: `official:${f.ja}`, wishLabel: disp,
             onClick: () => {
               searchInput.value = disp;
               runSearch(false);
@@ -6529,19 +6588,46 @@
       }
     }
 
-    tileGrid.innerHTML = tiles.map((t, i) => `
-      <div class="cat-tile ${t.fullSpan ? "full-span" : ""}" data-tidx="${i}" tabindex="0" role="button">
+    tileGrid.innerHTML = tiles.map((tl, i) => {
+      const hasWish = Boolean(tl.wishKey);
+      const isWished = hasWish && wishlist.some(w => w.key === tl.wishKey || w.label === tl.wishLabel);
+      const wAria = isWished ? t.wishAdded : t.wishAdd;
+      return `
+      <div class="cat-tile ${tl.fullSpan ? "full-span" : ""}" data-tidx="${i}" tabindex="0" role="button">
         <div class="tile-top">
-          <span class="tile-icon" style="background:${t.bg};color:${t.fg};">${escHtml(t.icon)}</span>
-          <span class="tile-count">${escHtml(t.count)}</span>
+          <span class="tile-icon" style="background:${tl.bg};color:${tl.fg};">${escHtml(tl.icon)}</span>
+          ${hasWish
+            ? `<button type="button" class="tile-wish-btn ${isWished ? "on" : ""}" data-twish="${i}" aria-label="${escHtml(wAria)}" title="${escHtml(wAria)}">${isWished ? "★" : "☆"}</button>`
+            : `<span class="tile-count">${escHtml(tl.count)}</span>`}
         </div>
-        <div class="tile-name">${escHtml(t.name)}</div>
+        <div class="tile-name">${escHtml(tl.name)}</div>
       </div>
-    `).join("");
+    `;
+    }).join("");
 
+    tileGrid.querySelectorAll("[data-twish]").forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const tl = tiles[Number(btn.getAttribute("data-twish"))];
+        if (!tl || !tl.wishKey) return;
+        const existIdx = wishlist.findIndex(w => w.key === tl.wishKey || w.label === tl.wishLabel);
+        if (existIdx >= 0) {
+          wishlist.splice(existIdx, 1);
+          showToast(state.lang === "en" ? `Removed "${tl.wishLabel}"` : (state.lang === "zh" ? `已移出「${tl.wishLabel}」` : `「${tl.wishLabel}」をリストから外しました`));
+        } else {
+          const entry = { key: tl.wishKey, label: tl.wishLabel, facilityKind: "", itemIds: [], done: false, memo: "" };
+          const matched = resolveWishItems(entry);
+          if (matched.length) entry.itemIds = matched.map(it => it.id);
+          wishlist.unshift(entry);
+          showToast(state.lang === "en" ? `Saved "${tl.wishLabel}"` : (state.lang === "zh" ? `已收藏「${tl.wishLabel}」` : `「${tl.wishLabel}」をリストに追加しました`));
+        }
+        saveWishlist();
+        renderTiles();
+      };
+    });
     tileGrid.querySelectorAll(".cat-tile").forEach(el => {
       const act = () => tiles[Number(el.getAttribute("data-tidx"))].onClick();
-      el.onclick = act;
+      el.onclick = (e) => { if (e.target.closest("[data-twish]")) return; act(); };
       el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } };
     });
   }
@@ -7101,17 +7187,21 @@
 
   function setDrawerOpen(open, tabKind = "") {
     drawerOpen = Boolean(open);
-    activeLeftTab = drawerOpen ? (tabKind || activeLeftTab || "search") : "";
+    const isDesktop = window.innerWidth >= 1024;
+    const effectiveOpen = drawerOpen || isDesktop;
+    activeLeftTab = drawerOpen
+      ? (tabKind || activeLeftTab || "search")
+      : (isDesktop ? (activeLeftTab || (state.activeTab === "works" ? "works" : (state.activeTab === "kana" ? "search" : "facility"))) : "");
     controlsDrawer.classList.toggle("open", drawerOpen);
     const setTabSt = (el, on) => {
       if (!el) return;
       el.classList.toggle("active", on);
       el.setAttribute("aria-selected", on ? "true" : "false");
     };
-    setTabSt(tabBtnSearch, drawerOpen && activeLeftTab === "search");
-    setTabSt(tabBtnFacility, drawerOpen && activeLeftTab === "facility");
-    setTabSt(tabBtnWorks, drawerOpen && activeLeftTab === "works");
-    setTabSt(tabBtnWish, drawerOpen && activeLeftTab === "wish");
+    setTabSt(tabBtnSearch, effectiveOpen && activeLeftTab === "search");
+    setTabSt(tabBtnFacility, effectiveOpen && activeLeftTab === "facility");
+    setTabSt(tabBtnWorks, effectiveOpen && activeLeftTab === "works");
+    setTabSt(tabBtnWish, effectiveOpen && activeLeftTab === "wish");
     const hotCardEl = document.getElementById("hotTags")?.closest(".panel-card");
     if (hotCardEl) hotCardEl.style.display = (drawerOpen && activeLeftTab === "wish") ? "none" : "block";
     const dtEl = document.querySelector(".drawer-title");
@@ -7954,6 +8044,7 @@
     };
   }
   function switchPortalTab(tab, keepReturn = false, fromPop = false) {
+    hideToast();
     if (!keepReturn) returnPortalTab = "";
     const prevTab = state.portalTab;
     state.portalTab = tab;
