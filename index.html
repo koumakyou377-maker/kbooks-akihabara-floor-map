@@ -1353,14 +1353,15 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    max-height: 118px;
+    max-height: 128px;
     overflow-y: auto;
     margin: 2px 0;
   }
   .tour-stop-row {
     display: flex;
     align-items: center;
-    gap: 6px;
+    flex-wrap: wrap;
+    gap: 4px 6px;
     padding: 4px 7px;
     border-radius: 8px;
     background: #FFFBF2;
@@ -1383,16 +1384,18 @@
     flex-shrink: 0;
   }
   .tour-stop-memo {
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 700;
     color: #9A3412;
     background: #FFEDD5;
-    padding: 1px 6px;
-    border-radius: 999px;
-    max-width: 120px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    padding: 2px 7px;
+    border-radius: 8px;
+    max-width: 100%;
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.3;
+    flex: 1 1 auto;
+    min-width: 80px;
   }
   .tour-stop-check {
     margin-left: auto;
@@ -1640,7 +1643,7 @@
     .spot-tip.route-compact.expanded::after { content: "▴"; top: 7px; transform: none; }
     .start-row { gap: 3px; font-size: 10.5px; }
     .start-pill { padding: 3px 7px; font-size: 10.5px; min-height: 26px; }
-    .tour-stops-box { max-height: 82px; scrollbar-width: thin; scrollbar-color: #D97706 #FEF3C7; box-shadow: inset 0 -10px 8px -10px rgba(180, 83, 9, 0.35); }
+    .tour-stops-box { max-height: 128px; scrollbar-width: thin; scrollbar-color: #D97706 #FEF3C7; box-shadow: inset 0 -10px 8px -10px rgba(180, 83, 9, 0.35); }
   }
   .app-toast {
     position: fixed;
@@ -3756,8 +3759,9 @@
     [["ゼンレスゾーンゼロ", "ゼンゼロ", "ZZZ"], "Zenless Zone Zero", "绝区零"],
     [["呪術廻戦", "じゅじゅつ", "jjk"], "Jujutsu Kaisen", "咒术回战"],
     [["鬼滅の刃", "鬼滅", "きめつ", "kny"], "Demon Slayer: Kimetsu no Yaiba", "鬼灭之刃"],
-    [["ホロライブ", "hololive", "vtuber"], "hololive", "hololive"],
-    [["にじさんじ", "2434", "虹社", "vtuber"], "NIJISANJI", "彩虹社"],
+    [["VTuber", "ブイチューバー", "ぶいちゅーばー", "仮想ライバー"], "VTuber (General)", "VTuber（综合）"],
+    [["ホロライブ", "hololive", "ホロ"], "hololive", "hololive"],
+    [["にじさんじ", "2434", "虹社"], "NIJISANJI", "彩虹社"],
     [["プロジェクトセカイ", "プロセカ", "proseka", "pjsekai", "project sekai", "世界计划"], "Project SEKAI: Colorful Stage! (Hatsune Miku)", "世界计划 缤纷舞台（初音未来）"],
     [["VOCALOID", "ボカロ", "ボーカロイド", "ピアプロキャラクターズ", "初音ミク", "はつねみく", "miku", "hatsune miku", "初音未来"], "VOCALOID (Piapro Characters / Hatsune Miku)", "VOCALOID（初音未来等）"],
     [["アイドルマスター", "アイマス", "あいます", "デレマス", "シャニマス", "ミリマス"], "THE IDOLM@STER", "偶像大师"],
@@ -5780,6 +5784,19 @@
       const pStr = rPts2d.map(p => `${p.x},${p.y}`).join(" ");
       routeLayer += `<polyline points="${pStr}" fill="none" stroke="#FFFFFF" stroke-width="${sw * 5.2}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
       routeLayer += `<polyline class="route-path-anim" points="${pStr}" fill="none" stroke="#0D9488" stroke-width="${sw * 3.0}" stroke-dasharray="280,150" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
+      for (let si = 0; si < rPts2d.length - 1; si++) {
+        const a = rPts2d[si], b = rPts2d[si + 1];
+        const dx = b.x - a.x, dy = b.y - a.y, segLen = Math.hypot(dx, dy);
+        if (segLen < 2800) continue;
+        const nArr = segLen > 7500 ? 2 : 1;
+        const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+        const sz = Math.max(120, sw * 2.6);
+        for (let k = 1; k <= nArr; k++) {
+          const frac = k / (nArr + 1);
+          const mx = a.x + dx * frac, my = a.y + dy * frac;
+          routeLayer += `<polygon points="${sz},0 ${-sz * 0.7},${-sz * 0.68} ${-sz * 0.35},0 ${-sz * 0.7},${sz * 0.68}" transform="translate(${mx.toFixed(1)},${my.toFixed(1)}) rotate(${ang.toFixed(1)})" fill="#0F766E" stroke="#FFFFFF" stroke-width="${(sw * 0.85).toFixed(1)}" stroke-linejoin="round" pointer-events="none"/>`;
+        }
+      }
       routeLayer += `<circle cx="${rPts2d[0].x}" cy="${rPts2d[0].y}" r="${pinR * 0.62}" fill="#0D9488" stroke="#FFFFFF" stroke-width="${sw * 1.4}" pointer-events="none"/>`;
       const stFs = Math.round(pinR * 0.78);
       const stW = Math.round(stFs * 4.4);
@@ -6054,6 +6071,18 @@
         const key = btn.getAttribute("data-tour-done");
         const w = wishlist.find(x => x.key === key);
         if (!w) return;
+        const doneItems = resolveWishItems(w);
+        if (doneItems.length) {
+          const dx = doneItems.reduce((a, b) => a + b.cx, 0) / doneItems.length;
+          const dy = doneItems.reduce((a, b) => a + b.cy, 0) / doneItems.length;
+          const doneDisp = getWishDisplayLabel(w);
+          const hereLbl = state.lang === "en"
+            ? `Last stop (${doneDisp})`
+            : (state.lang === "zh" ? `刚逛完（${doneDisp}）` : `直前の売場（${doneDisp}）`);
+          state.userPos = { x: dx, y: dy, label: hereLbl, itemId: doneItems[0].id || "" };
+          state.startFrom = "here";
+          if (typeof setHereBtn !== "undefined" && setHereBtn) setHereBtn.classList.add("here-set");
+        }
         w.done = true;
         saveWishlist();
         if (activeLeftTab === "wish") renderWishlistPanel();
@@ -7155,8 +7184,8 @@
     const matchedCashiers = state.items.filter(it => it.kind === "レジ・カウンター" && Array.from(grouped.values()).some(g => g.items.includes(it)));
     if (matchedCashiers.length >= 2) {
       const allCashKey = state.lang === "en"
-        ? "Cashier Checkout (Queue Start)"
-        : (state.lang === "zh" ? "收银台（排队入口）" : "お会計レジ（並び口へ案内）");
+        ? "Cashier (Queue)"
+        : (state.lang === "zh" ? "收银台（排队入口）" : "お会計レジ（並び口）");
       const allCashSub = state.lang === "en"
         ? "Line up at the red arrow (Queue Start) · Tax-Free / Cards / QR"
         : (state.lang === "zh" ? "请按红色箭头「排队入口」排队・支持免税/刷卡/扫码" : "赤矢印「並び口」へご案内・免税/クレカ/IC/QR対応");
@@ -7164,6 +7193,7 @@
         key: allCashKey,
         sub: allCashSub,
         items: matchedCashiers,
+        facilityKind: "レジ・カウンター",
         color: "#E61E4D",
         priorityBoost: 120
       });
@@ -7346,7 +7376,7 @@
       const isNumFacKind = firstKind === "買い取りカウンター" || firstKind === "レジ・カウンター";
       const sameKindFacEntries = isNumFacKind ? list.filter(e => e.items.length > 0 && e.items[0].kind === firstKind) : [];
       if (isNumFacKind && !/\d/.test(rawQ) && sameKindFacEntries.length > 1) {
-        const allFacItems = sameKindFacEntries.flatMap(e => e.items);
+        const allFacItems = Array.from(new Map(sameKindFacEntries.flatMap(e => e.items).map(it => [it.id, it])).values());
         state.selectedCardKey = null;
         if (window.innerWidth < 1024 && typeof setDrawerOpen === "function") setDrawerOpen(false);
         highlightAndAnnounce(allFacItems, trKind(firstKind), firstKind);
@@ -7601,7 +7631,7 @@
         const entry = list[Number(card.getAttribute("data-cidx"))];
         state.selectedCardKey = entry.officialShop ? null : entry.key;
         if (entry.items.length > 0) {
-          highlightAndAnnounce(entry.items, entry.key);
+          highlightAndAnnounce(entry.items, entry.key, entry.facilityKind || "");
         } else if (entry.officialShop) {
           showOfficialTitleCard(entry);
         }
