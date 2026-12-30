@@ -859,7 +859,7 @@
     cursor: pointer;
     white-space: nowrap;
   }
-  .preset-btn.active { background: var(--ink); color: var(--yellow); }
+  .preset-btn.active { background: #111827; color: #FFFFFF; }
   @media (max-width: 640px) {
     .preset-3d-bar {
       top: 94px;
@@ -1864,7 +1864,9 @@
     font-size: 10px;
     font-weight: 800;
     color: #475569;
-    padding: 0 6px;
+    border-left: 1px solid #CBD5E1;
+    margin-left: 3px;
+    padding: 0 6px 0 9px;
     white-space: nowrap;
     display: none;
   }
@@ -2531,10 +2533,15 @@
     .spot-card .spot-btn { min-height: 40px; padding: 7px 10px; font-size: 12px; }
     .map-viewport:has(#spotCard.show) .map-float-ctrl {
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
       transform: translateY(8px);
-      transition: opacity 0.16s ease, transform 0.16s ease;
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
     }
+  }
+  .search-bar:has(#searchInput:focus-visible) {
+    outline: 3px solid #2563EB;
+    outline-offset: 2px;
   }
   .tile-wish-btn:focus:not(:focus-visible),
   .cat-tile:focus:not(:focus-visible),
@@ -2696,9 +2703,9 @@
           <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
           <span class="float-lbl" id="lblHereBtn">現在地</span>
         </button>
-        <button id="compassBtn" class="float-btn has-lbl" type="button" title="スマホの向き（コンパス）ON/OFF" aria-label="コンパス">
-          <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-          <span class="float-lbl" id="lblCompassBtn">方位</span>
+        <button id="compassBtn" class="float-btn has-lbl" type="button" title="スマホの向き連動 ON/OFF" aria-label="向き連動">
+          <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
+          <span class="float-lbl" id="lblCompassBtn">向き連動</span>
         </button>
         <div class="zoom-capsule">
           <button id="zoomInBtn" class="float-btn" type="button" title="拡大" aria-label="拡大">
@@ -4052,8 +4059,8 @@
       }
     }
     if (!Number.isFinite(minX)) return;
-    const cardH = (window.innerWidth < 1024 && spotCard && spotCard.classList.contains("show"))
-      ? Math.min(280, Math.max(160, spotCard.getBoundingClientRect().height + 16))
+    const cardH = (spotCard && spotCard.classList.contains("show"))
+      ? Math.min(280, Math.max(160, spotCard.getBoundingClientRect().height + (window.innerWidth >= 1024 ? 28 : 16)))
       : 0;
     const pad = (state.tourStops && state.tourStops.length >= 2) ? 1800 : (window.innerWidth >= 1024 ? 3400 : 1800);
     fitBounds(minX, minY, maxX, maxY, pad, cardH);
@@ -5010,7 +5017,7 @@
     }
     // 3D北方位ミニコンパス（3D回転と連動・クリックで北向きリセット）
     {
-      const cxN = cw - 30, cyN = cw < 1024 ? 158 : 86, rN = 15;
+      const cxN = cw - 30, cyN = cw < 1024 ? 174 : 94, rN = 15;
       window._lastCompass3d = { x: cxN, y: cyN, r: rN + 8 };
       const radYaw = (-state.yaw3d * Math.PI) / 180;
       ctx.save();
@@ -5104,17 +5111,23 @@
       }
     }
 
-    // 5c. 3D浮遊ラベル（選択中→主要設備→作品コーナーの優先順でスクリーン空間衝突回避つき描画）
+    // 5c. 3D浮遊ラベル（エスカレーター最優先→選択中→主要設備→作品コーナーの順で衝突回避＋ヒット矩形登録）
     if (!fastMode) {
       const candidates = [];
       const isTourActive3d = Boolean(state.tourStops && state.tourStops.length >= 2);
+      const tourStopItemIds = new Set();
+      if (isTourActive3d) {
+        for (const st of state.tourStops) {
+          if (st && st.items) st.items.forEach(x => tourStopItemIds.add(x.id));
+        }
+      }
       const wg3d = new Map();
       if (!isTourActive3d) {
         for (const it of state.items) {
           if (it.kind === "棚" && it.work) {
             if (hasHi && !state.highlightIds.has(it.id)) continue;
             const disp = getLocalizedWork(it);
-            if (!wg3d.has(disp)) wg3d.set(disp, { sx: 0, sy: 0, cnt: 0, hi: false, col: it.palette ? it.palette.stroke : "#111318" });
+            if (!wg3d.has(disp)) wg3d.set(disp, { id: it.id, sx: 0, sy: 0, cnt: 0, hi: false, col: it.palette ? it.palette.stroke : "#111318" });
             const g = wg3d.get(disp);
             g.sx += it.cx; g.sy += it.cy; g.cnt++;
             if (state.highlightIds.has(it.id)) g.hi = true;
@@ -5123,6 +5136,7 @@
       }
       for (const [disp, g] of wg3d.entries()) {
         candidates.push({
+          id: g.id,
           priority: g.hi ? 1 : 3,
           x: g.sx / g.cnt, y: g.sy / g.cnt, z: g.hi ? 2450 : 1950,
           text: disp.length > 11 ? disp.slice(0, 10) + "…" : disp,
@@ -5133,8 +5147,9 @@
       const buy7List = state.items.filter(x => x.kind === "買い取りカウンター" && x.autoNo === 7).sort((a, b) => a.cy - b.cy);
       const facSeen = new Set();
       for (const it of state.items) {
-        const isFac = it.kind === "買い取りカウンター" || it.kind === "レジ・カウンター" || it.kind === "エスカレーター" || it.kind === "階段";
+        const isFac = it.kind === "買い取りカウンター" || it.kind === "レジ・カウンター" || it.kind === "エスカレーター" || it.kind === "階段" || it.kind === "エレベーター";
         if (!isFac) continue;
+        if (isTourActive3d && tourStopItemIds.has(it.id)) continue;
         if (hasHi && !state.highlightIds.has(it.id) && (it.kind === "買い取りカウンター" || it.kind === "レジ・カウンター")) continue;
         let lbl = (it.kind === "買い取りカウンター" || it.kind === "レジ・カウンター")
           ? getFacilityDisplayName(it, true)
@@ -5144,20 +5159,22 @@
           const isNorth7 = it.id === buy7List[0].id;
           lbl = state.lang === "en"
             ? (isNorth7 ? "Sell #7N" : "Sell #7S")
-            : (state.lang === "zh" ? (isNorth7 ? "7号(北)" : "7号(南)") : (isNorth7 ? "7番(北)" : "7番(南)"));
+            : (state.lang === "zh" ? (isNorth7 ? "7号回收(北)" : "7号回收(南)") : (isNorth7 ? "7番(北)" : "7番(南)"));
         }
         const key = `${it.kind}:${lbl}`;
-        if ((it.kind === "エスカレーター" || it.kind === "階段") && facSeen.has(key)) continue;
+        if ((it.kind === "エスカレーター" || it.kind === "階段" || it.kind === "エレベーター") && facSeen.has(key)) continue;
         facSeen.add(key);
         const isHiFac = state.highlightIds.has(it.id);
+        const isEsc = it.kind === "エスカレーター";
         candidates.push({
-          priority: isHiFac ? 1 : 2,
+          id: it.id,
+          priority: isEsc ? 0 : (isHiFac ? 1 : 2),
           order: it.autoNo || 99,
           x: it.cx, y: it.cy, z: isHiFac ? 2250 : 1450,
           text: lbl.length > 9 ? lbl.slice(0, 8) + "…" : lbl,
-          col: it.kind === "買い取りカウンター" ? "#9A3412" : (it.kind === "レジ・カウンター" ? "#92400E" : "#0F172A"),
-          bg: isHiFac ? "#FFF8D6" : "rgba(255,255,255,0.90)",
-          border: isHiFac ? "#E61E4D" : "#334155"
+          col: it.kind === "買い取りカウンター" ? "#9A3412" : (it.kind === "レジ・カウンター" ? "#92400E" : (it.kind === "エレベーター" ? "#1D4ED8" : "#0F172A")),
+          bg: isHiFac ? "#FFF8D6" : "rgba(255,255,255,0.92)",
+          border: isHiFac ? "#E61E4D" : (it.kind === "エレベーター" ? "#2563EB" : "#334155")
         });
       }
       candidates.sort((a, b) => (a.priority - b.priority) || ((a.order || 99) - (b.order || 99)));
@@ -5165,6 +5182,7 @@
       ctx.font = `900 ${fs3d}px "Noto Sans JP", system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
+      const hitPad3d = cw < 1024 ? 8 : 4;
       for (const c of candidates) {
         const p3 = project(c.x, c.y, c.z);
         const tw = ctx.measureText(c.text).width + 10;
@@ -5178,8 +5196,10 @@
             continue;
           }
         }
-        // 優先度1（選択中）は複数スロットで上下オフセットを試行し重なりゼロを保証
-        if (c.priority === 1) {
+        // 優先度0（エスカレーター）は常時表示、優先度1（選択中）は複数スロットで重なりゼロを保証
+        if (c.priority === 0) {
+          // エスカレーターは衝突間引きせず最優先で配置
+        } else if (c.priority === 1) {
           const offsets = [0, -(th + 5), (th + 5), -(th + 5) * 2, (th + 5) * 2];
           let placed = false;
           for (const dy of offsets) {
@@ -5199,6 +5219,15 @@
         ctx.fill(); ctx.stroke();
         ctx.fillStyle = c.col;
         ctx.fillText(c.text, lx, ly + 0.5);
+        if (c.id) {
+          last3dHitBoxes.push({
+            id: c.id,
+            minX: lx - tw / 2 - hitPad3d,
+            maxX: lx + tw / 2 + hitPad3d,
+            minY: ly - th / 2 - hitPad3d,
+            maxY: ly + th / 2 + hitPad3d
+          });
+        }
       }
     }
   }
@@ -8090,9 +8119,11 @@
         window.addEventListener("deviceorientation", handleOrientation, true);
         if (state.headingDeg === null) state.headingDeg = 0;
         statusMsg.innerHTML = `<span>🧭</span><span>${escHtml(tr().compassOn)}</span>`;
+        showToast(tr().compassOn, 2400);
       } else {
         window.removeEventListener("deviceorientation", handleOrientation, true);
         statusMsg.innerHTML = `<span>🧭</span><span>${escHtml(tr().compassOff)}</span>`;
+        showToast(tr().compassOff, 2000);
       }
       renderMap();
     };
