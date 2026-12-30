@@ -960,10 +960,10 @@
     box-shadow: none;
   }
   .spot-btn.wish-on {
-    background: var(--yellow);
-    border: 1.5px solid rgba(161, 98, 7, 0.35);
-    color: var(--ink);
-    box-shadow: 0 2px 6px rgba(202, 138, 4, 0.18);
+    background: #FEF3C7;
+    border: 1.5px solid #D97706;
+    color: #B45309;
+    box-shadow: 0 1px 4px rgba(217, 119, 6, 0.14);
   }
   .start-row {
     display: flex;
@@ -2510,13 +2510,42 @@
     .left-tab-btn { min-height: 35px; padding: 5px 7px; }
     .hot-tag { min-height: 30px; padding: 4px 10px; font-size: 11.5px; font-weight: 600; }
     .search-clear { width: 28px; height: 28px; font-size: 14px; }
-    .drawer-close { min-height: 34px; padding: 4px 12px; }
-    .preset-btn { min-height: 32px; padding: 4px 10px; }
-    .seg-btn { min-height: 30px; min-width: 28px; }
+    .drawer-close { min-height: 36px; padding: 4px 12px; }
+    .preset-btn { min-height: 34px; padding: 4px 10px; }
+    .seg-btn { min-height: 36px; min-width: 34px; padding: 4px 7px; }
+    #infoHelpBtn { width: 36px; height: 36px; min-width: 36px; min-height: 36px; }
+    .zoom-capsule { gap: 3px; }
+    .zoom-capsule .float-btn { width: 44px; height: 40px; min-height: 40px; }
+  }
+  @media (max-width: 375px) {
+    .seg-btn { min-width: 29px; padding: 4px 5px; font-size: 10px; }
+  }
+  @media (max-width: 768px) {
+    .spot-card {
+      left: 8px !important;
+      right: 8px !important;
+      width: auto !important;
+      max-width: none !important;
+    }
+    .spot-close { width: 40px; height: 40px; font-size: 17px; }
+    .spot-card .spot-btn { min-height: 40px; padding: 7px 10px; font-size: 12px; }
+    .map-viewport:has(#spotCard.show) .map-float-ctrl {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+  }
+  .tile-wish-btn:focus:not(:focus-visible),
+  .cat-tile:focus:not(:focus-visible),
+  .spot-card:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
   }
   @media (min-width: 1024px) {
     .here-banner,
     .app-toast { left: calc(50% + 175px); }
+    .spot-actions .spot-btn { min-height: 34px; padding: 5px 10px; font-size: 11.5px; }
   }
   @media (max-height: 460px) and (max-width: 960px) {
     .left-overlay-wrap { max-width: min(300px, calc(50% - 14px)); }
@@ -5733,6 +5762,8 @@
       </div>
     `;
     spotCard.classList.add("show");
+    spotCard.setAttribute("tabindex", "-1");
+    try { spotCard.focus({ preventScroll: true }); } catch (_) {}
     // 凡例と重ならないように売場カード表示時は凡例を自動クローズ
     if (mapLegendEl && mapLegendEl.classList.contains("open")) {
       mapLegendEl.classList.remove("open");
@@ -7058,7 +7089,7 @@
     const enlargeHint = isEn ? "Tap to enlarge" : (isZh ? "点击放大出示" : "タップで拡大表示");
     const noPinReason = isEn
       ? "Exact shelves change frequently — no map pin/route. Show the card below to staff:"
-      : (isZh ? "货架位置常有变动，暂不提供路径导航，可向店员出示下方提示：" : "棚位置は随時変動するためルート案内対象外です（現地でスタッフへお尋ねください）");
+      : (isZh ? "货架位置常有变动，暂不提供导航，可向店员出示下方提示：" : "棚位置は随時変動するためルート案内対象外です（現地でスタッフへお尋ねください）");
     const staffPhrase = isEn
       ? `Show to staff: <strong>「すみません、『${escHtml(jaName)}』の売場はどこですか？」</strong><span class="ask-staff-hint">${enlargeHint}</span>`
       : (isZh
@@ -7096,6 +7127,8 @@
       </div>
     `;
     spotCard.classList.add("show");
+    spotCard.setAttribute("tabindex", "-1");
+    try { spotCard.focus({ preventScroll: true }); } catch (_) {}
     if (window.innerWidth < 1024) setDrawerOpen(false);
     const backSBtn = document.getElementById("offBackSearchBtn");
     if (backSBtn) backSBtn.onclick = () => {
@@ -8089,6 +8122,13 @@
   }
   function switchPortalTab(tab, keepReturn = false, fromPop = false) {
     hideToast();
+    if (tab !== "map" && mapLegendEl && mapLegendEl.classList.contains("open")) {
+      mapLegendEl.classList.remove("open");
+      if (legendToggleBtn) {
+        legendToggleBtn.classList.remove("active");
+        legendToggleBtn.setAttribute("aria-expanded", "false");
+      }
+    }
     if (!keepReturn) returnPortalTab = "";
     const prevTab = state.portalTab;
     state.portalTab = tab;
