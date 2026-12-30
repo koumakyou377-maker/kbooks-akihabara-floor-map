@@ -2665,6 +2665,12 @@
     }
     .tour-stops-box { max-height: 84px !important; }
   }
+  @media (max-height: 600px), (max-width: 350px) {
+    #firstHintPill { display: none !important; }
+  }
+  @media (max-width: 350px) {
+    .left-tab-btn { padding: 4px 5px !important; font-size: 10px !important; min-height: 32px !important; }
+  }
   @media (max-height: 480px) {
     .map-viewport:has(#spotCard.show) .map-float-ctrl {
       opacity: 0 !important;
@@ -2672,10 +2678,10 @@
       visibility: hidden !important;
     }
     #spotCard {
-      max-height: calc(100dvh - 146px);
-      bottom: 52px !important;
+      max-height: calc(100dvh - 188px) !important;
+      bottom: 6px !important;
     }
-    .tour-stops-box { max-height: 68px !important; }
+    .tour-stops-box { max-height: 64px !important; }
   }
   @media (max-height: 450px) and (max-width: 960px) {
     #firstHintPill { display: none !important; }
@@ -5753,7 +5759,7 @@
       if (g.rawWork === "しぐれうい先生") lx -= 1200;
       if (g.rawWork === "ゼンレスゾーンゼロ") lx -= 900;
       const short = disp.length > 14 ? disp.slice(0, 13) + "…" : disp;
-      const estCharW = state.lang === "en" ? labelFs * 0.62 : labelFs * 0.96;
+      const estCharW = state.lang === "en" ? labelFs * 0.68 : labelFs * 0.96;
       const pillW = Math.round(short.length * estCharW + labelFs * 0.9);
       const pillH = Math.round(labelFs * 1.48);
       const pillR = Math.round(pillH / 2);
@@ -7590,7 +7596,7 @@
   function renderSearchCards(list, rawQ = "") {
     const t = tr();
     const sepDot = state.lang === "en" ? " · " : " ・ ";
-    const isPayQuery = /免税|クレカ|くれか|クレジット|電子マネー|交通系|paypay|suica|pasmo|qr|alipay|wechat|unionpay|visa|mastercard|tax|dutyfree|credit|payment|支付宝|微信|银联|支付|信用卡/i.test(rawQ || searchInput.value || "");
+    const isPayQuery = /免税|退税|刷卡|クレカ|くれか|クレジット|電子マネー|交通系|paypay|suica|pasmo|qr|alipay|wechat|unionpay|visa|mastercard|tax|dutyfree|credit|payment|支付宝|微信|银联|支付|信用卡/i.test(rawQ || searchInput.value || "");
     const directPayHtml = isPayQuery
       ? `<div class="direct-answer-card">
           <div>${state.lang === "en"
