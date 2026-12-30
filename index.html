@@ -2584,6 +2584,24 @@
     border: 1px solid #CBD5E1 !important;
     box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16) !important;
   }
+  #controlsDrawer .drawer-head {
+    position: sticky;
+    top: -11px;
+    z-index: 5;
+    background: #FFFFFF;
+    margin: -11px -11px 6px;
+    padding: 11px 11px 7px;
+    border-bottom: 1px solid #F1F5F9;
+  }
+  .wish-sticky-actions {
+    position: sticky;
+    top: 38px;
+    z-index: 4;
+    background: #FFFFFF;
+    padding: 4px 0 8px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #F1F5F9;
+  }
   #infoHelpBtn {
     border: 1px solid #CBD5E1 !important;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
@@ -2970,7 +2988,7 @@
       infoHtml: `<div class="info-sec" style="background:#FFFBF2;border-color:#F59E0B;"><strong>かんたん3ステップ使い方</strong><br>① 上の<strong>検索窓</strong>または<strong>作品／設備／50音</strong>から作品・レジ・買取を選ぶ<br>② レジ・買取や配置済みの棚は<strong>「ルート案内」</strong>で道順を表示（棚位置が変動する作品は店員へ聞く画面を表示）<br>③ 気になる作品を<strong>「行きたいに追加」</strong>すると<strong>最短巡回ルート</strong>を自動作成！</div>
         <div class="info-sec"><strong>右下マップボタンの意味</strong><br>・<strong>◎ 現在地</strong>：今いる近くの棚・柱をタップして出発地に設定<br>・<strong>向き連動</strong>：スマホの向きに合わせて方向を表示<br>・<strong>＋ / −</strong>：マップを拡大・縮小 ／ <strong>↻ 全体</strong>：全体表示へリセット<br>・<strong>3D表示</strong>：ドラッグで回転、長押しスワイプで移動<span class="pc-only-hint">（PCは矢印キー回転・+/-拡大縮小・Shift+ドラッグ移動・北コンパスクリックで北向きリセット）</span></div>
         <div class="info-sec"><strong>K-BOOKS 秋葉原本館・秋葉原MEN'S館</strong><br>〒101-0021 東京都千代田区外神田1-15-16 <strong>秋葉原ラジオ会館 3F</strong>（JR秋葉原駅 電気街口より徒歩約1分）<br><strong>営業時間</strong>：平日 12:00〜20:00 ／ 土日祝 11:30〜20:00（ビル入館締切 19:50）</div>
-        <div class="info-sec"><strong>お支払い・買い取りのご案内</strong><br>・<strong>決済</strong>：現金・クレカ（銀聯含）・交通系IC・電子マネー・QR決済対応（全ブランド一覧は下部<strong>「店舗・決済」</strong>タブへ）。<br>・<strong>買取</strong>：1点から査定無料（要本人確認書類／<strong>当日19:00迄</strong>戻り・詳細は下部<strong>「買取」</strong>タブへ）。</div>
+        <div class="info-sec"><strong>お支払い・買取のご案内</strong><br>・<strong>決済</strong>：現金・クレカ（銀聯含）・交通系IC・電子マネー・QR決済対応（全ブランド一覧は下部<strong>「店舗・決済」</strong>タブへ）。<br>・<strong>買取</strong>：1点から査定無料（要本人確認書類／<strong>当日19:00迄</strong>戻り・詳細は下部<strong>「買取」</strong>タブへ）。</div>
         <div class="info-sec" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"><a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" style="color:#111827;font-weight:800;">秋葉原本館 公式</a><a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener" style="color:#E11D48;font-weight:800;">MEN'S館 公式</a></div>`,
       kinds: { "棚": "棚", "柱": "柱", "レジ・カウンター": "お会計レジ", "買い取りカウンター": "買取", "作業カウンター": "カウンター", "エスカレーター": "エスカレーター", "階段": "階段", "エレベーター": "エレベーター" },
       shortKinds: { "レジ・カウンター": "レジ", "買い取りカウンター": "買取", "階段": "階段" },
@@ -6007,27 +6025,77 @@
             renderSpotCard();
           }
           if (!state.isoMode) fitRouteInSafeArea();
-        } else if (remUnplaced.length > 0) {
-          state.tourStops = null;
-          state.showRoute = false;
-          state.activeSpot = null;
-          state.highlightIds.clear();
-          spotCard.classList.remove("show");
-          const unpMsg = state.lang === "en"
-            ? `Placed stops done! (${remUnplaced.length} unplaced left — ask staff)`
-            : (state.lang === "zh" ? `已定位货架全部逛完！（剩余${remUnplaced.length}件未定位，可向店员出示清单）` : `配置済みの巡回完了！残り未配置${remUnplaced.length}件はスタッフへ`);
-          statusMsg.innerHTML = `<span>🎉</span><span>${unpMsg}</span>`;
-          showToast(unpMsg);
-          if (!state.isoMode) fitView();
         } else {
           state.tourStops = null;
           state.showRoute = false;
           state.activeSpot = null;
           state.highlightIds.clear();
-          spotCard.classList.remove("show");
-          const doneMsg = state.lang === "en" ? "🎉 All saved spots completed!" : (state.lang === "zh" ? "🎉 心愿清单已全部逛完！" : "🎉 行きたいリストの巡回が完了しました！");
-          statusMsg.innerHTML = `<span>🎉</span><span>${doneMsg}</span>`;
-          showToast(doneMsg);
+          const hasUnp = remUnplaced.length > 0;
+          const doneTitle = state.lang === "en" ? "🎉 Tour Complete!" : (state.lang === "zh" ? "🎉 巡游完成！" : "🎉 巡回完了！");
+          const doneSub = hasUnp
+            ? (state.lang === "en"
+                ? `All pinned stops done! ${remUnplaced.length} rotating title(s) left — show them to staff.`
+                : (state.lang === "zh" ? `已定位区域全部逛完！剩余${remUnplaced.length}件可一键向店员出示。` : `配置済みの巡回が完了しました！残り${remUnplaced.length}件は店員へ確認できます。`))
+            : (state.lang === "en"
+                ? `All ${wishlist.length} saved spots checked! Ready for checkout or buyback.`
+                : (state.lang === "zh" ? `心愿清单 ${wishlist.length} 项已全部完成！可直接前往收银台。` : `全${wishlist.length}件の巡回が完了しました！次はお会計・買取へどうぞ。`));
+          const cashCta = state.lang === "en" ? "Guide to Cashier →" : (state.lang === "zh" ? "导航至收银台 →" : "お会計レジへ案内 →");
+          const buyCta = state.lang === "en" ? "Buyback Counter" : (state.lang === "zh" ? "回收柜台" : "買取カウンターへ");
+          const askRemCta = state.lang === "en"
+            ? `Ask Staff for Remaining (${remUnplaced.length}) →`
+            : (state.lang === "zh" ? `向店员出示剩余 ${remUnplaced.length} 件 →` : `残り${remUnplaced.length}件を店員に聞く →`);
+          const progTxt = state.lang === "en"
+            ? `${wishlist.length}/${wishlist.length} Done (100%)`
+            : (state.lang === "zh" ? `已完成 ${wishlist.length}/${wishlist.length} (100%)` : `巡回進捗 ${wishlist.length}/${wishlist.length} 完了`);
+          spotCard.innerHTML = `
+            <div class="spot-card-head">
+              <div>
+                <div class="spot-title">${escHtml(doneTitle)}</div>
+                <div class="spot-sub">${escHtml(doneSub)}</div>
+              </div>
+              <button id="spotCloseBtn" class="spot-close" type="button" aria-label="${escHtml(t.drawerClose)}">×</button>
+            </div>
+            <div class="tour-progress-wrap" aria-label="${escHtml(progTxt)}"><div class="tour-progress-track"><div class="tour-progress-fill" style="width:100%;"></div></div><span class="tour-progress-txt">${escHtml(progTxt)}</span></div>
+            <div class="spot-actions">
+              ${hasUnp
+                ? `<button id="tourFinishAskBtn" class="spot-btn primary" type="button" style="grid-column:1 / -1;">${escHtml(askRemCta)}</button>
+                   <button id="tourFinishCashierBtn" class="spot-btn" type="button" style="grid-column:1 / -1;">${escHtml(cashCta)}</button>`
+                : `<button id="tourFinishCashierBtn" class="spot-btn primary" type="button">${escHtml(cashCta)}</button>
+                   <button id="tourFinishBuyBtn" class="spot-btn" type="button">${escHtml(buyCta)}</button>`}
+            </div>
+          `;
+          spotCard.classList.add("show");
+          document.getElementById("spotCloseBtn").onclick = () => { spotCard.classList.remove("show"); renderMap(); };
+          const tcBtn = document.getElementById("tourFinishCashierBtn");
+          if (tcBtn) tcBtn.onclick = () => {
+            const cashiers = state.items.filter(it => it.kind === "レジ・カウンター");
+            if (cashiers.length) {
+              state.showRoute = true;
+              highlightAndAnnounce(cashiers, trKind("レジ・カウンター"), "レジ・カウンター");
+              if (!state.isoMode) fitRouteInSafeArea();
+            }
+          };
+          const tbBtn = document.getElementById("tourFinishBuyBtn");
+          if (tbBtn) tbBtn.onclick = () => {
+            const buys = state.items.filter(it => it.kind === "買い取りカウンター");
+            if (buys.length) {
+              state.showRoute = true;
+              highlightAndAnnounce(buys, trKind("買い取りカウンター"), "買い取りカウンター");
+              if (!state.isoMode) fitRouteInSafeArea();
+            }
+          };
+          const taBtn = document.getElementById("tourFinishAskBtn");
+          if (taBtn && hasUnp) taBtn.onclick = () => {
+            const namesJa = remUnplaced.map(w => w.label).join("』『");
+            const namesLoc = remUnplaced.map(getWishDisplayLabel).join(" / ");
+            openStaffPhraseModal(
+              namesJa,
+              `すみません、<br><span class="staff-phrase-hl">『${escHtml(namesJa)}』</span>の<br>売場はどこですか？`,
+              state.lang === "en" ? `"Excuse me, where can I find ${namesLoc}?"` : (state.lang === "zh" ? `“请问「${namesLoc}」的货架在哪里？”` : "")
+            );
+          };
+          statusMsg.innerHTML = `<span>🎉</span><span>${escHtml(doneTitle)}</span>`;
+          showToast(doneTitle, 2400);
           if (!state.isoMode) fitView();
           else renderMap();
         }
@@ -6400,8 +6468,8 @@
         <button id="wishShareUrlBtn" class="btn-reset-pill" type="button">${escHtml(shareListLbl)}</button>
         <button id="wishClearAllBtn" class="btn-ghost-danger" type="button">${escHtml(t.wishClear)}</button>
       </div>
-      <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
-        ${(rem === 0 && wishlist.length > 0) ? `<button id="wishResetDoneBtn" class="spot-btn" type="button" style="flex:1 1 100%;justify-content:center;">${escHtml(resetDoneLbl)}</button>` : ""}
+      <div class="wish-sticky-actions" style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${(rem === 0 && wishlist.length > 0) ? `<button id="wishDoneCashierBtn" class="spot-btn primary" type="button" style="flex:1;justify-content:center;">${escHtml(state.lang === "en" ? "Guide to Cashier →" : (state.lang === "zh" ? "导航至收银台 →" : "お会計レジへ案内 →"))}</button><button id="wishResetDoneBtn" class="spot-btn" type="button" style="flex:1;justify-content:center;">${escHtml(resetDoneLbl)}</button>` : ""}
         ${placedActive.length ? `<button id="wishShowAllBtn" class="spot-btn" type="button" style="flex:1;justify-content:center;">${escHtml(t.wishShowAll)}</button>` : ""}
         ${(rem >= 2 && placedActive.length >= 1) ? `<button id="wishTourBtn" class="spot-btn primary" type="button" style="flex:1;justify-content:center;">${escHtml(t.wishTourBtn)}</button>` : ""}
         ${unplacedActive.length ? `<button id="wishAskStaffBtn" class="spot-btn ${placedActive.length === 0 ? "primary" : ""}" type="button" style="flex:1 1 100%;justify-content:center;${placedActive.length === 0 ? "" : "background:#FFFBF2;"}">${escHtml(askListLbl)} (${unplacedActive.length})</button>` : ""}
@@ -6430,6 +6498,16 @@
       `;
       }).join("")}
     `;
+    const doneCashBtn = document.getElementById("wishDoneCashierBtn");
+    if (doneCashBtn) doneCashBtn.onclick = () => {
+      const cashiers = state.items.filter(it => it.kind === "レジ・カウンター");
+      if (cashiers.length) {
+        state.showRoute = true;
+        highlightAndAnnounce(cashiers, trKind("レジ・カウンター"), "レジ・カウンター");
+        if (!state.isoMode) fitRouteInSafeArea();
+        if (window.innerWidth < 1024) setDrawerOpen(false);
+      }
+    };
     const resetDoneBtn = document.getElementById("wishResetDoneBtn");
     if (resetDoneBtn) resetDoneBtn.onclick = () => {
       wishlist.forEach(w => { w.done = false; });
@@ -7088,7 +7166,7 @@
         : (isLockerAtm
             ? `<div style="margin-top:6px;padding:8px 10px;background:#F0F9FF;border:1.5px solid #0284C7;border-radius:8px;font-size:12px;color:#0F172A;">${state.lang === "en" ? "Coin lockers, ATMs, and smoking areas are not inside the 3F store. Please use Radio Kaikan building common facilities or JR Akihabara Station (1 min walk)." : (state.lang === "zh" ? "3F店内不设寄存柜、ATM或吸烟区，请使用无线电会馆大楼公共设施或JR秋叶原站周边设施（步行1分钟）。" : "コインロッカー・ATM・喫煙所は3F店内にはございません。秋葉原ラジオ会館の共用設備またはJR秋葉原駅周辺（徒歩1分）をご利用ください。")}<div style="margin-top:6px;"><button type="button" id="toiletExitJumpBtn" class="spot-btn" style="font-size:11.5px;padding:4px 10px;">${escHtml(exitBtnLbl)}</button></div></div>`
         : (isCheki
-            ? `<div style="margin-top:6px;padding:8px 10px;background:#FFF1F2;border:1.5px solid #E61E4D;border-radius:8px;font-size:12px;color:#111318;">${state.lang === "en" ? "Note: <strong>Cheki (polaroid) buyback is NOT available</strong> at K-BOOKS Akihabara Main Store (Honkan). (VTuber Cheki goods are sold in each title's section.)" : (state.lang === "zh" ? "提示：<strong>秋叶原本馆不受理拍立得（Cheki）回收</strong>。（VTuber拍立得商品请在各作品专区查找）" : "ご案内：<strong>秋葉原本館ではチェキの買取は行っておりません。</strong>（販売品は各作品コーナーにございます）")}<div style="margin-top:6px;"><button type="button" id="searchBuyRuleBtn" class="spot-btn" style="font-size:11.5px;padding:4px 10px;">${escHtml(buyRuleBtnLbl)}</button></div></div>`
+            ? `<div style="margin-top:6px;padding:8px 10px;background:#FFF1F2;border:1.5px solid #E61E4D;border-radius:8px;font-size:12px;color:#111318;">${state.lang === "en" ? "<strong>Cheki (polaroid) buyback is NOT available</strong> at K-BOOKS Akihabara Main Store (Honkan). (VTuber Cheki goods are sold in each title's section.)" : (state.lang === "zh" ? "<strong>秋叶原本馆不受理拍立得（Cheki）回收</strong>。（VTuber拍立得商品请在各作品专区查找）" : "<strong>秋葉原本館ではチェキの買取は行っておりません。</strong>（販売品は各作品コーナーにございます）")}<div style="margin-top:6px;"><button type="button" id="searchBuyRuleBtn" class="spot-btn" style="font-size:11.5px;padding:4px 10px;">${escHtml(buyRuleBtnLbl)}</button></div></div>`
             : (isBuyIdRule
                 ? `<div style="margin-top:6px;padding:8px 10px;background:#FFF8D6;border:1.5px solid #F59E0B;border-radius:8px;font-size:12px;color:#111318;">${state.lang === "en" ? "Looking for <strong>Buyback ID / Passport / Minor rules</strong>? Original valid Japanese residential ID is required for buyback. For <strong>Tax-Free shopping</strong>, show your physical passport (no photos) before checkout." : (state.lang === "zh" ? "查找<strong>回收身份证件・护照・未成年人规则</strong>？回收须出示有效期内含日本现住址的证件原件。<strong>免税结账</strong>亦请出示本人实体护照原件（照片无效）。" : "<strong>買取の本人確認書類・パスポート補完・18歳未満（保護者同意書）ルール</strong>は「買取」タブでご確認いただけます。" + (isPassportQ ? "免税（Tax-Free）利用時はお会計前に原本をご提示ください。" : ""))}<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;"><button type="button" id="searchBuyIdBtn" class="spot-btn" style="font-size:11.5px;padding:4px 10px;">${escHtml(buyIdBtnLbl)}</button>${(isPassportQ || state.lang !== "ja") ? `<button type="button" id="searchTaxStoreBtn" class="spot-btn" style="font-size:11.5px;padding:4px 10px;">${escHtml(taxStoreBtnLbl)}</button>` : ""}</div></div>`
                 : (isGoodsType
@@ -8562,16 +8640,23 @@
         b.onclick = () => {
           const wk = b.getAttribute("data-nwish");
           const key = `official:${wk}`;
+          const d = lookupOfficialTitle(wk);
+          const locName = (isEn && d?.en) ? d.en : ((isZh && d?.zh) ? d.zh : wk);
           const idx = wishlist.findIndex(w => w.key === key || w.key === wk || w.label === wk);
+          let added = false;
           if (idx >= 0) wishlist.splice(idx, 1);
           else {
             const entry = { key, label: wk, facilityKind: "", itemIds: [], done: false, memo: "" };
             const matched = resolveWishItems(entry);
             if (matched.length) entry.itemIds = matched.map(it => it.id);
             wishlist.unshift(entry);
+            added = true;
           }
           saveWishlist();
           renderPortalViews();
+          showToast(added
+            ? (isEn ? `Saved "${locName}" to list` : (isZh ? `已将「${locName}」加入清单` : `「${locName}」をリストに追加しました`))
+            : (isEn ? `Removed "${locName}" from list` : (isZh ? `已将「${locName}」移出清单` : `「${locName}」をリストから外しました`)), 2200);
         };
       });
       const jxBtn = document.getElementById("jumpToXListBtn");
@@ -8713,7 +8798,9 @@
               : "・<strong>秋葉原MEN'S館ではQRコード決済をご利用いただけない場合があります</strong>（現金・クレカ・電子マネー推奨）。<br>・J-Debit不可／店頭での電子マネー・交通系ICへのチャージはできません。<br>・免税（Tax-Free）の対応有無・条件は時期や商品により異なるため、お会計前にレジスタッフへご確認ください。")}
             </div>
           </div>`;
+      const storeHoursStrip = `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:7px 11px;margin-bottom:8px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;font-size:11.5px;color:#0F172A;font-weight:700;"><span>${isEn ? "🕒 Radio Kaikan 3F · Weekdays 12:00 / Weekends 11:30–20:00" : (isZh ? "🕒 无线电会馆3F · 平日12:00 / 周末11:30–20:00" : "🕒 ラジオ会館3F｜平日12:00 / 土日祝11:30〜20:00")}</span><span style="color:#BE123C;font-weight:800;">${isEn ? "Entry cutoff 19:50" : (isZh ? "19:50停止入馆" : "入館締切 19:50")}</span></div>`;
       vStore.innerHTML = `<div class="pv-inner">
+        ${storeHoursStrip}
         <div class="pv-card">
           <h2><svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" style="color:var(--accent);"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>${isEn ? "Accepted Payment Methods" : (isZh ? "支持的支付方式一览" : "ご利用いただけるお支払い方法")}</h2>
           <div style="margin-bottom:10px;">
