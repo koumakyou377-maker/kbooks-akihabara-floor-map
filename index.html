@@ -2549,9 +2549,9 @@
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    margin-top: 5px;
-    padding: 4px 10px;
-    min-height: 30px;
+    margin-top: 6px;
+    padding: 5px 12px;
+    min-height: 36px;
     border-radius: 999px;
     border: 1.5px solid #CBD5E1;
     background: #FFFFFF;
@@ -2561,8 +2561,31 @@
     cursor: pointer;
   }
   .rule-map-link:hover { border-color: var(--accent); color: var(--accent); background: #FFF1F2; }
+  .pv-tag { white-space: nowrap; flex-shrink: 0; }
+  #portalNewsView .spot-btn { min-height: 40px; }
+  @media (max-width: 767px) {
+    .news-filter-strip {
+      -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent 100%);
+      mask-image: linear-gradient(90deg, #000 90%, transparent 100%);
+      padding-right: 20px;
+    }
+  }
+  @media (max-height: 450px) and (max-width: 960px) {
+    #firstHintPill { display: none !important; }
+    .float-search-bar { padding: 3px 6px; }
+    .left-tab-btn { min-height: 30px; padding: 3px 6px; font-size: 11px; }
+  }
   .buy-quick-wrap .buy-num-chip { min-height: 38px; }
   @media (min-width: 768px) {
+    #portalNewsView .pv-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .news-filter-strip {
+      flex-wrap: wrap !important;
+      overflow-x: visible !important;
+      -webkit-mask-image: none !important;
+      mask-image: none !important;
+    }
     .buy-cta-grid {
       flex-direction: row !important;
       align-items: stretch;
@@ -3061,25 +3084,25 @@
 
   // K-BOOKS 秋葉原本館・秋葉原MEN'S館 公式 X（旧Twitter）全8部門アカウント（公式サイト確認済・3言語対応）
   const KBOOKS_X_DEPTS = [
-    { id: "vs", dept: "動画作品（VTuber・実況者）", shortJa: "VTuber・実況", deptEn: "VTuber & Streamers", deptZh: "VTuber・游戏实况", handle: "@kb_akb_vs", url: "https://x.com/kb_akb_vs", shop: "秋葉原本館", shopEn: "Akihabara Honkan", shopZh: "秋叶原本馆", sampleWork: "ホロライブ", tags: "ホロライブ / にじさんじ / ぶいすぽっ！ / ゲーム実況", tagsEn: "hololive / NIJISANJI / VSPO! / Game Streamers", tagsZh: "hololive / 彩虹社 / VSPO! / 游戏实况" },
-    { id: "char1", dept: "キャラ1（ゲーム・人気作品）", shortJa: "原神・ブルアカ", deptEn: "Genshin & Blue Archive", deptZh: "原神・蔚蓝档案", handle: "@KBOOKS643496", url: "https://x.com/KBOOKS643496", shop: "秋葉原本館", shopEn: "Akihabara Honkan", shopZh: "秋叶原本馆", sampleWork: "ブルーアーカイブ", tags: "ブルーアーカイブ / 原神 / 崩壊スターレイル / ちいかわ", tagsEn: "Blue Archive / Genshin Impact / Honkai: Star Rail / Chiikawa", tagsZh: "蔚蓝档案 / 原神 / 崩坏：星穹铁道 / 吉伊卡哇" },
-    { id: "char2", dept: "キャラ2（アニメ・ゲーム）", shortJa: "アニメ・ウマ娘", deptEn: "Anime & Uma Musume", deptZh: "动漫・赛马娘", handle: "@kb_akb_ag", url: "https://x.com/kb_akb_ag", shop: "秋葉原本館", shopEn: "Akihabara Honkan", shopZh: "秋叶原本馆", sampleWork: "Fate/Grand Order", tags: "Fate / ウマ娘 / 推しの子 / 葬送のフリーレン", tagsEn: "Fate / Uma Musume / Oshi no Ko / Frieren", tagsZh: "Fate / 赛马娘 / 我推的孩子 / 葬送的芙莉莲" },
-    { id: "jump", dept: "ジャンプ作品", shortJa: "ジャンプ作品", deptEn: "Jump Series", deptZh: "JUMP系列作品", handle: "@kbakb_mgirl", url: "https://x.com/kbakb_mgirl", shop: "秋葉原本館", shopEn: "Akihabara Honkan", shopZh: "秋叶原本馆", sampleWork: "鬼滅の刃", tags: "ONE PIECE / 鬼滅の刃 / 呪術廻戦 / ヒロアカ / ハイキュー!!", tagsEn: "ONE PIECE / Demon Slayer / Jujutsu Kaisen / MHA / Haikyu!!", tagsZh: "海贼王 / 鬼灭之刃 / 咒术回战 / 我的英雄学院 / 排球少年!!" },
-    { id: "live1", dept: "ライブ作品（ラブライブ・=LOVE）", shortJa: "ラブライブ等", deptEn: "Love Live! & Idols", deptZh: "Love Live!・偶像", handle: "@kb_akb_live", url: "https://x.com/kb_akb_live", shop: "秋葉原本館", shopEn: "Akihabara Honkan", shopZh: "秋叶原本馆", sampleWork: "ラブライブシリーズ", tags: "ラブライブ！シリーズ / =LOVE / アイドル系", tagsEn: "Love Live! Series / =LOVE / Idols", tagsZh: "Love Live!系列 / =LOVE / 偶像系" },
-    { id: "live_g", dept: "ライブ作品（あんスタ・プロセカ・ボカロ）", shortJa: "プロセカ・ボカロ", deptEn: "ProSeka & Vocaloid", deptZh: "世界计划・初音", handle: "@akb_live_girls", url: "https://x.com/akb_live_girls", shop: "秋葉原本館", shopEn: "Akihabara Honkan", shopZh: "秋叶原本馆", sampleWork: "プロジェクトセカイ", tags: "プロセカ / 初音ミク・ボカロ / あんスタ", tagsEn: "Project SEKAI / Hatsune Miku / Ensemble Stars!!", tagsZh: "世界计划 / 初音未来 / 偶像梦幻祭" },
-    { id: "live2", dept: "ライブ作品2（アイマス・バンドリ！）", shortJa: "アイマス・バンドリ", deptEn: "iDOLM@STER & BanG Dream!", deptZh: "偶像大师・BanG Dream!", handle: "@kb_akb_live_v", url: "https://x.com/kb_akb_live_v", shop: "秋葉原本館", shopEn: "Akihabara Honkan", shopZh: "秋叶原本馆", sampleWork: "学園アイドルマスター", tags: "アイドルマスター / 学園アイドルマスター / BanG Dream!", tagsEn: "THE iDOLM@STER / Gakuen iDOLM@STER / BanG Dream!", tagsZh: "偶像大师 / 学园偶像大师 / BanG Dream!" },
-    { id: "mens", dept: "秋葉原 MEN'S館", shortJa: "MEN'S館", deptEn: "Akihabara MEN'S", deptZh: "秋叶原 MEN'S馆", handle: "@kbooks_akmens", url: "https://x.com/kbooks_akmens", shop: "秋葉原MEN'S館", shopEn: "Akihabara MEN'S", shopZh: "秋叶原MEN'S馆", sampleWork: "東方Project", tags: "東方Project / ゆずソフト / しぐれうい先生 / 抱き枕・タペストリー", tagsEn: "Touhou Project / Yuzusoft / Shigure Ui / Tapestries & Dakimakura", tagsZh: "东方Project / 柚子社 / 时雨羽衣 / 抱枕・挂画" }
+    { id: "vs", dept: "動画作品（VTuber・実況者）", shortJa: "VTuber・実況", deptEn: "VTuber & Streamers", deptZh: "VTuber・游戏实况", handle: "@kb_akb_vs", url: "https://x.com/kb_akb_vs", shop: "秋葉原本館", shopEn: "Main Store", shopZh: "秋叶原本馆", sampleWork: "ホロライブ", tags: "ホロライブ / にじさんじ / ぶいすぽっ！ / ゲーム実況", tagsEn: "hololive / NIJISANJI / VSPO! / Game Streamers", tagsZh: "hololive / 彩虹社 / VSPO! / 游戏实况" },
+    { id: "char1", dept: "キャラ1（ゲーム・人気作品）", shortJa: "原神・ブルアカ", deptEn: "Genshin & Blue Archive", deptZh: "原神・蔚蓝档案", handle: "@KBOOKS643496", url: "https://x.com/KBOOKS643496", shop: "秋葉原本館", shopEn: "Main Store", shopZh: "秋叶原本馆", sampleWork: "ブルーアーカイブ", tags: "ブルーアーカイブ / 原神 / 崩壊スターレイル / ちいかわ", tagsEn: "Blue Archive / Genshin Impact / Honkai: Star Rail / Chiikawa", tagsZh: "蔚蓝档案 / 原神 / 崩坏：星穹铁道 / 吉伊卡哇" },
+    { id: "char2", dept: "キャラ2（アニメ・ゲーム）", shortJa: "アニメ・ウマ娘", deptEn: "Anime & Uma Musume", deptZh: "动漫・赛马娘", handle: "@kb_akb_ag", url: "https://x.com/kb_akb_ag", shop: "秋葉原本館", shopEn: "Main Store", shopZh: "秋叶原本馆", sampleWork: "Fate/Grand Order", tags: "Fate / ウマ娘 / 推しの子 / 葬送のフリーレン", tagsEn: "Fate / Uma Musume / Oshi no Ko / Frieren", tagsZh: "Fate / 赛马娘 / 我推的孩子 / 葬送的芙莉莲" },
+    { id: "jump", dept: "ジャンプ作品", shortJa: "ジャンプ作品", deptEn: "Jump Series", deptZh: "JUMP系列作品", handle: "@kbakb_mgirl", url: "https://x.com/kbakb_mgirl", shop: "秋葉原本館", shopEn: "Main Store", shopZh: "秋叶原本馆", sampleWork: "鬼滅の刃", tags: "ONE PIECE / 鬼滅の刃 / 呪術廻戦 / ヒロアカ / ハイキュー!!", tagsEn: "ONE PIECE / Demon Slayer / Jujutsu Kaisen / MHA / Haikyu!!", tagsZh: "海贼王 / 鬼灭之刃 / 咒术回战 / 我的英雄学院 / 排球少年!!" },
+    { id: "live1", dept: "ライブ作品（ラブライブ・=LOVE）", shortJa: "ラブライブ等", deptEn: "Love Live! & Idols", deptZh: "Love Live!・偶像", handle: "@kb_akb_live", url: "https://x.com/kb_akb_live", shop: "秋葉原本館", shopEn: "Main Store", shopZh: "秋叶原本馆", sampleWork: "ラブライブシリーズ", tags: "ラブライブ！シリーズ / =LOVE / アイドル系", tagsEn: "Love Live! Series / =LOVE / Idols", tagsZh: "Love Live!系列 / =LOVE / 偶像系" },
+    { id: "live_g", dept: "ライブ作品（あんスタ・プロセカ・ボカロ）", shortJa: "プロセカ・ボカロ", deptEn: "Project SEKAI & Vocaloid", deptZh: "世界计划・初音", handle: "@akb_live_girls", url: "https://x.com/akb_live_girls", shop: "秋葉原本館", shopEn: "Main Store", shopZh: "秋叶原本馆", sampleWork: "プロジェクトセカイ", tags: "プロセカ / 初音ミク・ボカロ / あんスタ", tagsEn: "Project SEKAI / Hatsune Miku / Ensemble Stars!!", tagsZh: "世界计划 / 初音未来 / 偶像梦幻祭" },
+    { id: "live2", dept: "ライブ作品2（アイマス・バンドリ！）", shortJa: "アイマス・バンドリ", deptEn: "iDOLM@STER & BanG Dream!", deptZh: "偶像大师・BanG Dream!", handle: "@kb_akb_live_v", url: "https://x.com/kb_akb_live_v", shop: "秋葉原本館", shopEn: "Main Store", shopZh: "秋叶原本馆", sampleWork: "学園アイドルマスター", tags: "アイドルマスター / 学園アイドルマスター / BanG Dream!", tagsEn: "THE iDOLM@STER / Gakuen iDOLM@STER / BanG Dream!", tagsZh: "偶像大师 / 学园偶像大师 / BanG Dream!" },
+    { id: "mens", dept: "秋葉原 MEN'S館", shortJa: "MEN'S館", deptEn: "Akihabara MEN'S", deptZh: "秋叶原 MEN'S馆", handle: "@kbooks_akmens", url: "https://x.com/kbooks_akmens", shop: "秋葉原MEN'S館", shopEn: "MEN'S (18+)", shopZh: "秋叶原MEN'S馆", sampleWork: "東方Project", tags: "東方Project / ゆずソフト / しぐれうい先生 / 抱き枕・タペストリー", tagsEn: "Touhou Project / Yuzusoft / Shigure Ui / Tapestries & Dakimakura", tagsZh: "东方Project / 柚子社 / 时雨羽衣 / 抱枕・挂画" }
   ];
 
   const DEFAULT_ARRIVALS = [
     { id: "da1", type: "入荷", deptId: "vs", title: "ホロライブ・にじさんじ アクスタ・ぬいぐるみ売場展開中！", titleEn: "hololive & NIJISANJI acrylic stands & plushies now on display!", titleZh: "hololive・彩虹社 立牌与毛绒玩偶专区热卖中！", work: "ホロライブ", url: "https://x.com/kb_akb_vs", date: "今週の注目", dateEn: "Featured", dateZh: "本周推荐" },
     { id: "da2", type: "買取強化", deptId: "char1", title: "ブルーアーカイブ・原神・スターレイル 公式グッズ高価買取中", titleEn: "High buyback rates for Blue Archive, Genshin Impact & Star Rail goods", titleZh: "蔚蓝档案・原神・星穹铁道 官方周边高价回收中", work: "ブルーアーカイブ", url: "https://x.com/KBOOKS643496", date: "強化中", dateEn: "Boost", dateZh: "强化中" },
     { id: "da3", type: "入荷", deptId: "mens", title: "東方Project・ゆずソフト・人気絵師作品 続々入荷！", titleEn: "New arrivals: Touhou Project, Yuzusoft & popular illustrator goods!", titleZh: "东方Project・柚子社・人气画师周边陆续到货！", work: "東方Project", url: "https://x.com/kbooks_akmens", date: "今週の注目", dateEn: "Featured", dateZh: "本周推荐" },
-    { id: "da4", type: "フェア", deptId: "char2", title: "葬送のフリーレン・推しの子・ウマ娘 関連グッズ特設展開", titleEn: "Special corner: Frieren, Oshi no Ko & Uma Musume merchandise", titleZh: "葬送的芙莉莲・我推的孩子・赛马娘 周边特设专区", work: "葬送のフリーレン", url: "https://x.com/kb_akb_ag", date: "展開中", dateEn: "Now Open", dateZh: "展出中" },
+    { id: "da4", type: "フェア", deptId: "char2", title: "葬送のフリーレン・推しの子・ウマ娘 関連グッズ特設展開", titleEn: "Special corner: Frieren, Oshi no Ko & Uma Musume merchandise", titleZh: "葬送的芙莉莲・我推的孩子・赛马娘 周边特设专区", work: "葬送のフリーレン", url: "https://x.com/kb_akb_ag", date: "展開中", dateEn: "Now Open", dateZh: "热卖中" },
     { id: "da5", type: "入荷", deptId: "jump", title: "ONE PIECE・鬼滅の刃・呪術廻戦・ハイキュー!! 缶バッジ・アクスタ充実！", titleEn: "ONE PIECE, Demon Slayer, Jujutsu Kaisen & Haikyu!! badges & stands in stock!", titleZh: "海贼王・鬼灭之刃・咒术回战・排球少年 徽章与立牌热卖中！", work: "鬼滅の刃", url: "https://x.com/kbakb_mgirl", date: "今週の注目", dateEn: "Featured", dateZh: "本周推荐" },
-    { id: "da6", type: "入荷", deptId: "live1", title: "ラブライブ！シリーズ・=LOVE ライブグッズ・アクスタ大量展開中", titleEn: "Love Live! Series & =LOVE concert goods and acrylic stands available!", titleZh: "Love Live!系列・=LOVE 演唱会周边与立牌丰富现货！", work: "ラブライブシリーズ", url: "https://x.com/kb_akb_live", date: "展開中", dateEn: "Now Open", dateZh: "展出中" },
+    { id: "da6", type: "入荷", deptId: "live1", title: "ラブライブ！シリーズ・=LOVE ライブグッズ・アクスタ大量展開中", titleEn: "Love Live! Series & =LOVE concert goods and acrylic stands available!", titleZh: "Love Live!系列・=LOVE 演唱会周边与立牌丰富现货！", work: "ラブライブシリーズ", url: "https://x.com/kb_akb_live", date: "展開中", dateEn: "Now Open", dateZh: "热卖中" },
     { id: "da7", type: "入荷", deptId: "live_g", title: "プロセカ・初音ミク・あんスタ ぬいぐるみ・缶バッジ続々入荷！", titleEn: "Project SEKAI, Hatsune Miku & Ensemble Stars!! plushies & badges restocked!", titleZh: "世界计划・初音未来・偶像梦幻祭 玩偶与徽章陆续补货！", work: "プロジェクトセカイ", url: "https://x.com/akb_live_girls", date: "今週の注目", dateEn: "Featured", dateZh: "本周推荐" },
-    { id: "da8", type: "入荷", deptId: "live2", title: "学園アイドルマスター・アイマス・バンドリ！最新作続々入荷中", titleEn: "Gakuen iDOLM@STER, IDOLM@STER & BanG Dream! latest merch corner!", titleZh: "学园偶像大师・偶像大师・BanG Dream! 最新周边专区！", work: "学園アイドルマスター", url: "https://x.com/kb_akb_live_v", date: "展開中", dateEn: "Now Open", dateZh: "展出中" }
+    { id: "da8", type: "入荷", deptId: "live2", title: "学園アイドルマスター・アイマス・バンドリ！最新作続々入荷中", titleEn: "Gakuen iDOLM@STER, IDOLM@STER & BanG Dream! latest merch corner!", titleZh: "学园偶像大师・偶像大师・BanG Dream! 最新周边专区！", work: "学園アイドルマスター", url: "https://x.com/kb_akb_live_v", date: "展開中", dateEn: "Now Open", dateZh: "热卖中" }
   ];
 
   const GENRE_I18N = {
@@ -6214,7 +6237,11 @@
     if (hotEl && t.hotTags) {
       hotEl.innerHTML = t.hotTags.map(w => `<button class="hot-tag" type="button" data-hot="${escHtml(w)}">${escHtml(w)}</button>`).join("");
       hotEl.querySelectorAll("[data-hot]").forEach(b => {
-        b.onclick = () => { searchInput.value = b.getAttribute("data-hot"); runSearch(); };
+        b.onclick = () => {
+          searchInput.value = b.getAttribute("data-hot");
+          runSearch();
+          setDrawerOpen(true, "search");
+        };
       });
     }
     const pills = document.querySelectorAll(".mode-pill");
@@ -7385,6 +7412,10 @@
   }
 
   function toggleLeftTab(kind) {
+    if (returnPortalTab) {
+      returnPortalTab = "";
+      updateBackPortalPill();
+    }
     const isActuallyOpen = controlsDrawer.classList.contains("open");
     if (isActuallyOpen && activeLeftTab === kind && window.innerWidth < 1024) {
       setDrawerOpen(false);
@@ -8346,12 +8377,18 @@
       const wishJumpLbl = wishlist.length
         ? (isEn ? `★ Saved (${wishlist.length}) →` : (isZh ? `★ 清单(${wishlist.length}) →` : `★ リスト(${wishlist.length}) →`))
         : "";
+      const newsCtaLbl = state.demoMode
+        ? t.locateOnMap
+        : (isEn ? "Check Floor Info" : (isZh ? "查看专区信息" : "売場・取扱を確認"));
+      const xCardCtaLbl = state.demoMode
+        ? (isEn ? "Map" : (isZh ? "地图位置" : "マップで見る"))
+        : (isEn ? "Floor Info" : (isZh ? "专区信息" : "売場確認"));
       vNews.innerHTML = `<div class="pv-inner">
         <div class="pv-card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
-            <h2 style="margin:0;"><svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" style="color:var(--accent);"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>${isEn ? "Featured Topics & X Links" : (isZh ? "热门专区・回收推荐" : "注目の展開・買取トピック")}</h2>
+            <h2 style="margin:0;"><svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" style="color:var(--accent);"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>${isEn ? "Featured Topics" : (isZh ? "热门专区・回收推荐" : "注目の展開・買取トピック")}</h2>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
-              <button type="button" id="jumpToXListBtn" class="shop-filter-pill" style="background:var(--yellow);color:var(--ink);">${escHtml(jumpXLbl)}</button>
+              <button type="button" id="jumpToXListBtn" class="shop-filter-pill">${escHtml(jumpXLbl)}</button>
               ${wishJumpLbl ? `<button type="button" id="newsJumpWishBtn" class="shop-filter-pill" style="background:#FFF8D6;color:#9A3412;border-color:#EA580C;">${escHtml(wishJumpLbl)}</button>` : ""}
             </div>
           </div>
@@ -8377,7 +8414,7 @@
                 </div>
                 <div style="font-size:13px;font-weight:800;color:#111318;line-height:1.45;">${escHtml(aTitle)}</div>
                 <div style="display:flex;gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap;">
-                  ${a.work ? `<button type="button" class="spot-btn primary" data-jwork="${escHtml(a.work)}" style="font-size:11px;padding:4px 9px;white-space:nowrap;">${escHtml(t.locateOnMap)}</button>` : ""}
+                  ${a.work ? `<button type="button" class="spot-btn primary" data-jwork="${escHtml(a.work)}" style="font-size:11px;padding:4px 9px;white-space:nowrap;">${escHtml(newsCtaLbl)}</button>` : ""}
                   ${a.url ? `<a href="${escHtml(a.url)}" target="_blank" rel="noopener noreferrer" class="spot-btn" style="text-decoration:none;font-size:11px;padding:4px 9px;white-space:nowrap;">${escHtml(t.openX)}</a>` : ""}
                   ${a.work ? `<button type="button" class="spot-btn ${isNewsSaved ? "wish-on" : ""}" data-nwish="${escHtml(a.work)}" style="font-size:11px;padding:4px 10px;white-space:nowrap;">${escHtml(saveBtnTxt)}</button>` : ""}
                 </div>
@@ -8408,7 +8445,7 @@
               </div>
               <div style="font-size:11.5px;color:#525866;line-height:1.45;">${escHtml(isEn ? (d.tagsEn || d.tags) : (isZh ? (d.tagsZh || d.tags) : d.tags))}</div>
               <div style="display:flex;gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap;">
-                <button type="button" class="spot-btn primary" data-jwork="${escHtml(d.sampleWork)}" style="font-size:11px;padding:4px 9px;white-space:nowrap;">${escHtml(isEn ? "Map" : (isZh ? "地图位置" : "マップで見る"))}</button>
+                <button type="button" class="spot-btn primary" data-jwork="${escHtml(d.sampleWork)}" style="font-size:11px;padding:4px 9px;white-space:nowrap;">${escHtml(xCardCtaLbl)}</button>
                 <a href="${d.url}" target="_blank" rel="noopener noreferrer" class="spot-btn" style="text-decoration:none;font-size:11px;padding:4px 9px;white-space:nowrap;">${escHtml(t.openX)}</a>
                 <button type="button" class="spot-btn ${isXSaved ? "wish-on" : ""}" data-nwish="${escHtml(d.sampleWork)}" style="font-size:11px;padding:4px 10px;white-space:nowrap;">${escHtml(xSaveTxt)}</button>
               </div>
