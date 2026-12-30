@@ -2605,13 +2605,22 @@
     border-bottom: 1px solid #E2E8F0;
     box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05);
   }
+  @media (max-width: 1023px) {
+    .wish-sticky-actions { top: 44px; }
+  }
+  @media (min-width: 1024px) {
+    body:has(#spotCard.show) .app-toast { bottom: 235px; }
+  }
+  @media (min-width: 768px) and (min-height: 900px) {
+    #jumpToIdDocsBtn { display: none !important; }
+  }
   @media (max-width: 768px) {
     .wish-sticky-actions .spot-btn { min-height: 40px; }
   }
   @media (max-width: 440px) {
     #portalNewsView .news-arrival .spot-btn {
-      padding: 6px 8px;
-      font-size: 11px;
+      padding: 5px 7px !important;
+      font-size: 11px !important;
       white-space: nowrap;
     }
   }
@@ -3009,7 +3018,7 @@
       legend: [["#97CFCA;border:1px solid #466674;", "棚"], ["#274C60;", "柱"], ["#EFBC6B;border:1px solid #8C6218;", "レジ"], ["#E61E4D;", "レジ待ち列"], ["#EA7C46;", "買取"], ["#D9C7A3;border:1px solid #8C7A5B;", "カウンター"], ["#EA580C;", "上階へ"], ["#0284C7;", "下階へ"], ["#0D9488;", "EV"], ["#475569;", "階段"]]
     },
     en: {
-      title: "K-BOOKS Akiba 3F",
+      title: "K-BOOKS Akiba",
       sub: "Akihabara Radio Kaikan Official Floor Guide",
       hotTags: ["hololive", "Blue Archive", "Touhou Project", "Genshin Impact", "Yuzusoft"],
       btn3d: "3D",
@@ -6639,12 +6648,15 @@
     const askListBtn = document.getElementById("wishAskStaffBtn");
     if (askListBtn) askListBtn.onclick = () => {
       const namesJa = unplacedActive.map(w => String(w.key || w.label || "").replace(/^official:/, ""));
+      const namesLoc = unplacedActive.map(getWishDisplayLabel);
       const listHtml = namesJa.map(n => `<span style="display:inline-block;">『${escHtml(n)}』</span>`).join("・");
       const memos = unplacedActive.filter(w => w.memo && w.memo.trim()).map(w => `・${String(w.key || w.label || "").replace(/^official:/, "")}：${w.memo.trim()}`);
       const isSingle = namesJa.length === 1;
+      const locJoinedEn = namesLoc.length <= 3 ? namesLoc.join(" & ") : `${namesLoc.slice(0, 2).join(", ")} +${namesLoc.length - 2} more`;
+      const locJoinedZh = namesLoc.length <= 3 ? namesLoc.join("、") : `${namesLoc.slice(0, 2).join("、")}等${namesLoc.length}项`;
       const baseSub = state.lang === "en"
-        ? (isSingle ? `"Excuse me, where can I find this title?"` : `"Excuse me, where can I find these titles?"`)
-        : (state.lang === "zh" ? (isSingle ? `“请问这部作品的商品区在哪里？”` : `“请问这些作品的商品区在哪里？”`) : "");
+        ? (isSingle ? `"Excuse me, where can I find ${locJoinedEn}?"` : `"Excuse me, where can I find ${locJoinedEn}?"`)
+        : (state.lang === "zh" ? `“请问「${locJoinedZh}」的商品区在哪里？”` : "");
       const transSub = [baseSub, ...memos].filter(Boolean).join("\n");
       openStaffPhraseModal("", `すみません、<br>${listHtml}の<br>売場はどこですか？`, transSub);
     };
@@ -7140,6 +7152,23 @@
       grouped.get(key).items.push(it);
     }
 
+    const matchedCashiers = state.items.filter(it => it.kind === "レジ・カウンター" && Array.from(grouped.values()).some(g => g.items.includes(it)));
+    if (matchedCashiers.length >= 2) {
+      const allCashKey = state.lang === "en"
+        ? "Cashier Checkout (Queue Start)"
+        : (state.lang === "zh" ? "收银台（排队入口）" : "お会計レジ（並び口へ案内）");
+      const allCashSub = state.lang === "en"
+        ? "Line up at the red arrow (Queue Start) · Tax-Free / Cards / QR"
+        : (state.lang === "zh" ? "请按红色箭头「排队入口」排队・支持免税/刷卡/扫码" : "赤矢印「並び口」へご案内・免税/クレカ/IC/QR対応");
+      grouped.set("__all_cashier__", {
+        key: allCashKey,
+        sub: allCashSub,
+        items: matchedCashiers,
+        color: "#E61E4D",
+        priorityBoost: 120
+      });
+    }
+
     const existingKeysLow = new Set(Array.from(grouped.keys()).map(k => k.toLowerCase()));
     for (const kb of KBOOKS_AKIHABARA_TITLES) {
       const dict = lookupOfficialTitle(kb.t);
@@ -7167,6 +7196,7 @@
     searchResultsTitle.textContent = t.resultsTitle(grouped.size);
 
     const scoreEntry = (e) => {
+      if (e.priorityBoost) return e.priorityBoost;
       const kn = normalizeSearchText(e.key || "");
       const jn = normalizeSearchText(e.jaTitle || "");
       if (qNorm && (kn === qNorm || jn === qNorm)) return 100;
@@ -7350,8 +7380,20 @@
       const transTxt = customTrans || (state.lang === "en"
         ? `"Excuse me, where is the ${d?.en || jaName} section?"`
         : (state.lang === "zh" ? `“请问「${d?.zh || jaName}」的商品区在哪里？”` : ""));
-      if (transTxt) { trEl.textContent = transTxt; trEl.style.display = "block"; }
-      else { trEl.style.display = "none"; }
+      if (transTxt) {
+        const isShelfQ = !customJaHtml || /売場はどこ/.test(customJaHtml);
+        const romajiHint = (state.lang === "en" && isShelfQ)
+          ? `Say: "Sumimasen, uriba wa doko desu ka?"`
+          : (state.lang === "en" ? `Say: "Sumimasen..." (just show this screen)` : "");
+        if (romajiHint) {
+          trEl.innerHTML = `${escHtml(transTxt)}<div style="margin-top:4px;font-size:11px;font-weight:600;color:#64748B;">${escHtml(romajiHint)}</div>`;
+        } else {
+          trEl.textContent = transTxt;
+        }
+        trEl.style.display = "block";
+      } else {
+        trEl.style.display = "none";
+      }
     }
     if (clsBtn) clsBtn.textContent = tr().sheetClose;
     modal.classList.add("open");
@@ -8640,7 +8682,7 @@
                   <span style="font-size:10.5px;color:#525866;font-weight:700;">${escHtml(deptObj ? deptObj.handle : "")} ${escHtml(aDate)}</span>
                 </div>
                 <div style="font-size:13px;font-weight:800;color:#111318;line-height:1.45;">${escHtml(aTitle)}</div>
-                <div style="display:flex;gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap;">
+                <div style="display:flex;gap:5px;margin-top:auto;padding-top:4px;flex-wrap:wrap;">
                   ${a.work ? `<button type="button" class="spot-btn primary" data-jwork="${escHtml(a.work)}" style="font-size:11px;padding:4px 9px;white-space:nowrap;">${escHtml(newsCtaLbl)}</button>` : ""}
                   ${a.url ? `<a href="${escHtml(a.url)}" target="_blank" rel="noopener noreferrer" class="spot-btn" style="text-decoration:none;font-size:11px;padding:4px 9px;white-space:nowrap;">${escHtml(t.openX)}</a>` : ""}
                   ${a.work ? `<button type="button" class="spot-btn ${isNewsSaved ? "wish-on" : ""}" data-nwish="${escHtml(a.work)}" style="font-size:11px;padding:4px 10px;white-space:nowrap;">${escHtml(saveBtnTxt)}</button>` : ""}
