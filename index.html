@@ -1114,7 +1114,7 @@
     flex-shrink: 0;
   }
   .notice-banner.show { display: flex; }
-  .notice-close { border: none; background: rgba(154,52,18,0.12); color: #9A3412; border-radius: 999px; width: 20px; height: 20px; font-size: 12px; font-weight: 900; cursor: pointer; flex-shrink: 0; }
+  .notice-close { border: none; background: rgba(154,52,18,0.12); color: #9A3412; border-radius: 999px; width: 28px; height: 28px; min-width: 28px; min-height: 28px; font-size: 13px; font-weight: 900; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
   .spot-tip {
     font-size: 10.5px;
     line-height: 1.45;
@@ -2671,6 +2671,8 @@
   @media (max-width: 350px) {
     .left-tab-btn { padding: 4px 5px !important; font-size: 10px !important; min-height: 32px !important; }
   }
+  .left-tab-bar { pointer-events: none; }
+  .left-tab-bar > * { pointer-events: auto; }
   @media (max-height: 480px) {
     .map-viewport:has(#spotCard.show) .map-float-ctrl {
       opacity: 0 !important;
@@ -2680,6 +2682,7 @@
     #spotCard {
       max-height: calc(100dvh - 188px) !important;
       bottom: 6px !important;
+      z-index: 36 !important;
     }
     .tour-stops-box { max-height: 64px !important; }
   }
@@ -3049,7 +3052,7 @@
         <div class="info-sec"><strong>右下マップボタンの意味</strong><br>・<strong>◎ 現在地</strong>：今いる近くの棚・柱をタップして出発地に設定<br>・<strong>向き連動</strong>：スマホの向きに合わせて方向を表示<br>・<strong>＋ / −</strong>：マップを拡大・縮小 ／ <strong>↻ 全体</strong>：全体表示へリセット<br>・<strong>3D表示</strong>：ドラッグで回転、長押しスワイプで移動<span class="pc-only-hint">（PCは矢印キー回転・+/-拡大縮小・Shift+ドラッグ移動・北コンパスクリックで北向きリセット）</span></div>
         <div class="info-sec"><strong>K-BOOKS 秋葉原本館・秋葉原MEN'S館</strong><br>〒101-0021 東京都千代田区外神田1-15-16 <strong>秋葉原ラジオ会館 3F</strong>（JR秋葉原駅 電気街口より徒歩約1分）<br><strong>営業時間</strong>：平日 12:00〜20:00 ／ 土日祝 11:30〜20:00（ビル入館締切 19:50）</div>
         <div class="info-sec"><strong>お支払い・買取のご案内</strong><br>・<strong>決済</strong>：現金・クレカ（銀聯含）・交通系IC・電子マネー・QR決済対応（全ブランド一覧は下部<strong>「店舗・決済」</strong>タブへ）。<br>・<strong>買取</strong>：1点から査定無料（要本人確認書類／<strong>当日19:00迄</strong>戻り・詳細は下部<strong>「買取」</strong>タブへ）。</div>
-        <div class="info-sec" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"><a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" style="color:#111827;font-weight:800;">秋葉原本館 公式</a><a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener" style="color:#E11D48;font-weight:800;">MEN'S館 公式</a></div>`,
+        <div class="info-sec" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"><a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener noreferrer" style="color:#111827;font-weight:800;">秋葉原本館 公式</a><a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener noreferrer" style="color:#E11D48;font-weight:800;">MEN'S館 公式</a></div>`,
       kinds: { "棚": "棚", "柱": "柱", "レジ・カウンター": "お会計レジ", "買い取りカウンター": "買取", "作業カウンター": "カウンター", "エスカレーター": "エスカレーター", "階段": "階段", "エレベーター": "エレベーター" },
       shortKinds: { "レジ・カウンター": "レジ", "買い取りカウンター": "買取", "階段": "階段" },
       flows: { "上階へ": "上階へ", "下階へ": "下階へ", "下から到着": "下から到着", "上から到着": "上から到着", "上下共用": "上下共用" },
@@ -3161,7 +3164,7 @@
         <div class="info-sec"><strong>右下角按钮说明</strong><br>・<strong>◎ 定位</strong>：点击附近货架/柱子设置当前位置<br>・<strong>朝向</strong>：开启手机朝向联动 ／ <strong>＋ / −</strong>：缩放<br>・<strong>↻ 全览</strong>：回到全图 ／ <strong>3D立体</strong>：拖动旋转360°、长按平移</div>
         <div class="info-sec"><strong>K-BOOKS 秋叶原本馆・秋叶原MEN'S馆</strong><br><strong>秋叶原无线电会馆 3F</strong>（JR秋叶原站 电器街口步行约1分钟）<br><strong>营业时间</strong>：平日 12:00–20:00 ／ 周末及节假日 11:30–20:00（19:50停止入馆）</div>
         <div class="info-sec"><strong>支付与免税说明</strong><br>・<strong>支付方式</strong>：现金、VISA / Mastercard / JCB / AMEX / Diners / Discover / 银联、Suica等交通卡、电子货币、Apple/Google Pay、支付宝(Alipay)、微信支付(WeChat Pay)、PayPay、d支付、au PAY、merpay、乐天Pay等。<br>・<strong>免税</strong>：日本一般免税标准为当日不含税满 5,000 日元起（因商品与时期而异），结账前请出示本人护照原件（照片不可）确认，结账后不可补办退税。</div>
-        <div class="info-sec" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"><a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" style="color:#111827;font-weight:800;">秋叶原本馆官网</a><a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener" style="color:#E11D48;font-weight:800;">MEN'S馆官网</a></div>`,
+        <div class="info-sec" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"><a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener noreferrer" style="color:#111827;font-weight:800;">秋叶原本馆官网</a><a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener noreferrer" style="color:#E11D48;font-weight:800;">MEN'S馆官网</a></div>`,
       kinds: { "棚": "货架", "柱": "柱子", "レジ・カウンター": "收银台", "買い取りカウンター": "回收柜台", "作業カウンター": "工作台", "エスカレーター": "扶梯", "階段": "楼梯", "エレベーター": "电梯" },
       shortKinds: { "レジ・カウンター": "收银", "買い取りカウンター": "回收", "階段": "楼梯" },
       flows: { "上階へ": "上楼", "下階へ": "下楼", "下から到着": "从下层来", "上から到着": "从上层来", "上下共用": "上下共用" },
@@ -7212,7 +7215,7 @@
       const facAliasJa = it.kind === "買い取りカウンター"
         ? `${it.autoNo ? it.autoNo + "番買取カウンター " + it.autoNo + "番買い取り " : ""}買取 買い取り 買取カウンター 買い取りカウンター buyback sell appraisal 回收 估价`
         : (it.kind === "レジ・カウンター"
-            ? `${it.autoNo ? it.autoNo + "番レジ " : ""}レジ お会計 お会計レジ 会計 レジ待ち列 レジ列 支払い 決済 免税 クレカ くれか クレジットカード カード 交通系IC 電子マネー でんしマネー QR QR決済 PayPay Suica PASMO QUICPay iD Edy WAON nanaco 銀聯 cashier checkout pay payment credit card creditcard visa mastercard ic card queue line cashierline tax taxfree dutyfree alipay wechat unionpay 收银 收银台 结账 排队 收银排队 支付宝 微信 银联 免税 退税 支付 信用卡`
+            ? `${it.autoNo ? it.autoNo + "番レジ " : ""}レジ お会計 お会計レジ 会計 レジ待ち列 レジ列 支払い 決済 免税 クレカ くれか クレジットカード カード 交通系IC 電子マネー でんしマネー QR QR決済 PayPay Suica PASMO QUICPay iD Edy WAON nanaco 銀聯 cashier checkout pay payment credit card creditcard visa mastercard ic card queue line cashierline tax taxfree dutyfree alipay wechat unionpay 收银 收银台 结账 排队 收银排队 支付宝 微信 银联 免税 退税 支付 信用卡 刷卡`
             : "");
       const targetStr = [
         it.work, it.workEn, it.workZh, dict?.en, dict?.zh, it.category, it.shelfCode, it.name, facDisp, facAliasJa, numAlias, it.kind, it.flow,
@@ -8864,8 +8867,8 @@
           <div class="buy-cta-grid">
             <button type="button" class="spot-btn primary" id="buyJumpMapBtn">${isEn ? "Locate Buyback Counters (1–7)" : (isZh ? "在地图上查看 1–7号回收柜台" : "1〜7番 買取カウンターをマップで見る")}</button>
             <div class="buy-cta-subrow">
-              <a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;">${isEn ? "Main Store Official" : (isZh ? "秋叶原本馆官网" : "秋葉原本館 買取詳細")}</a>
-              <a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;">${isEn ? "MEN'S Official" : (isZh ? "MEN'S馆官网" : "MEN'S館 買取詳細")}</a>
+              <a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener noreferrer" class="spot-btn" style="text-decoration:none;">${isEn ? "Main Store Official" : (isZh ? "秋叶原本馆官网" : "秋葉原本館 買取詳細")}</a>
+              <a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener noreferrer" class="spot-btn" style="text-decoration:none;">${isEn ? "MEN'S Official" : (isZh ? "MEN'S馆官网" : "MEN'S館 買取詳細")}</a>
             </div>
           </div>
           ${buyNos.length ? `<div class="buy-quick-wrap" style="margin-bottom:10px;">
@@ -9148,8 +9151,10 @@
   } else if (pQuery) {
     dismissFirstHint();
     searchInput.value = pQuery;
+    if (window.innerWidth >= 1024 && typeof setDrawerOpen === "function") setDrawerOpen(true, "search");
     runSearch(true);
     if (state.highlightIds.size === 0) setDrawerOpen(true, "search");
+    syncAriaStates();
   }
   window.addEventListener("beforeprint", () => {
     if (state.portalTab === "map") {
