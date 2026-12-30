@@ -2539,9 +2539,63 @@
       transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
     }
   }
-  .search-bar:has(#searchInput:focus-visible) {
+  .float-search-bar:has(#searchInput:focus-visible) {
     outline: 3px solid #2563EB;
     outline-offset: 2px;
+  }
+  .buy-rule-tile { border-color: rgba(217, 119, 6, 0.22) !important; }
+  .rule-item { text-wrap: pretty; }
+  .rule-map-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 5px;
+    padding: 4px 10px;
+    min-height: 30px;
+    border-radius: 999px;
+    border: 1.5px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #0F172A;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .rule-map-link:hover { border-color: var(--accent); color: var(--accent); background: #FFF1F2; }
+  .buy-quick-wrap .buy-num-chip { min-height: 38px; }
+  @media (min-width: 768px) {
+    .buy-cta-grid {
+      flex-direction: row !important;
+      align-items: stretch;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .buy-cta-grid .spot-btn.primary {
+      width: auto !important;
+      flex: 0 1 320px;
+      max-width: 340px;
+    }
+    .buy-cta-subrow {
+      display: flex !important;
+      flex: 0 0 auto;
+      gap: 8px;
+    }
+    .buy-cta-subrow .spot-btn {
+      width: auto;
+      min-height: 40px;
+      padding: 6px 14px;
+      white-space: nowrap;
+    }
+    .buy-quick-wrap .buy-quick-chips {
+      display: flex !important;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .buy-quick-wrap .buy-num-chip {
+      width: auto !important;
+      min-width: 64px;
+      min-height: 36px;
+      padding: 5px 12px;
+    }
   }
   .tile-wish-btn:focus:not(:focus-visible),
   .cat-tile:focus:not(:focus-visible),
@@ -3813,6 +3867,7 @@
   let esc3dLastTs = 0;
   let isoSortCache = { key: "", itemsRef: null, sorted: [] };
   let last3dHitBoxes = [];
+  let last3dLabelHitBoxes = [];
   let isInteracting3d = false;
   let interact3dTimer = null;
   let render3dRafPending = false;
@@ -5113,6 +5168,7 @@
 
     // 5c. 3D浮遊ラベル（エスカレーター最優先→選択中→主要設備→作品コーナーの順で衝突回避＋ヒット矩形登録）
     if (!fastMode) {
+      last3dLabelHitBoxes = [];
       const candidates = [];
       const isTourActive3d = Boolean(state.tourStops && state.tourStops.length >= 2);
       const tourStopItemIds = new Set();
@@ -5170,7 +5226,7 @@
           id: it.id,
           priority: isEsc ? 0 : (isHiFac ? 1 : 2),
           order: it.autoNo || 99,
-          x: it.cx, y: it.cy, z: isHiFac ? 2250 : 1450,
+          x: it.cx, y: it.cy, z: isHiFac ? 2250 : (it.kind === "エレベーター" ? 2150 : 1450),
           text: lbl.length > 9 ? lbl.slice(0, 8) + "…" : lbl,
           col: it.kind === "買い取りカウンター" ? "#9A3412" : (it.kind === "レジ・カウンター" ? "#92400E" : (it.kind === "エレベーター" ? "#1D4ED8" : "#0F172A")),
           bg: isHiFac ? "#FFF8D6" : "rgba(255,255,255,0.92)",
@@ -5182,7 +5238,7 @@
       ctx.font = `900 ${fs3d}px "Noto Sans JP", system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      const hitPad3d = cw < 1024 ? 8 : 4;
+      const hitPad3d = cw < 1024 ? 10 : 6;
       for (const c of candidates) {
         const p3 = project(c.x, c.y, c.z);
         const tw = ctx.measureText(c.text).width + 10;
@@ -5220,7 +5276,7 @@
         ctx.fillStyle = c.col;
         ctx.fillText(c.text, lx, ly + 0.5);
         if (c.id) {
-          last3dHitBoxes.push({
+          last3dLabelHitBoxes.push({
             id: c.id,
             minX: lx - tw / 2 - hitPad3d,
             maxX: lx + tw / 2 + hitPad3d,
@@ -6128,7 +6184,7 @@
     setAttr("reset3dBtn", t.resetView, t.resetView);
     const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
     setTxt("lblHereBtn", isEn ? "Here" : (isZh ? "定位" : "現在地"));
-    setTxt("lblCompassBtn", isEn ? "Compass" : (isZh ? "方向" : "方位"));
+    setTxt("lblCompassBtn", isEn ? "Heading" : (isZh ? "朝向" : "向き連動"));
     setTxt("lblResetBtn", isEn ? "Fit" : (isZh ? "全览" : "全体"));
     setTxt("wishTabLbl", isEn ? "Saved" : (isZh ? "清单" : "リスト"));
     setTxt("preset3dHint", isEn ? "Drag to rotate · Wheel zoom" : (isZh ? "拖动旋转・滚轮缩放" : "ドラッグ回転・ホイール拡大"));
@@ -7616,6 +7672,10 @@
   function hitTest3d(clientX, clientY) {
     const r = getSvgRectSafe();
     const px = clientX - r.left, py = clientY - r.top;
+    for (let i = last3dLabelHitBoxes.length - 1; i >= 0; i--) {
+      const b = last3dLabelHitBoxes[i];
+      if (px >= b.minX && px <= b.maxX && py >= b.minY && py <= b.maxY) return b.id;
+    }
     for (let i = last3dHitBoxes.length - 1; i >= 0; i--) {
       const b = last3dHitBoxes[i];
       if (px >= b.minX && px <= b.maxX && py >= b.minY && py <= b.maxY) return b.id;
@@ -8401,10 +8461,10 @@
             ? ["个人编号卡 (My Number)", "日本驾照", "医保资格确认书", "在留卡", "学生证（含日本住址）", "残障手册"]
             : ["マイナンバーカード", "運転免許証", "資格確認書", "在留カード", "学生証（現住所記載）", "障害者手帳"]);
       const idNotes = isEn
-        ? "• Original valid Japanese ID with current residential address is required by law (copies & notification cards not accepted). Short-term tourists without a Japanese residential address generally cannot use buyback.<br>• Passports issued on/after Feb 4, 2020 require a supplemental address document.<br>• Guests under 18 (incl. high schoolers) need a signed & stamped parental consent form; elementary school age and under must be accompanied by a guardian."
+        ? "• Original valid Japanese ID with current residential address is required by law (copies, photos &amp; My Number notification cards not accepted). Short-term tourists without a Japanese residential address generally cannot use buyback.<br>• Japanese passports issued on/after Feb 4, 2020 require a supplemental Japanese address document (foreign tourist passports are not accepted).<br>• Guests under 18 (incl. high schoolers) need a signed &amp; stamped parental consent form; elementary school age and under must be accompanied by a guardian."
         : (isZh
-            ? "※仅限有效期内原件（通知卡・复印件不可）。根据日本法律，办理回收需出示含日本现住址的身份证件，短期观光游客一般无法办理回收。<br>※2020年2月4日以后签发的护照因无住址栏，需另附住址证明文件。<br>※未满18岁（含高中生）需提交监护人亲笔签名盖章同意书，小学生以下需监护人陪同。"
-            : "※通知カード・コピー不可。<strong>2020年2月4日以降申請のパスポート</strong>は住所欄がないため別途補完書類が必要です。<br>※<strong>18歳未満（高校生含む）は保護者同意書（直筆・捺印）</strong>、<strong>小学生以下は保護者同伴</strong>が必要です。");
+            ? "※仅限有效期内原件（通知卡・复印件・照片不可）。根据日本法律，办理回收需出示含日本现住址的身份证件，短期观光游客一般无法办理回收。<br>※2020年2月4日以后签发的<strong>日本护照</strong>因无住址栏，需另附住址证明文件。<br>※未满18岁（含高中生）需提交监护人亲笔签名盖章同意书，小学生以下需监护人陪同。"
+            : "※通知カード・コピー・写真/スマホ画面不可（現住所一致の原本のみ）。<strong>2020年2月4日以降申請のパスポート</strong>は住所欄がないため別途補完書類が必要です。<br>※<strong>18歳未満（高校生含む）は保護者同意書（直筆・捺印）</strong>、<strong>小学生以下は保護者同伴</strong>が必要です。");
       const buyNos = [...new Set(state.items.filter(it => it.kind === "買い取りカウンター" && it.autoNo).map(it => it.autoNo))].sort((a, b) => a - b);
       vBuy.innerHTML = `<div class="pv-inner">
         <div class="pv-card">
@@ -8421,6 +8481,7 @@
             <div class="buy-quick-chips" style="gap:5px;">
               ${buyNos.map(n => `<button type="button" class="buy-num-chip" data-p-buyno="${n}">${escHtml(isEn ? `#${n}` : (isZh ? `${n}号` : `${n}番`))}</button>`).join("")}
             </div>
+            <div style="font-size:10.5px;color:#64748B;margin-top:4px;">${isEn ? "* Check overhead signs at the counters for your title's assigned desk." : (isZh ? "※各窗口受理的作品分类请查看柜台上方指示牌或咨询店员。" : "※ジャンル別の担当窓口は店頭案内板または受付スタッフへご確認ください。")}</div>
           </div>` : ""}
           <div class="rule-item warn" style="margin-bottom:12px;">
             <div style="width:100%;">
@@ -8432,16 +8493,16 @@
                 ${isEn
                   ? `<div class="buy-rule-tile"><strong>Original JP ID</strong>Valid Japanese residential ID required (no copies / tourists generally ineligible).</div>
                      <div class="buy-rule-tile"><strong>Under 18</strong>Signed &amp; stamped parental consent required (high schoolers included).</div>
-                     <div class="buy-rule-tile"><strong>Return by 19:00</strong>Holders of call tickets must return by 19:00 (entry cutoff 19:50).</div>
+                     <div class="buy-rule-tile"><strong>Return by 19:00</strong>Accepted during store hours (may close early when busy); return by 19:00.</div>
                      <div class="buy-rule-tile"><strong>No Cheki Buyback</strong>Polaroid/Cheki items are not accepted at Akihabara Main Store.</div>`
                   : (isZh
                       ? `<div class="buy-rule-tile"><strong>日本住址证件原件</strong>须有效期内含日本住址原件（复印件・短期游客一般不可）。</div>
                          <div class="buy-rule-tile"><strong>未满18岁</strong>需监护人亲笔签名盖章同意书（含高中生）。</div>
-                         <div class="buy-rule-tile"><strong>19:00前返回</strong>持叫号单请于当日19:00前返回（入馆截止19:50）。</div>
+                         <div class="buy-rule-tile"><strong>19:00前返回</strong>营业时间内受理（客流多时可能提前截止）；叫号单请于19:00前返回。</div>
                          <div class="buy-rule-tile"><strong>不受理拍立得</strong>秋叶原本馆不受理拍立得（Cheki）回收。</div>`
                       : `<div class="buy-rule-tile"><strong>本人確認書類(原本)</strong>有効期限内の原本必須（通知カード・コピー不可）。</div>
                          <div class="buy-rule-tile"><strong>18歳未満(高校生含)</strong>保護者の直筆・捺印同意書が必要（小学生以下同伴）。</div>
-                         <div class="buy-rule-tile"><strong>当日19:00迄</strong>呼出番号をお持ちの方も19:00迄にお戻りください。</div>
+                         <div class="buy-rule-tile"><strong>当日19:00迄</strong>営業時間内受付（混雑時は早期終了あり）。呼出番号の方も19:00迄にお戻りください。</div>
                          <div class="buy-rule-tile"><strong>チェキ買取不可</strong>秋葉原本館ではチェキの買取を行っていません。</div>`)}
               </div>
             </div>
@@ -8494,7 +8555,7 @@
             ? `<strong>K-BOOKS 秋叶原本馆・秋叶原MEN'S馆</strong><br>〒101-0021 东京都千代田区外神田1-15-16 <strong>秋叶原无线电会馆 3F</strong><br>JR秋叶原站 电器街口步行约1分钟`
             : `<strong>K-BOOKS 秋葉原本館・秋葉原MEN'S館</strong><br>〒101-0021 東京都千代田区外神田1-15-16 <strong>秋葉原ラジオ会館 3F</strong><br>JR秋葉原駅 電気街口より徒歩約1分`);
       const taxHighlight = (isEn || isZh)
-        ? `<div class="rule-item warn" style="margin-bottom:10px;"><div style="width:100%;"><strong>${isEn ? "Tax-Free Shopping:" : "免税购物提示："}</strong> ${isEn ? "Japan's standard Tax-Free threshold is ¥5,000+ (tax-excluded, same-day; availability varies by item/period). Please show your physical passport (photos not accepted) and confirm with cashier staff before payment (no post-checkout refunds)." : "日本一般免税标准为当日不含税满 5,000 日元起（具体适用商品与时期以店内为准）。请在结账前出示本人护照原件（照片不可）并向收银员确认（结账后不可补办退税）。"}<div class="store-tax-grid"><button type="button" id="taxAskStaffBtn" class="spot-btn">${isEn ? "Ask: Tax-Free?" : "出示：可以免税吗？"}</button><button type="button" id="qrAskStaffBtn" class="spot-btn">${isEn ? "Ask: Alipay/WeChat" : "出示：支付宝/微信？"}</button>${isZh ? `<button type="button" id="unionAskStaffBtn" class="spot-btn">出示：银联卡？</button>` : ""}</div></div></div>`
+        ? `<div class="rule-item warn" style="margin-bottom:10px;"><div style="width:100%;"><strong>${isEn ? "Tax-Free Shopping:" : "免税购物提示："}</strong> ${isEn ? "Japan's standard Tax-Free threshold is ¥5,000+ (tax-excluded, same-day; availability varies by item/period). Please show your physical passport (photos not accepted) and confirm with cashier staff before payment (no post-checkout refunds)." : "日本一般免税标准为当日不含税满 5,000 日元起（具体适用商品与时期以店内为准）。请在结账前出示本人护照原件（照片不可）并向收银员确认（结账后不可补办退税）。"}<div class="store-tax-grid"><button type="button" id="taxAskStaffBtn" class="spot-btn">${isEn ? "Ask: Tax-Free?" : "出示：可以免税吗？"}</button><button type="button" id="qrAskStaffBtn" class="spot-btn">${isEn ? "Ask: Alipay/WeChat" : "出示：支付宝/微信？"}</button>${isZh ? `<button type="button" id="unionAskStaffBtn" class="spot-btn">出示：银联卡？</button><button type="button" id="bagAskStaffBtn" class="spot-btn">出示：需要购物袋</button>` : ""}</div></div></div>`
         : "";
       const zhTopPayHtml = isZh
         ? `<div class="pay-cat-title">中国游客常用支付</div>
@@ -8551,10 +8612,10 @@
         <div class="pv-card">
           <h2><svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" style="color:var(--brand);"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>${isEn ? "Store Rules & Entry Guide" : (isZh ? "店内规则与入店指南" : "店内ルール・ご入店のご案内")}</h2>
           <div class="rules-grid" style="display:flex;flex-direction:column;gap:7px;">
-            <div class="rule-item rule-time"><div><strong>${isEn ? "Opening Lineup (North Stairs)" : (isZh ? "开店排队（北侧楼梯优先）" : "開店時のご入店（ラジオ会館 北側階段優先）")}</strong><br>${isEn ? "At opening, guests lined up at the Radio Kaikan North Stairs are guided in first (for both shopping & buyback)." : (isZh ? "开店时由无线电会馆北侧楼梯排队顾客优先入场（购物与回收共通）。" : "開店時の入場はラジオ会館「北側階段」にお並びのお客様から優先案内となります（販売・買取共通）。")}</div></div>
+            <div class="rule-item rule-time"><div><strong>${isEn ? "Opening Lineup (North Stairs)" : (isZh ? "开店排队（北侧楼梯优先）" : "開店時のご入店（ラジオ会館 北側階段優先）")}</strong><br>${isEn ? "At opening, guests lined up at the Radio Kaikan North Stairs are guided in first (for both shopping & buyback)." : (isZh ? "开店时由无线电会馆北侧楼梯排队顾客优先入场（购物与回收共通）。" : "開店時の入場はラジオ会館「北側階段」にお並びのお客様から優先案内となります（販売・買取共通）。")}<div><button type="button" id="ruleStairsMapBtn" class="rule-map-link">${isEn ? "Locate Stairs on Map →" : (isZh ? "在地图上查看楼梯 →" : "階段をマップで見る →")}</button></div></div></div>
             <div class="rule-item rule-time"><div><strong>${isEn ? "Building Entry Cutoff: 19:50" : (isZh ? "入馆截止时间：19:50" : "ラジオ会館 入館締切 19:50")}</strong><br>${isEn ? "Weekdays 12:00–20:00 / Weekends & Holidays 11:30–20:00." : (isZh ? "平日 12:00–20:00 ／ 周末及节假日 11:30–20:00。" : "営業時間：平日 12:00〜20:00 ／ 土日祝 11:30〜20:00（年中無休・施設休館日除く）。")}</div></div>
             <div class="rule-item rule-warn"><div><strong>${isEn ? "No Photography / Food & Drinks" : (isZh ? "禁止拍照与饮食" : "店内撮影・ご飲食の禁止")}</strong><br>${isEn ? "Please refrain from taking photos/videos of products or eating/drinking inside the store." : (isZh ? "店内禁止拍摄商品及饮食。" : "他のお客様のご迷惑となるため、店内の無断撮影・ご飲食はご遠慮ください。")}</div></div>
-            <div class="rule-item rule-danger"><div><strong>${isEn ? "Age-Restricted Area (18+)" : (isZh ? "18岁以上限制区域" : "成年向けコーナー（MEN'S館）")}</strong><br>${isEn ? "Guests under 18 are not permitted in the adult-only section." : (isZh ? "未满18岁禁止进入成人商品区域。" : "18歳未満（高校生含む）のお客様は成年向けコーナーへご入場いただけません。")}</div></div>
+            <div class="rule-item rule-danger"><div><strong>${isEn ? "Age-Restricted Area (18+)" : (isZh ? "18岁以上限制区域" : "成年向けコーナー（MEN'S館）")}</strong><br>${isEn ? "Guests under 18 are not permitted in the adult-only section." : (isZh ? "未满18岁禁止进入成人商品区域。" : "18歳未満（高校生含む）のお客様は成年向けコーナーへご入場いただけません。")}<div><button type="button" id="ruleMensMapBtn" class="rule-map-link">${isEn ? "Locate Cashiers on Map →" : (isZh ? "查看收银与店内位置 →" : "レジ・館内位置を見る →")}</button></div></div></div>
           </div>
         </div>
         <div class="pv-card">
@@ -8569,6 +8630,10 @@
       </div>`;
       const pJump = document.getElementById("payJumpMapBtn");
       if (pJump) pJump.onclick = () => jumpToFacilityOnMap("レジ・カウンター");
+      const rStairs = document.getElementById("ruleStairsMapBtn");
+      if (rStairs) rStairs.onclick = () => jumpToFacilityOnMap("階段");
+      const rMens = document.getElementById("ruleMensMapBtn");
+      if (rMens) rMens.onclick = () => jumpToFacilityOnMap("レジ・カウンター");
       const taxBtn = document.getElementById("taxAskStaffBtn");
       if (taxBtn) taxBtn.onclick = () => openStaffPhraseModal(
         "",
@@ -8586,6 +8651,12 @@
         "",
         "すみません、<br>銀聯カード（UnionPay）は<br>使えますか？",
         '“请问可以使用银联卡吗？”'
+      );
+      const bagBtn = document.getElementById("bagAskStaffBtn");
+      if (bagBtn) bagBtn.onclick = () => openStaffPhraseModal(
+        "",
+        "すみません、<br>レジ袋をお願いします。",
+        '“请问可以给我一个购物袋吗？”'
       );
     }
   }
