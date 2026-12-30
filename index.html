@@ -2415,12 +2415,18 @@
     bottom: -14px;
     margin: 10px -14px -14px;
     padding: 10px 14px;
-    background: rgba(255, 255, 255, 0.96);
-    border-top: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    border-top: 1px solid #CBD5E1;
     display: flex;
     justify-content: center;
     gap: 8px;
     flex-wrap: wrap;
+    z-index: 3;
+  }
+  .result-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .print-store-footer { display: none; }
   @media print {
@@ -2459,9 +2465,12 @@
     .app-toast {
       left: 10px !important;
       right: 64px !important;
-      max-width: none !important;
+      width: auto !important;
+      max-width: calc(100vw - 74px) !important;
+      white-space: normal !important;
       transform: translateY(8px) !important;
       text-align: left;
+      line-height: 1.35;
     }
     .app-toast.show { transform: translateY(0) !important; }
     .left-tab-btn { min-height: 35px; padding: 5px 7px; }
@@ -2816,7 +2825,7 @@
       wishTitle: "Saved Checklist", wishEmpty: "Tap 'Save' on any spot or title to build your store checklist.",
       wishShowAll: "Show All on Map", wishTourBtn: "Best Tour Route", wishClear: "Clear", histLbl: "Recent:",
       shopAll: "All", shopHonkan: "Honkan", shopMens: "MEN'S",
-      demoBtnOff: "Example Shelf Map (16 Titles)", demoBtnOn: "Example Map ON (Restore Live)",
+      demoBtnOff: "Example Shelf Map", demoBtnOn: "Example Map ON (Restore Live)",
       demoNotice: "[Demo Mode] Showing example shelf layout of 16 popular titles. Open '?' at top-right to switch back.",
       payTip: "Cash, Cards (incl. UnionPay), Suica/IC & QR Pay accepted. Tax-Free: show original passport before payment. Line up along the red Cashier Line arrows (QR may not work at MEN'S).",
       queueLbl: "Cashier Line", queueShort: "Overflow Line",
@@ -3982,7 +3991,7 @@
     const cardH = (window.innerWidth < 1024 && spotCard && spotCard.classList.contains("show"))
       ? Math.min(280, Math.max(160, spotCard.getBoundingClientRect().height + 16))
       : 0;
-    const pad = (state.tourStops && state.tourStops.length >= 2) ? 1400 : 1800;
+    const pad = (state.tourStops && state.tourStops.length >= 2) ? 1600 : (window.innerWidth >= 1024 ? 2800 : 1800);
     fitBounds(minX, minY, maxX, maxY, pad, cardH);
     const maxW = CANVAS_W * 1.24;
     if (state.vb.w > maxW) {
@@ -4000,7 +4009,7 @@
       renderMap();
       return;
     }
-    fitBounds(0, 0, CANVAS_W, CANVAS_H, 700, 0, isPrint);
+    fitBounds(0, -1150, CANVAS_W, CANVAS_H, 700, 0, isPrint);
   }
 
   function getEscalatorTheme(flow) {
@@ -5159,7 +5168,7 @@
       if (bx1 > bx0 && by1 > by0) {
         zoneLayer += `<rect x="${bx0}" y="${by0}" width="${bx1 - bx0}" height="${by1 - by0}" rx="380" fill="rgba(251, 146, 60, 0.07)" pointer-events="none"/>`;
         if (!state.demoMode && !state.showRoute) {
-          zoneLayer += `<text x="${bRight + 320}" y="${Math.max(720, by0 - 180)}" font-size="480" font-weight="900" text-anchor="start" fill="#C2410C" opacity="0.58" letter-spacing="30" pointer-events="none">${escHtml(zBuyLbl)}</text>`;
+          zoneLayer += `<text x="${bRight + 320}" y="${Math.max(720, by0 - 180)}" font-size="480" font-weight="900" text-anchor="start" fill="#C2410C" opacity="0.78" letter-spacing="30" pointer-events="none">${escHtml(zBuyLbl)}</text>`;
         }
       }
     }
@@ -5175,7 +5184,7 @@
         const payLblFs = state.lang === "en" ? 360 : 440;
         const payLblLs = state.lang === "en" ? 16 : 24;
         zoneLayer += `<rect x="${px0}" y="${py0}" width="${px1 - px0}" height="${py1 - py0}" rx="380" fill="rgba(244, 63, 94, 0.06)" pointer-events="none"/>`;
-        zoneLayer += `<text x="${payLblX}" y="${Math.round(py0 + (py1 - py0) * 0.58)}" font-size="${payLblFs}" font-weight="900" text-anchor="middle" fill="#BE123C" opacity="0.54" letter-spacing="${payLblLs}" pointer-events="none">${escHtml(zPayLbl)}</text>`;
+        zoneLayer += `<text x="${payLblX}" y="${Math.round(py0 + (py1 - py0) * 0.58)}" font-size="${payLblFs}" font-weight="900" text-anchor="middle" fill="#BE123C" opacity="0.78" letter-spacing="${payLblLs}" pointer-events="none">${escHtml(zPayLbl)}</text>`;
       }
     }
     const staSideLbl = state.lang === "en" ? "▼ JR Akihabara Sta. (Electric Town Exit) Side" : (state.lang === "zh" ? "▼ JR秋叶原站（电器街口）方向" : "▼ JR秋葉原駅 電気街口側");
@@ -5184,10 +5193,10 @@
     const botPillW = state.lang === "en" ? 15200 : 10800;
     const edgeFs = state.lang === "en" ? 510 : 560;
     const midX = Math.round(CANVAS_W * 0.5);
-    zoneLayer += `<rect x="${midX - topPillW / 2}" y="260" width="${topPillW}" height="960" rx="480" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="50" opacity="0.96" pointer-events="none"/>`;
-    zoneLayer += `<text x="${midX}" y="910" font-size="${edgeFs}" font-weight="800" text-anchor="middle" fill="#1E293B" opacity="0.96" pointer-events="none">${escHtml(floorStoreHint)}</text>`;
-    zoneLayer += `<rect x="${midX - botPillW / 2}" y="${CANVAS_H - 1180}" width="${botPillW}" height="960" rx="480" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="50" opacity="0.96" pointer-events="none"/>`;
-    zoneLayer += `<text x="${midX}" y="${CANVAS_H - 530}" font-size="${edgeFs}" font-weight="800" text-anchor="middle" fill="#0F172A" opacity="0.96" pointer-events="none">${escHtml(staSideLbl)}</text>`;
+    zoneLayer += `<rect x="${midX - topPillW / 2}" y="-1060" width="${topPillW}" height="920" rx="460" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="50" opacity="0.98" pointer-events="none"/>`;
+    zoneLayer += `<text x="${midX}" y="-430" font-size="${edgeFs}" font-weight="800" text-anchor="middle" fill="#1E293B" opacity="0.98" pointer-events="none">${escHtml(floorStoreHint)}</text>`;
+    zoneLayer += `<rect x="${midX - botPillW / 2}" y="${CANVAS_H - 1180}" width="${botPillW}" height="920" rx="460" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="50" opacity="0.98" pointer-events="none"/>`;
+    zoneLayer += `<text x="${midX}" y="${CANVAS_H - 550}" font-size="${edgeFs}" font-weight="800" text-anchor="middle" fill="#0F172A" opacity="0.98" pointer-events="none">${escHtml(staSideLbl)}</text>`;
     let out = `
       <rect x="440" y="440" width="${CANVAS_W}" height="${CANVAS_H}" rx="420" fill="#0F172A" opacity="0.10" pointer-events="none"/>
       <rect x="0" y="0" width="${CANVAS_W}" height="${CANVAS_H}" rx="420" fill="#FFFFFF" stroke="#334155" stroke-width="${sw * 2.0}"/>
@@ -6836,7 +6845,8 @@
       return;
     }
 
-    state.selectedCardKey = list.length === 1 && !list[0].officialShop ? list[0].key : null;
+    window._lastSearchCount = list.length;
+    state.selectedCardKey = (autoClose && list.length === 1 && !list[0].officialShop) ? list[0].key : null;
     if (autoClose) {
       saveSearchHist(rawQ);
       const firstKind = list[0]?.items?.[0]?.kind;
@@ -6935,6 +6945,8 @@
       ? (isMens ? "MEN'S Official" : "Main Store Official")
       : (isZh ? (isMens ? "MEN'S馆官网" : "秋叶原本馆官网") : (isMens ? "MEN'S館 公式" : "秋葉原本館 公式"));
     const demoTryLbl = isEn ? "Example Shelf Map" : (isZh ? "货架布局参考" : "売場イメージを見る（参考）");
+    const hasMultiSearch = Boolean(window.innerWidth < 1024 && searchInput.value.trim() && (window._lastSearchCount || 0) > 1);
+    const backSearchLbl = isEn ? `← Back to results (${window._lastSearchCount})` : (isZh ? `← 返回搜索结果 (${window._lastSearchCount})` : `← 検索結果 (${window._lastSearchCount}件) へ戻る`);
     spotCard.innerHTML = `
       <div class="spot-card-head">
         <div>
@@ -6943,6 +6955,7 @@
         </div>
         <button id="spotCloseBtn" class="spot-close" type="button" aria-label="${escHtml(t.drawerClose)}">×</button>
       </div>
+      ${hasMultiSearch ? `<div><button id="offBackSearchBtn" type="button" class="shop-filter-pill" style="margin-bottom:2px;">${escHtml(backSearchLbl)}</button></div>` : ""}
       <div style="font-size:11px;color:#475569;line-height:1.4;">${escHtml(noPinReason)}</div>
       <div class="ask-staff-box" id="askStaffBox" role="button" tabindex="0">${staffPhrase}</div>
       ${mensWarn}
@@ -6954,9 +6967,22 @@
     `;
     spotCard.classList.add("show");
     if (window.innerWidth < 1024) setDrawerOpen(false);
+    const backSBtn = document.getElementById("offBackSearchBtn");
+    if (backSBtn) backSBtn.onclick = () => {
+      spotCard.classList.remove("show");
+      searchResultsCard.style.display = "block";
+      categoryCard.style.display = "none";
+      setDrawerOpen(true, "search");
+    };
     document.getElementById("spotCloseBtn").onclick = () => {
       spotCard.classList.remove("show");
-      restoreFocusAfterSpotClose();
+      if (hasMultiSearch) {
+        searchResultsCard.style.display = "block";
+        categoryCard.style.display = "none";
+        setDrawerOpen(true, "search");
+      } else {
+        restoreFocusAfterSpotClose();
+      }
     };
     const mPay = document.getElementById("mensPayLink");
     if (mPay) mPay.onclick = () => switchPortalTab("store");
@@ -7203,14 +7229,29 @@
       renderMap();
     };
   });
-  searchClear.onclick = resetToTop;
+  searchClear.onclick = () => {
+    resetToTop();
+    setDrawerOpen(true, "search");
+    searchInput.focus();
+  };
   document.getElementById("resetViewBtn").onclick = resetToTop;
   document.getElementById("backToCatBtn").onclick = resetToTop;
   document.getElementById("closeSheetBtn").onclick = () => closeSheet(true);
   sheetOverlay.addEventListener("click", e => { if (e.target === sheetOverlay) closeSheet(true); });
 
   function syncAriaStates() {
-    document.querySelectorAll('.portal-tab, .left-tab-btn[role="tab"]').forEach(b => b.setAttribute("aria-selected", b.classList.contains("active") ? "true" : "false"));
+    document.querySelectorAll('.portal-tab').forEach(b => {
+      const on = b.classList.contains("active");
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.setAttribute("tabindex", on ? "0" : "-1");
+    });
+    const leftTabs = Array.from(document.querySelectorAll('.left-tab-btn[role="tab"]'));
+    const anyLeftActive = leftTabs.some(b => b.classList.contains("active"));
+    leftTabs.forEach((b, idx) => {
+      const on = b.classList.contains("active");
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.setAttribute("tabindex", (on || (!anyLeftActive && idx === 0)) ? "0" : "-1");
+    });
     document.querySelectorAll(".seg-btn, .mode-pill, .preset-btn").forEach(b => b.setAttribute("aria-pressed", b.classList.contains("active") ? "true" : "false"));
     if (legendToggleBtn && mapLegendEl) {
       legendToggleBtn.removeAttribute("aria-selected");
@@ -7651,7 +7692,7 @@
     document.getElementById("infoModalTitle").textContent = t.infoTitle;
     const closeBtn = document.getElementById("closeInfoModalBtn");
     closeBtn.textContent = t.sheetClose;
-    const printBtnLbl = state.lang === "en" ? "🖨 Print Map" : (state.lang === "zh" ? "🖨 打印地图" : "🖨 マップを印刷");
+    const printBtnLbl = state.lang === "en" ? "Print Map" : (state.lang === "zh" ? "打印地图" : "マップを印刷");
     document.getElementById("infoModalBody").innerHTML = t.infoHtml +
       `<div class="info-modal-actions"><button id="modalDemoBtn" type="button" class="demo-pill ${state.demoMode ? "active" : ""}" style="padding:6px 14px;font-size:11.5px;">${escHtml(state.demoMode ? t.demoBtnOn : t.demoBtnOff)}</button><button id="modalPrintBtn" type="button" class="spot-btn" style="padding:6px 12px;font-size:11.5px;">${escHtml(printBtnLbl)}</button></div>`;
     const mDemo = document.getElementById("modalDemoBtn");
@@ -7912,9 +7953,16 @@
       if (target) switchPortalTab(target);
     };
   }
-  function switchPortalTab(tab, keepReturn = false) {
+  function switchPortalTab(tab, keepReturn = false, fromPop = false) {
     if (!keepReturn) returnPortalTab = "";
+    const prevTab = state.portalTab;
     state.portalTab = tab;
+    if (!fromPop && prevTab !== tab && typeof history !== "undefined" && history.pushState) {
+      const targetHash = `#${tab}`;
+      if (location.hash !== targetHash) {
+        try { history.pushState({ ptab: tab }, "", `${location.pathname}${location.search}${targetHash}`); } catch (_) {}
+      }
+    }
     document.querySelectorAll("[data-ptab]").forEach(b => b.classList.toggle("active", b.getAttribute("data-ptab") === tab));
     const mapCard = document.getElementById("portalMapCard");
     const vNews = document.getElementById("portalNewsView");
@@ -7926,7 +7974,20 @@
     if (vNews) vNews.classList.toggle("active", tab === "news");
     if (vBuy) vBuy.classList.toggle("active", tab === "buy");
     if (vStore) vStore.classList.toggle("active", tab === "store");
+    if (tab === "map" && window.innerWidth >= 1024) {
+      const curKind = (wishPanel && wishPanel.style.display === "block")
+        ? "wish"
+        : ((searchResultsCard && searchResultsCard.style.display === "block")
+            ? "search"
+            : (state.activeTab === "works" ? "works" : (state.activeTab === "kana" ? "search" : "facility")));
+      activeLeftTab = curKind;
+      tabBtnSearch?.classList.toggle("active", curKind === "search");
+      tabBtnFacility?.classList.toggle("active", curKind === "facility");
+      tabBtnWorks?.classList.toggle("active", curKind === "works");
+      tabBtnWish?.classList.toggle("active", curKind === "wish");
+    }
     updateBackPortalPill();
+    syncAriaStates();
     if (tab !== "map") renderPortalViews();
     else if (needMapRefitOnReturn) {
       needMapRefitOnReturn = false;
@@ -7937,6 +7998,16 @@
       });
     } else renderMap();
   }
+  window.addEventListener("popstate", () => {
+    const h = (location.hash || "").replace(/^#/, "");
+    const nextTab = (h === "news" || h === "buy" || h === "store") ? h : "map";
+    if (infoModalBg && infoModalBg.classList.contains("open")) {
+      closeInfoModal(false);
+    }
+    if (state.portalTab !== nextTab) {
+      switchPortalTab(nextTab, false, true);
+    }
+  });
   document.querySelectorAll("[data-ptab]").forEach(b => {
     b.onclick = () => switchPortalTab(b.getAttribute("data-ptab"));
   });
@@ -8135,7 +8206,7 @@
           <div class="buy-cta-grid">
             <button type="button" class="spot-btn primary" id="buyJumpMapBtn">${isEn ? "Locate Buyback Counters (1–7)" : (isZh ? "在地图上查看 1–7号回收柜台" : "1〜7番 買取カウンターをマップで見る")}</button>
             <div class="buy-cta-subrow">
-              <a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;">${isEn ? "Honkan Official" : (isZh ? "秋叶原本馆官网" : "秋葉原本館 買取詳細")}</a>
+              <a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;">${isEn ? "Main Store Official" : (isZh ? "秋叶原本馆官网" : "秋葉原本館 買取詳細")}</a>
               <a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener" class="spot-btn" style="text-decoration:none;">${isEn ? "MEN'S Official" : (isZh ? "MEN'S馆官网" : "MEN'S館 買取詳細")}</a>
             </div>
           </div>
@@ -8285,7 +8356,7 @@
           <div style="font-size:12.5px;color:#111318;line-height:1.6;">${accessHtml}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
             <a href="https://maps.google.com/?q=秋葉原ラジオ会館" target="_blank" rel="noopener noreferrer" class="spot-btn primary" style="text-decoration:none;">${isEn ? "Open in Google Maps" : (isZh ? "在 Google 地图中打开" : "Googleマップで開く")}</a>
-            <a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener noreferrer" class="spot-btn" style="text-decoration:none;">${isEn ? "Honkan Official" : (isZh ? "秋叶原本馆官网" : "秋葉原本館 公式")}</a>
+            <a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener noreferrer" class="spot-btn" style="text-decoration:none;">${isEn ? "Main Store Official" : (isZh ? "秋叶原本馆官网" : "秋葉原本館 公式")}</a>
             <a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener noreferrer" class="spot-btn" style="text-decoration:none;">${isEn ? "MEN'S Official" : (isZh ? "MEN'S馆官网" : "MEN'S館 公式")}</a>
           </div>
         </div>
@@ -8374,10 +8445,12 @@
     const hereItem = state.items.find(i => i.id === pHere || i.shelfCode === pHere);
     if (hereItem) setUserLocationByItem(hereItem);
   }
-  const pTab = urlParams.get("tab");
+  const pTab = urlParams.get("tab") || (location.hash || "").replace(/^#/, "");
   if (pTab === "news" || pTab === "buy" || pTab === "store") {
     needMapRefitOnReturn = true;
-    switchPortalTab(pTab);
+    switchPortalTab(pTab, false, true);
+  } else {
+    syncAriaStates();
   }
   const pSpot = urlParams.get("spot");
   const pQuery = urlParams.get("q");
