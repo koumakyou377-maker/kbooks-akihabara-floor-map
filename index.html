@@ -2580,9 +2580,13 @@
     border: 1px solid #CBD5E1 !important;
     box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22) !important;
   }
-  .controls-drawer {
+  #controlsDrawer {
     border: 1px solid #CBD5E1 !important;
     box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16) !important;
+  }
+  #infoHelpBtn {
+    border: 1px solid #CBD5E1 !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
   }
   .info-modal-actions {
     box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.06);
@@ -2591,7 +2595,7 @@
   #spotCard:focus-visible {
     outline: none !important;
   }
-  .map-viewport:has(.controls-drawer.open) .back-portal-pill {
+  .map-viewport:has(#controlsDrawer.open) .back-portal-pill {
     opacity: 0;
     pointer-events: none;
   }
@@ -2606,9 +2610,9 @@
     .float-search-bar { padding: 3px 6px; }
     .left-tab-btn { min-height: 30px; padding: 3px 6px; font-size: 11px; }
     .preset-3d-bar { top: 78px !important; right: 10px !important; }
-    .controls-drawer .drawer-head { display: none !important; }
-    .controls-drawer .panel-card:has(#hotTags) { display: none !important; }
-    .controls-drawer .search-history { display: none !important; }
+    #controlsDrawer .drawer-head { display: none !important; }
+    #controlsDrawer .panel-card:has(#hotTags) { display: none !important; }
+    #controlsDrawer .search-history { display: none !important; }
   }
   @media print {
     .rule-map-link { display: none !important; }
@@ -2968,8 +2972,8 @@
         <div class="info-sec"><strong>K-BOOKS 秋葉原本館・秋葉原MEN'S館</strong><br>〒101-0021 東京都千代田区外神田1-15-16 <strong>秋葉原ラジオ会館 3F</strong>（JR秋葉原駅 電気街口より徒歩約1分）<br><strong>営業時間</strong>：平日 12:00〜20:00 ／ 土日祝 11:30〜20:00（ビル入館締切 19:50）</div>
         <div class="info-sec"><strong>お支払い・買い取りのご案内</strong><br>・<strong>決済</strong>：現金・クレカ（銀聯含）・交通系IC・電子マネー・QR決済対応（全ブランド一覧は下部<strong>「店舗・決済」</strong>タブへ）。<br>・<strong>買取</strong>：1点から査定無料（要本人確認書類／<strong>当日19:00迄</strong>戻り・詳細は下部<strong>「買取」</strong>タブへ）。</div>
         <div class="info-sec" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"><a href="https://www.k-books.co.jp/shop/akihabara_honkan" target="_blank" rel="noopener" style="color:#111827;font-weight:800;">秋葉原本館 公式</a><a href="https://www.k-books.co.jp/shop/akihabara_mens" target="_blank" rel="noopener" style="color:#E11D48;font-weight:800;">MEN'S館 公式</a></div>`,
-      kinds: { "棚": "棚", "柱": "柱", "レジ・カウンター": "お会計レジ", "買い取りカウンター": "買い取り", "作業カウンター": "カウンター", "エスカレーター": "エスカレーター", "階段": "階段", "エレベーター": "エレベーター" },
-      shortKinds: { "レジ・カウンター": "レジ", "買い取りカウンター": "買い取り", "階段": "階段" },
+      kinds: { "棚": "棚", "柱": "柱", "レジ・カウンター": "お会計レジ", "買い取りカウンター": "買取", "作業カウンター": "カウンター", "エスカレーター": "エスカレーター", "階段": "階段", "エレベーター": "エレベーター" },
+      shortKinds: { "レジ・カウンター": "レジ", "買い取りカウンター": "買取", "階段": "階段" },
       flows: { "上階へ": "上階へ", "下階へ": "下階へ", "下から到着": "下から到着", "上から到着": "上から到着", "上下共用": "上下共用" },
       legend: [["#97CFCA;border:1px solid #466674;", "棚"], ["#274C60;", "柱"], ["#EFBC6B;border:1px solid #8C6218;", "レジ"], ["#E61E4D;", "レジ待ち列"], ["#EA7C46;", "買取"], ["#D9C7A3;border:1px solid #8C7A5B;", "カウンター"], ["#EA580C;", "上階へ"], ["#0284C7;", "下階へ"], ["#0D9488;", "EV"], ["#475569;", "階段"]]
     },
@@ -5272,6 +5276,7 @@
         const isFac = it.kind === "買い取りカウンター" || it.kind === "レジ・カウンター" || it.kind === "エスカレーター" || it.kind === "階段" || it.kind === "エレベーター";
         if (!isFac) continue;
         if (isTourActive3d && tourStopItemIds.has(it.id)) continue;
+        if (state.demoMode && !hasHi && cw < 640 && (it.kind === "買い取りカウンター" || (it.kind === "レジ・カウンター" && it.autoNo !== 1))) continue;
         if (hasHi && !state.highlightIds.has(it.id) && (it.kind === "買い取りカウンター" || it.kind === "レジ・カウンター")) continue;
         let lbl = (it.kind === "買い取りカウンター" || it.kind === "レジ・カウンター")
           ? getFacilityDisplayName(it, true)
@@ -5577,10 +5582,11 @@
         const stLbl = tr().shortKinds["階段"] || "階段";
         const lbl = it.flow ? (state.lang === "en" ? trFlow(it.flow) : `${stLbl}(${trFlow(it.flow)})`) : stLbl;
         const fs = Math.min(Math.max(135, shortSide * 0.18), 210);
-        const pw = Math.min(it.w * 0.96, fs * (lbl.length * 0.8 + 1.0));
+        const pw = Math.max(it.w * 0.96, fs * (lbl.length * 0.92 + 1.2));
         const ph = fs * 1.55;
-        out += `<rect x="${it.cx - pw / 2}" y="${it.cy - ph / 2}" width="${pw}" height="${ph}" rx="${ph / 2}" fill="#334155" stroke="#FFFFFF" stroke-width="28" pointer-events="none"/>`;
-        out += `<text x="${it.cx}" y="${it.cy + fs * 0.35}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#FFFFFF" pointer-events="none">${escHtml(lbl)}</text>`;
+        const pillCy = it.cy + 780;
+        out += `<rect x="${it.cx - pw / 2}" y="${pillCy - ph / 2}" width="${pw}" height="${ph}" rx="${ph / 2}" fill="#334155" stroke="#FFFFFF" stroke-width="28" pointer-events="none"/>`;
+        out += `<text x="${it.cx}" y="${pillCy + fs * 0.35}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#FFFFFF" pointer-events="none">${escHtml(lbl)}</text>`;
         out += `</g>`;
       } else {
         const isNumberedCounter = it.kind === "レジ・カウンター" || it.kind === "買い取りカウンター";
@@ -5641,10 +5647,13 @@
     }
     const labelFs = Math.max(220, Math.min(440, state.vb.w * 0.0145));
     for (const [disp, g] of workGroups2d.entries()) {
-      const lx = g.sumX / g.cnt;
+      let lx = g.sumX / g.cnt;
       let ly = (g.sumY / g.cnt) + (g.hi ? labelFs * 0.85 : 0);
       // レジ待機列の赤い横矢印（y≈18500..21000）付近のラベルは少し上へ逃がして完全非重複化
       if (g.rawWork === "東方Project" && ly > 17000 && ly < 22500) ly -= 1350;
+      if (g.rawWork === "ちいかわ") lx -= 700;
+      if (g.rawWork === "しぐれうい先生") lx -= 1200;
+      if (g.rawWork === "ゼンレスゾーンゼロ") lx -= 900;
       const short = disp.length > 14 ? disp.slice(0, 13) + "…" : disp;
       const estCharW = state.lang === "en" ? labelFs * 0.62 : labelFs * 0.96;
       const pillW = Math.round(short.length * estCharW + labelFs * 0.9);
@@ -5744,7 +5753,7 @@
       markerLayer += `<circle cx="${ux}" cy="${uy}" r="${pinR * 0.65}" fill="#2563EB" stroke="#FFFFFF" stroke-width="${sw * 1.8}" pointer-events="none"/>`;
     }
 
-    svg.innerHTML = out + queueLayer + routeLayer + labelLayer + markerLayer;
+    svg.innerHTML = out + routeLayer + queueLayer + labelLayer + markerLayer;
   }
 
   let lastFocusBeforeSpot = null;
@@ -6696,6 +6705,7 @@
               ]);
             } else if (list.length > 0) {
               highlightAndAnnounce(list, label, kind);
+              if (window.innerWidth < 1024) setDrawerOpen(false);
             }
           }
         });
@@ -7116,7 +7126,12 @@
       const fuzzyHtml = fuzzyHits.length
         ? `<div class="fuzzy-suggest-box"><div>${state.lang === "en" ? "Did you mean:" : (state.lang === "zh" ? "您是不是想找：" : "もしかして：")}</div><div class="fuzzy-suggest-chips">${fuzzyHits.slice(0, 4).map(h => `<button type="button" class="hot-tag" data-tryq="${escHtml(h.q)}">${escHtml(h.disp)}</button>`).join("")}</div></div>`
         : "";
-      searchCards.innerHTML = `<div style="padding:12px;color:#475E68;font-size:13px;">${escHtml(t.noMatch(searchInput.value))}${fuzzyHtml}${extraHint}</div>`;
+      const hasDirectAns = isToilet || isLockerAtm || isCheki || isBuyIdRule || isGoodsType;
+      if (hasDirectAns) {
+        searchResultsTitle.textContent = state.lang === "en" ? "Store Info" : (state.lang === "zh" ? "店铺提示" : "ご案内");
+      }
+      const zeroMsgHtml = hasDirectAns ? "" : `${escHtml(t.noMatch(searchInput.value))}${fuzzyHtml}`;
+      searchCards.innerHTML = `<div style="padding:${hasDirectAns ? "6px 10px 10px" : "12px"};color:#475E68;font-size:13px;">${zeroMsgHtml}${extraHint}</div>`;
       searchCards.querySelectorAll("[data-tryq]").forEach(b => {
         b.onclick = () => { searchInput.value = b.getAttribute("data-tryq"); runSearch(true); };
       });
@@ -8072,7 +8087,7 @@
     const txt = document.getElementById("noticeText");
     if (!b || !txt) return;
     const msg = state.demoMode
-      ? (state.lang === "en" ? "Sample Layout (16 titles)" : (state.lang === "zh" ? "布局参考（16部作品示例）" : "配置イメージ表示中（16作品参考）"))
+      ? (state.lang === "en" ? "Example Shelf Map (16 titles)" : (state.lang === "zh" ? "布局参考（16部作品示例）" : "配置イメージ表示中（16作品参考）"))
       : state.notice;
     if (msg) {
       if (state.demoMode) {
@@ -8429,6 +8444,7 @@
             minX = Math.min(minX, it.x); minY = Math.min(minY, it.y);
             maxX = Math.max(maxX, it.x + it.w); maxY = Math.max(maxY, it.y + it.h);
           });
+          if (kind === "買い取りカウンター") maxX = Math.max(maxX, 11800);
           fitBounds(minX, minY, maxX, maxY, 1800, cardH);
         }
       }
